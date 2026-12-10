@@ -1,42 +1,66 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// 跑道无限循环管理器：
+/// 负责维护 5 段蒙德跑道的循环拼接与回收，并协同 TrackContentGenerator
+/// 在每段跑道激活时动态生成全新障碍与金币、在回收时干净归还对象池。
+/// </summary>
 public class TrackManager : MonoBehaviour
 {
     [Header("核心引用")]
-    public Transform player;            // 玩家角色（用来判断跑到了哪一段）
-    public GameObject[] trackPrefabs;   // 放入 5 段跑道预制体（第 0 号务必放新手安全段 Track_01）
+    [Tooltip("玩家角色（用来判断跑到了哪一段）")]
+    public Transform player;
+
+    [Tooltip("放入 5 段跑道预制体（第 0 号务必放新手安全段 Track_01）")]
+    public GameObject[] trackPrefabs;
+
+    [Tooltip("动态障碍物与金币对象池生成器（留空时自动从同物体 GetComponent 获取）")]
+    public TrackContentGenerator contentGenerator;
 
     [Header("无限循环参数")]
     [Min(2)] public int activeTrackCount = 3; // 同时显示在场景里的跑道段数（推荐 3 段）
     public float recycleBuffer = 12f;         // 玩家跑过终点多远后才回收（防止背后摄像机看到跑道突然消失）
 
-    // 用来打包记录每一段跑道实例的信息，避免每帧重复查找子物体
+    // 用来打包记录每一段跑道实例的信息，以及本轮动态借出的障碍/金币清单
     private class TrackUnit
     {
         public GameObject gameObject;
         public Transform endPoint;
-        public List<GameObject> coins = new List<GameObject>();
+        public readonly List<TrackContentGenerator.SpawnedItem> spawnedItems = new List<TrackContentGenerator.SpawnedItem>(32);
     }
 
     // 正在场上的跑道（队列：先进先出，队头永远是最老、最靠后的那一段）
-    private Queue<TrackUnit> activeTracks = new Queue<TrackUnit>();
+    private readonly Queue<TrackUnit> activeTracks = new Queue<TrackUnit>();
 
     // 在后台隐藏待机的跑道（列表：方便按索引随机抽取）
-    private List<TrackUnit> standbyTracks = new List<TrackUnit>();
+    private readonly List<TrackUnit> standbyTracks = new List<TrackUnit>();
 
     // 记录当前最前方那段跑道的终点，下一段就精准贴在这里
     private Transform currentFrontEndPoint;
 
+    /// <summary>当前在场跑道总数（只读，便于调试与测试）。</summary>
+    public int ActiveTrackUnits => activeTracks.Count;
+
     private void Start()
     {
+        if (contentGenerator == null)
+        {
+            contentGenerator = GetComponent<TrackContentGenerator>();
+        }
+
         if (player == null || trackPrefabs == null || trackPrefabs.Length == 0)
         {
             Debug.LogError("TrackManager：请先在 Inspector 中拖入 Player 和 5 段跑道预制体！");
             return;
         }
 
-        // 1. 开局先把所有跑道预制体各生成 1 份，并缓存它们的 EndPoint 和所有金币
+        if (contentGenerator == null)
+        {
+            Debug.LogWarning("TrackManager：未找到 TrackContentGenerator，将仅铺设空跑道。");
+        }
+
+        // 1. 开局先把所有跑道预制体各生成 1 份，并缓存它们的 EndPoint
         List<TrackUnit> allTracks = new List<TrackUnit>();
         for (int i = 0; i < trackPrefabs.Length; i++)
         {
@@ -53,7 +77,7 @@ public class TrackManager : MonoBehaviour
 
         // 2. 固定把第 0 段（Track_01_CommercialStreet）摆在起点 (0, 0, 0)，保证开局前 15 米安全
         TrackUnit firstTrack = allTracks[0];
-        ActivateTrackAt(firstTrack, Vector3.zero);
+        ActivateTrackAt(firstTrack, Vector3.zero, isFirstTrack: true);
 
         // 3. 其余 4 段全部先放进待机池
         for (int i = 1; i < allTracks.Count; i++)
@@ -89,13 +113,13 @@ public class TrackManager : MonoBehaviour
         }
     }
 
-    // 打包缓存一段跑道的 EndPoint 和内部所有金币
+    // 打包缓存一段跑道的 EndPoint
     private TrackUnit BuildTrackUnit(GameObject trackObj)
     {
         TrackUnit unit = new TrackUnit();
         unit.gameObject = trackObj;
 
-        // 寻找你在预制体里建好的 EndPoint
+        // 寻找预制体里的 EndPoint
         Transform ep = trackObj.transform.Find("EndPoint");
         if (ep == null)
         {
@@ -108,37 +132,23 @@ public class TrackManager : MonoBehaviour
         }
         unit.endPoint = ep;
 
-        // 扫描这段跑道里的所有子物体，把 Tag 为 "Coin" 的金币全部登记进列表（true 表示连隐藏物体也扫）
-        Transform[] allChildren = trackObj.GetComponentsInChildren<Transform>(true);
-        foreach (Transform child in allChildren)
-        {
-            if (child.CompareTag("Coin"))
-            {
-                unit.coins.Add(child.gameObject);
-            }
-        }
-
         return unit;
     }
 
-    // 把指定跑道挪到目标坐标、激活显示，并复活里面的全部金币
-    private void ActivateTrackAt(TrackUnit unit, Vector3 spawnPosition)
+    // 把指定跑道挪到目标坐标、激活显示，并由生成器动态铺设本轮障碍与金币
+    private void ActivateTrackAt(TrackUnit unit, Vector3 spawnPosition, bool isFirstTrack)
     {
         unit.gameObject.transform.position = spawnPosition;
         unit.gameObject.transform.rotation = Quaternion.identity;
+        unit.gameObject.SetActive(true);
 
-        // 复活这段跑道上之前被吃掉（隐藏）的所有金币
-        for (int i = 0; i < unit.coins.Count; i++)
+        if (contentGenerator != null)
         {
-            if (unit.coins[i] != null)
-            {
-                unit.coins[i].SetActive(true);
-            }
+            contentGenerator.PopulateTrack(unit.gameObject.transform, unit.spawnedItems, isFirstTrack);
         }
 
-        unit.gameObject.SetActive(true);
-        activeTracks.Enqueue(unit); // 入队（排到在场队列的最末尾）
-        currentFrontEndPoint = unit.endPoint; // 更新最前方的拼接点
+        activeTracks.Enqueue(unit);            // 入队（排到在场队列的最末尾）
+        currentFrontEndPoint = unit.endPoint;  // 更新最前方的拼接点
     }
 
     // 从待机池随机抽一段拼到当前最前方
@@ -150,14 +160,20 @@ public class TrackManager : MonoBehaviour
         TrackUnit chosen = standbyTracks[randomIndex];
         standbyTracks.RemoveAt(randomIndex); // 从待机池移出
 
-        ActivateTrackAt(chosen, currentFrontEndPoint.position);
+        ActivateTrackAt(chosen, currentFrontEndPoint.position, isFirstTrack: false);
     }
 
-    // 回收最老的跑道，并在前方补上新的一段
+    // 回收最老的跑道（先归还全部动态障碍物与金币到对象池），并在前方补上新的一段
     private void RecycleOldestTrack()
     {
         TrackUnit oldest = activeTracks.Dequeue(); // 队头出队
-        oldest.gameObject.SetActive(false);        // 隐藏退场
+
+        if (contentGenerator != null)
+        {
+            contentGenerator.ClearTrack(oldest.spawnedItems);
+        }
+
+        oldest.gameObject.SetActive(false); // 隐藏退场
 
         if (standbyTracks.Count > 0)
         {

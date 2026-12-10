@@ -1628,6 +1628,7 @@ GameObject:
   - component: {fileID: 929486857}
   - component: {fileID: 929486856}
   - component: {fileID: 929486861}
+  - component: {fileID: 929486862}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -1730,8 +1731,44 @@ MonoBehaviour:
   - {fileID: 2821196721047950766, guid: f26fe42f5b9e65843ab336d25ffbdb4f, type: 3}
   - {fileID: 6709579361780113875, guid: 98608dc13d28ea04fbced05bc10fd061, type: 3}
   - {fileID: 2689958329270256107, guid: 702a1b1dca1cd2d44b8b40e760e15f20, type: 3}
+  contentGenerator: {fileID: 929486862}
   activeTrackCount: 3
   recycleBuffer: 12
+--- !u!114 &929486862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 929486855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdad01d93ae01c54ab1230ba64f48dc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 1759635016}
+  coinPrefab: {fileID: 6373934363540582396, guid: 3dc4576ee3055dd4b854e274f283409d,
+    type: 3}
+  lowObstacles:
+  - {fileID: 3532656841298837008, guid: e2042bd3c632a044cacad02f672ecc5b, type: 3}
+  - {fileID: 2820994103519111678, guid: 59392643f0bb93140a888234c2c20325, type: 3}
+  tallObstacles:
+  - {fileID: 5534505440606940487, guid: 51e90fd6df45a4c4f991d63ba21bc9c4, type: 3}
+  - {fileID: 6880575159528652483, guid: f9c27219bd14f504cb76a683e8fb0039, type: 3}
+  - {fileID: 1665296837746341908, guid: 650c22bca743f014d89375ba0d2b0ce9, type: 3}
+  wideLowBarrierPrefab: {fileID: 2218542439895168529, guid: 6adeca6327d86dd49b042618c4c36a9f,
+    type: 3}
+  woodenRampPrefab: {fileID: 1955560556203782758, guid: 40e25d65716b83d49bae27a425ca5dd7,
+    type: 3}
+  movingCarriagePrefab: {fileID: 4012289942060857448, guid: 85d8571c5820da541b7420778a92b76d,
+    type: 3}
+  overheadBeamPrefab: {fileID: 3791231343223391212, guid: 7cda53bb1b4f374459995c0c10094429,
+    type: 3}
+  enableOverheadBeam: 0
+  laneWidth: 2
+  groundCoinY: 0.8
+  movingCarriageChance: 0.4
+  movingCarriageSpawnZ: 34
 --- !u!1 &935720605
 GameObject:
   m_ObjectHideFlags: 0
