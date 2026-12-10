@@ -636,7 +636,7 @@ public static partial class MondstadtTrackBuilder
             else if (group == "Coins")
             {
                 SavedCheck(key == "Coin" && seenCoins.Add(p), "duplicate or unlinked pickup " + t.name + " at " + p);
-                var trigger = SavedTrigger(t, "Enemy");
+                var trigger = SavedTrigger(t, "Coin");
                 SavedSpan(t, trigger);
                 if (SavedNear(p.y, .8f))
                 {

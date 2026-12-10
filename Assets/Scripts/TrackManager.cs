@@ -108,11 +108,11 @@ public class TrackManager : MonoBehaviour
         }
         unit.endPoint = ep;
 
-        // 扫描这段跑道里的所有子物体，把 Tag 为 "Enemy" 的金币全部登记进列表（true 表示连隐藏物体也扫）
+        // 扫描这段跑道里的所有子物体，把 Tag 为 "Coin" 的金币全部登记进列表（true 表示连隐藏物体也扫）
         Transform[] allChildren = trackObj.GetComponentsInChildren<Transform>(true);
         foreach (Transform child in allChildren)
         {
-            if (child.CompareTag("Enemy"))
+            if (child.CompareTag("Coin"))
             {
                 unit.coins.Add(child.gameObject);
             }

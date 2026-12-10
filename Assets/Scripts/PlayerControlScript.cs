@@ -186,8 +186,8 @@ public class PlayerControlScript : MonoBehaviour
             GameManager.Instance.GameOver();
         }
 
-        // 吃到金币（当前场景中金币预制体使用的 Tag 为 "Enemy"）：加分并隐藏金币以便跑道循环复用
-        if (other.CompareTag("Enemy"))
+        // 吃到金币：加分并隐藏金币以便跑道循环复用
+        if (other.CompareTag("Coin"))
         {
             GameManager.Instance.AddCoin(other.transform.position);
             other.gameObject.SetActive(false);
