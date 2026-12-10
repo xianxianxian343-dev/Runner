@@ -91,7 +91,17 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 405412054670007186}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d2a9539224b60a49a3bf55d251a351e,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8302677421414682443}
   m_SourcePrefab: {fileID: 100100000, guid: 4d2a9539224b60a49a3bf55d251a351e, type: 3}
+--- !u!4 &1864473919143906767 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2499529159133907190, guid: 4d2a9539224b60a49a3bf55d251a351e,
+    type: 3}
+  m_PrefabInstance: {fileID: 4282903043586245945}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &4012289942060857448 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d2a9539224b60a49a3bf55d251a351e,
@@ -119,3 +129,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.44, y: 2.22, z: 4.04}
   m_Center: {x: 0, y: 1.11, z: 0}
+--- !u!114 &8302677421414682443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4012289942060857448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99867dd952f2ca940bcd36b46599c616, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveSpeed: 6
+  activationDistance: 42
+  despawnBehindDistance: 15
+  wheelSpinSpeed: 360
+  wheelsFront: {fileID: 1864473919143906767}
+  wheelsRear: {fileID: 6695506299594054589}
+--- !u!4 &6695506299594054589 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7459326718282849924, guid: 4d2a9539224b60a49a3bf55d251a351e,
+    type: 3}
+  m_PrefabInstance: {fileID: 4282903043586245945}
+  m_PrefabAsset: {fileID: 0}
