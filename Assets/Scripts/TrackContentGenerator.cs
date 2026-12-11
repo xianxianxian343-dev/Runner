@@ -585,7 +585,8 @@ public class TrackContentGenerator : MonoBehaviour
 
             case SlicePattern.WeaveSlalomCoins:
             {
-                int obstacleLane = tempLanes[UnityEngine.Random.Range(0, tempLanes.Count)];
+                // 1. 优先从可用车道中选择边道（-1 或 +1）放置障碍物，把相邻的两条安全车道留出来
+                int obstacleLane = PickPreferredSideLane(tempLanes);
                 GameObject prefab = HasValidArray(tallObstacles) && UnityEngine.Random.value < 0.5f
                     ? PickRandomPrefab(tallObstacles)
                     : PickRandomPrefab(lowObstacles);
@@ -593,12 +594,70 @@ public class TrackContentGenerator : MonoBehaviour
                 {
                     SpawnFromPool(prefab, obstaclesParent, new Vector3(obstacleLane * laneWidth, 0f, slotZ), record);
                 }
+                else
+                {
+                    obstacleLane = NoLane;
+                }
 
-                // 选一条既不是障碍道也不是篷车道的清晰目标道，生成斜向换道引导金币串
-                int targetLane = PickDistinctSafeLane(obstacleLane, carriageLane);
-                int startLane = (lastGuideLane != obstacleLane && lastGuideLane != carriageLane) ? lastGuideLane : targetLane;
-                SpawnDiagonalCoinTrail(coinsParent, record, startLane, targetLane, slotZ - 3.2f, slotZ + 3.2f, 5);
-                lastGuideLane = targetLane;
+                // 2. 严格检查是否存在相邻且均未被障碍物与移动篷车占用的两条空闲车道 (-1, 0) 或 (0, +1)
+                bool leftFree = -1 != obstacleLane && -1 != carriageLane;
+                bool midFree  =  0 != obstacleLane &&  0 != carriageLane;
+                bool rightFree = 1 != obstacleLane &&  1 != carriageLane;
+
+                bool leftMidFree = leftFree && midFree;
+                bool midRightFree = midFree && rightFree;
+
+                if (leftMidFree || midRightFree)
+                {
+                    int laneA, laneB;
+                    if (leftMidFree && midRightFree)
+                    {
+                        bool chooseLeftMid = lastGuideLane < 0 || (lastGuideLane == 0 && UnityEngine.Random.value < 0.5f);
+                        laneA = chooseLeftMid ? -1 : 0;
+                        laneB = chooseLeftMid ? 0 : 1;
+                    }
+                    else if (leftMidFree)
+                    {
+                        laneA = -1;
+                        laneB = 0;
+                    }
+                    else
+                    {
+                        laneA = 0;
+                        laneB = 1;
+                    }
+
+                    // 起点尽量衔接 lastGuideLane；若上一引导道不在该相邻空道对中，则从中道 0 向空闲边道过渡
+                    int startLane;
+                    int targetLane;
+                    if (lastGuideLane == laneA)
+                    {
+                        startLane = laneA;
+                        targetLane = laneB;
+                    }
+                    else if (lastGuideLane == laneB)
+                    {
+                        startLane = laneB;
+                        targetLane = laneA;
+                    }
+                    else
+                    {
+                        startLane = 0;
+                        targetLane = (laneA == 0) ? laneB : laneA;
+                    }
+
+                    SpawnDiagonalCoinTrail(coinsParent, record, startLane, targetLane, slotZ - 3.2f, slotZ + 3.2f, 5);
+                    lastGuideLane = targetLane;
+                }
+                else
+                {
+                    // 中道被占导致无相邻空道：退回在单条安全车道铺设直线金币，严禁斜穿中道障碍或移动篷车
+                    int safeLane = (lastGuideLane != obstacleLane && lastGuideLane != carriageLane)
+                        ? lastGuideLane
+                        : PickDistinctSafeLane(obstacleLane, carriageLane);
+                    SpawnGroundCoinLine(coinsParent, record, safeLane, slotZ - 3f, slotZ + 3f, 4);
+                    lastGuideLane = safeLane;
+                }
                 return NoLane;
             }
 
@@ -635,6 +694,21 @@ public class TrackContentGenerator : MonoBehaviour
         }
 
         return NoLane;
+    }
+
+    private int PickPreferredSideLane(List<int> lanes)
+    {
+        bool hasLeft = false;
+        bool hasRight = false;
+        for (int i = 0; i < lanes.Count; i++)
+        {
+            if (lanes[i] == -1) hasLeft = true;
+            else if (lanes[i] == 1) hasRight = true;
+        }
+        if (hasLeft && hasRight) return UnityEngine.Random.value < 0.5f ? -1 : 1;
+        if (hasLeft) return -1;
+        if (hasRight) return 1;
+        return lanes[UnityEngine.Random.Range(0, lanes.Count)];
     }
 
     private int PickDistinctSafeLane(int blockedLaneA, int blockedLaneB)
