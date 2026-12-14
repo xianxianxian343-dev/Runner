@@ -9,6 +9,7 @@ public sealed class UIManager : MonoBehaviour
     public GameObject gameOverUI;
     public GameObject pausePanel;
     private WindHud hud;
+    private WindPanels panels;
 
     private void Awake()
     {
@@ -21,9 +22,16 @@ public sealed class UIManager : MonoBehaviour
         coinText.gameObject.SetActive(false);
         hud = new WindHud(canvas.transform,ui,player);
         coinText = hud.coins;
+        panels = new WindPanels(canvas.transform,ui,player);
+        gameOverUI.SetActive(false);
+        pausePanel.SetActive(false);
     }
 
-    private void LateUpdate() => hud?.Tick();
+    private void LateUpdate()
+    {
+        hud?.Tick();
+        panels?.Animate();
+    }
 
     public void UpdateCoinText(int count)
     {
@@ -34,18 +42,22 @@ public sealed class UIManager : MonoBehaviour
     public void ShowGameOverUI()
     {
         hud?.root.gameObject.SetActive(false);
-        if (gameOverUI) gameOverUI.SetActive(true);
+        if (panels != null) panels.Open(true);
+        else if (gameOverUI) gameOverUI.SetActive(true);
     }
 
     public void SetPauseUI(bool show)
     {
         hud?.root.gameObject.SetActive(!show);
-        if (pausePanel) pausePanel.SetActive(show);
+        if (panels == null) { if (pausePanel) pausePanel.SetActive(show); return; }
+        if (show) panels.Open(false);
+        else panels.view.SetActive(false);
     }
 
     private void OnDestroy()
     {
         hud?.Dispose();
+        panels?.Dispose();
         if (Instance == this) Instance = null;
     }
 }
