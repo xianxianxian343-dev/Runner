@@ -1,0 +1,159 @@
+Shader "Mondstadt/WindCity"
+{
+    Properties
+    {
+        [MainColor] _BaseColor ("基色", Color) = (1,1,1,1)
+        _Kind ("表面类型",Float) = 0
+        [HideInInspector] _Cull ("Cull",Float) = 2
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+        Pass
+        {
+            Name "SunlitCity"
+            Tags { "LightMode"="UniversalForward" }
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+            half4 _BaseColor;
+            float _Kind;
+            CBUFFER_END
+            struct Input
+            {
+                float3 p : POSITION;
+                float3 n : NORMAL;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Output
+            {
+                float4 clip : SV_POSITION;
+                float3 world : TEXCOORD0;
+                half3 n : TEXCOORD1;
+                half fog : TEXCOORD2;
+            };
+            Output Vert(Input v)
+            {
+                UNITY_SETUP_INSTANCE_ID(v);
+                Output o;
+                o.world = TransformObjectToWorld(v.p);
+                o.clip = TransformWorldToHClip(o.world);
+                o.n = TransformObjectToWorldNormal(v.n);
+                o.fog = ComputeFogFactor(o.clip.z);
+                return o;
+            }
+
+            float random21(float2 id)
+            {
+                float3 p = frac(float3(id.xyx)*.1031);
+                p += dot(p,p.yzx+33.33);
+                return frac((p.x+p.y)*p.z);
+            }
+
+            // 细线按像素足迹抗锯齿，远处的石缝和车道纹饰逐渐隐去。
+            half stripe(float d,float width)
+            {
+                float aa = max(.0005,fwidth(d)*.61);
+                return 1-smoothstep(width-aa,width+aa,abs(d));
+            }
+            half3 road(float3 p,half3 pigment)
+            {
+                float x=abs(p.x);
+                float d=abs(frac(p.z/4)-.5)*4;
+                float draw=1-smoothstep(13,30,p.z-_WorldSpaceCameraPos.z);
+                half3 ochre=half3(.71,.47,.23);
+                half3 porcelain=half3(1,.907,.646);
+                float edging = stripe(x-2.85,.057);
+                pigment = lerp(pigment,ochre,.58*edging);
+                float fillet = stripe(x-2.85,.026);
+                float decorative = stripe(abs(x-2.85)*1.55 + d - .30,.035);
+                pigment = lerp(pigment,porcelain,.82*saturate(fillet+decorative)*draw);
+                // 车道仅用短白色嵌线和小菱形标示，留出视野给星币路线。
+                float jewel = 1-smoothstep(.102,.128,abs(x-1)*1.65+d);
+                float seam = stripe(x-1,.013)*smoothstep(.32,.56,d)*(1-smoothstep(1.6,1.86,d));
+                return lerp(pigment,porcelain,draw*(.61*jewel+.33*seam));
+            }
+            half3 masonry(float2 uv,half3 pigment,float benefit)
+            {
+                float2 scaled = uv*float2(1.07,2.55);
+                scaled.x += frac(floor(scaled.y)*.5);
+                float2 tile = floor(scaled);
+                float noise = random21(tile)-.5;
+                float2 edge = .5-abs(frac(scaled)-.5);
+                float groove = 1 - smoothstep(.009,.048,min(edge.x*2.4,edge.y));
+                return pigment * (1+benefit*(.15*noise-.105*groove));
+            }
+            half3 lake(float3 pos,half3 pigment)
+            {
+                float2 p=pos.xz;
+                float ripples=sin(p.x*1.9+_Time.y*.88)+sin(p.y*10+p.x*.7+_Time.y*1.78);
+                half3 aqua=lerp(pigment,half3(.025,.78,.89),.37+.18*ripples);
+                float rays = smoothstep(1.72,1.88,ripples)+smoothstep(1.68,1.92,-ripples)*.39;
+                return lerp(aqua,half3(.84,1,1),rays*.82);
+            }
+
+            half4 Frag(Output i) : SV_Target
+            {
+                float3 p=i.world;
+                half3 n=normalize(i.n);
+                Light sun = GetMainLight(TransformWorldToShadowCoord(p));
+                half ndl = dot(n,sun.direction);
+                half s = smoothstep(-.14,.12,ndl)*.76 + smoothstep(.42,.48,ndl)*.24;
+                // 明暗分阶，保留投影本身的软边。阴影偏蓝紫，阳光偏金色。
+                half3 pigment = _BaseColor.rgb;
+                float nearDetail=1-smoothstep(9,32,p.z-_WorldSpaceCameraPos.z);
+                float2 wall = float2(abs(n.x)>.68 ? p.z : p.x,p.y);
+                int k=(int)_Kind;
+                if(k==1 && n.y>.66) pigment=road(p,pigment);
+                if(k==2 && abs(n.y)<.5) pigment=masonry(wall,pigment,nearDetail);
+                if(k==3)
+                {
+                    float grain=sin(p.y*71+p.x*3+sin(p.z*4+p.x)*2);
+                    pigment *= .952 + .048*smoothstep(-.86,-.6,grain)*nearDetail;
+                }
+                if(k==4 || k==10)
+                {
+                    float flicker=sin(p.x*3.4+sin(p.z*3.9+_Time.y*.94)+sin(p.x*6)) + cos(p.z*1.6+p.y*2.3+_Time.y*.59);
+                    half tips = saturate(.43 + n.y*.51+.13*flicker);
+                    pigment = lerp(pigment*half3(.47,.74,.93),pigment*half3(1.53,1.26,.84),tips);
+                    pigment += half3(.06,.084,.006)*smoothstep(1.36,1.44,flicker);
+                }
+                if(k==5) return half4(MixFog(lake(p,pigment),i.fog),1);
+                if(k==6) pigment *= .94 + .115*sin(4.1*(p.x+p.z)+1.3*p.y);
+                if(k==8)
+                {
+                    float roof=frac((p.x+p.z)*1.61+floor(p.y*3)*.5);
+                    pigment *= 1 - .11*nearDetail*(1-smoothstep(.016,.05,roof));
+                }
+                if(k==11 && n.y>.76) pigment=masonry(p.xz*.65,pigment,nearDetail);
+                half3 open = pigment*half3(1.065,1.015,.943);
+                half3 shade = pigment*half3(.397,.501,.733)+half3(.016,.026,.046);
+                half occlusion = (.85 + .15*saturate(p.y*1.21));
+                float exposure=saturate(s*sun.shadowAttenuation)*.975;
+                if (k==1 || k==11)
+                {
+                    float margin = smoothstep(2.68,3.62,abs(p.x));
+                    open *= lerp(1,.83,margin);
+                }
+                half3 col=lerp(shade,open,exposure);
+                if(n.y<.45) col*=occlusion;
+                if(k==7 || k==9) col=lerp(col,pigment*half3(1.11,1.06,.85),.75);
+                if(k==3) col*=half3(1.05,.96,1.04);
+                if(k==4) col+=half3(.012,.029,.011);
+                return half4(MixFog(col,i.fog),1);
+            }
+            ENDHLSL
+        }
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+        UsePass "Universal Render Pipeline/Lit/DepthOnly"
+        UsePass "Universal Render Pipeline/Lit/DepthNormals"
+    }
+}

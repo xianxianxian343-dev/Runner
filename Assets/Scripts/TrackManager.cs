@@ -44,6 +44,7 @@ public class TrackManager : MonoBehaviour
 
     private void Start()
     {
+        var city = GetComponent<WindCity>();
         if (contentGenerator == null)
         {
             contentGenerator = GetComponent<TrackContentGenerator>();
@@ -67,6 +68,7 @@ public class TrackManager : MonoBehaviour
             if (trackPrefabs[i] == null) continue;
 
             GameObject obj = Instantiate(trackPrefabs[i], Vector3.zero, Quaternion.identity, transform);
+            if (city) city.Dress(obj);
             obj.SetActive(false); // 先全部隐藏
 
             TrackUnit unit = BuildTrackUnit(obj);

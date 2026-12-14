@@ -97,6 +97,7 @@ public class TrackContentGenerator : MonoBehaviour
     private readonly List<int> candidateWeights = new List<int>(12);
     private readonly List<int> tempLanes = new List<int>(3);
 
+    private WindCity city;
     private Transform poolRoot;
     private SlicePattern? lastPattern;
     private int lastGuideLane = 0;
@@ -112,6 +113,7 @@ public class TrackContentGenerator : MonoBehaviour
 
     private void Awake()
     {
+        city = GetComponent<WindCity>();
         EnsurePoolRoot();
     }
 
@@ -290,6 +292,7 @@ public class TrackContentGenerator : MonoBehaviour
         if (instance == null)
         {
             instance = Instantiate(prefab, parent);
+            if (city && prefab != coinPrefab && !instance.CompareTag("Item")) city.Dress(instance);
             if (instance.CompareTag("Obstacle") && instance.TryGetComponent(out BoxCollider box)
                 && box.center.y + box.size.y * .5f > 1.2f)
                 instance.AddComponent<ObstacleVisibility>().Bind(ResolvePlayer(),box);
