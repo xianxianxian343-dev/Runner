@@ -180,7 +180,7 @@ def twins():
     return item.build("TwinStars")
 
 
-def build(folder, studio):
+def build(folder, studio=None):
     if len(bpy.context.scene.objects):
         raise RuntimeError('请使用空白场景，保留现有工程内容。')
     folder = Path(folder)
@@ -209,7 +209,8 @@ def build(folder, studio):
                 sp.region_3d.view_location = (0,0,0)
                 sp.region_3d.view_rotation = Vector((.04,1,-.03)).to_track_quat('-Z','Y')
     bpy.context.view_layer.update()
-    bpy.ops.wm.save_as_mainfile(filepath=str(studio),compress=True,copy=True)
+    if studio:
+        bpy.ops.wm.save_as_mainfile(filepath=str(studio),compress=True,copy=True)
     return models
 
 
