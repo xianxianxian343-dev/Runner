@@ -1,0 +1,118 @@
+Shader "Mondstadt/TravelerCel"
+{
+    Properties
+    {
+        [MainTexture] _BaseMap ("角色原色", 2D) = "white" {}
+        _ShadeColor ("阴影色", Color) = (0.81,0.78,0.88,1)
+        _Ink ("轮廓色", Color) = (0.245,0.16,0.235,1)
+        _Width ("轮廓宽度", Range(0,0.006)) = 0.0025
+        _Rim ("边缘光", Range(0,1)) = 0.30
+        _Fill ("面部补光", Range(0,1)) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            half4 _ShadeColor, _Ink;
+            half _Width, _Rim, _Fill;
+        CBUFFER_END
+        TEXTURE2D(_BaseMap);
+        SAMPLER(sampler_BaseMap);
+
+        struct VertexInput
+        {
+            float4 vertex : POSITION;
+            float3 normal : NORMAL;
+            float2 uv : TEXCOORD0;
+        };
+        ENDHLSL
+
+        Pass
+        {
+            Name "Traveler"
+            Tags { "LightMode"="UniversalForward" }
+            Cull Off
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            struct Interpolators
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                half3 normalWS : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
+                half fog : TEXCOORD3;
+            };
+            Interpolators Vert(VertexInput v)
+            {
+                Interpolators o;
+                o.positionWS = TransformObjectToWorld(v.vertex.xyz);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.normalWS = TransformObjectToWorldNormal(v.normal);
+                o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
+                o.fog = ComputeFogFactor(o.positionCS.z);
+                return o;
+            }
+            half4 Frag(Interpolators i, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target
+            {
+                half3 baseColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb;
+                half3 n = normalize(i.normalWS) * IS_FRONT_VFACE(facing, 1.0h, -1.0h);
+                half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                // 三档冷暖明暗保留手绘贴图。额外的脸部补光避免鼻翼和眼眶出现大块暗斑。
+                Light sun = GetMainLight();
+                half ndl = dot(n, sun.direction);
+                half light = .77h * smoothstep(-.23h, -.13h, ndl) + .23h * smoothstep(.42h, .55h, ndl);
+                half3 lit = baseColor * lerp(_ShadeColor.rgb, half3(1.02h,1.01h,.99h), lerp(light,1.0h,_Fill));
+                half rim = smoothstep(.58h, .94h, 1.0h - saturate(dot(n, view)));
+                lit += _Rim * rim * saturate(ndl + .32h) * half3(.94h,.83h,.58h);
+                return half4(MixFog(lit, i.fog),1);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "Ink"
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            Cull Front
+            ZWrite Off
+            Offset 1,1
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex Vert
+            #pragma fragment Frag
+            float4 Vert(VertexInput v) : SV_POSITION
+            {
+                float3 ws = TransformObjectToWorld(v.vertex.xyz);
+                return TransformWorldToHClip(ws + TransformObjectToWorldNormal(v.normal) * _Width);
+            }
+            half4 Frag() : SV_Target { return _Ink; }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            Cull Off
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            float3 _LightDirection;
+            float4 Vert(VertexInput v) : SV_POSITION
+            {
+                float3 ws = TransformObjectToWorld(v.vertex.xyz);
+                return TransformWorldToHClip(ApplyShadowBias(ws, TransformObjectToWorldNormal(v.normal), _LightDirection));
+            }
+            half4 Frag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+    }
+}

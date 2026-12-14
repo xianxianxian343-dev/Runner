@@ -1,197 +1,176 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>
-/// 玩家跑酷控制器：负责自动向前奔跑、三跑道切换、地面检测与跳跃，以及障碍物/金币碰撞触发。
+/// 跑道坐标和腾空运动由固定物理帧统一推进，渲染帧负责读输入与混合荧的原地动作。
+/// 不让动作根节点推动角色，换装也不会修改碰撞、进度或车道。
 /// </summary>
-public class PlayerControlScript : MonoBehaviour
+[RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
+public sealed class PlayerControlScript : MonoBehaviour
 {
-    // 向前自动奔跑的速度倍率（沿用原 moveInput.z = 0.5f，保持场景 Inspector 中 speedMove 对应的实际手感不变）
-    private const float ForwardSpeedScale = 0.5f;
+    [Header("跑道")]
+    [Tooltip("保留原工程的速度量纲，实际米速为此值的一半")]
+    [Min(1)] public float speedMove = 20f;
+    [Min(.1f)] public float laneWidth = 2f;
+    [Min(.05f)] public float laneChangeDuration = .30f;
 
-    [Header("奔跑设置")]
-    [Tooltip("向前奔跑的基础速度参数（实际前进速度 = speedMove * 0.5）")]
-    public float speedMove = 10f;
+    [Header("腾空与地面")]
+    [Min(1)] public float jumpForce = 7.35f;
+    [Min(1)] public float gravity = 18f;
+    public LayerMask groundLayer = 1 << 3;
 
-    [Header("跳跃设置")]
-    [Tooltip("起跳时向上的瞬时冲量")]
-    public float jumpForce = 5f;
-    [Tooltip("脚底地面检测点（挂在角色脚下的空物体）")]
-    public Transform groundCheck;
-    [Tooltip("脚底地面检测球体的半径")]
-    public float groundCheckRadius = 0.2f;
-    [Tooltip("被判定为地面的图层（需勾选 Ground 图层）")]
-    public LayerMask groundLayer;
+    [Header("主角")]
+    public TravelerModel traveler;
 
-    [Header("三跑道移动")]
-    [Tooltip("相邻两条跑道中心线之间的距离")]
-    [Min(0.1f)] public float laneWidth = 2f;
-    [Tooltip("切换一次跑道所需的平滑过渡时间（秒）")]
-    [Min(0.01f)] public float laneChangeDuration = 0.35f;
+    private Rigidbody driver;
+    private float centerX, startZ;
+    private int direction;
+    private float laneOrigin, laneElapsed;
+    private float verticalSpeed, jumpBuffer, airTime;
+    private float landTime, runPhase, endTime;
+    private bool wasOnRamp;
 
-    // 跑道索引：-1 = 左跑道，0 = 中间跑道，1 = 右跑道
-    private int targetLane = 0;
-    private float centerLaneX;          // 开局时的 X 坐标，作为中间跑道基准线
-    private float laneChangeStartX;     // 本次换道开始时的 X 坐标
-    private float laneChangeElapsed;    // 本次换道已经过的时间
+    public int Lane { get; private set; }
+    public bool Grounded { get; private set; } = true;
+    public float Speed => speedMove * .5f;
+    public float Distance => Mathf.Max(0, driver.position.z - startZ);
+    public float VerticalSpeed => verticalSpeed;
+    private bool Running => GameManager.Instance && !GameManager.Instance.isGameOver && !GameManager.Instance.isPaused;
+    private float LaneProgress => Mathf.Clamp01(laneElapsed / laneChangeDuration);
 
-    // 缓存自身组件，避免每帧重复 GetComponent
-    private Rigidbody rb;
-    private Animator animator;
-
-    // 跳跃状态标记：在 Update 里检测按键，在 FixedUpdate 里施加物理力
-    private bool isGrounded;
-    private bool jumpRequested;
-
-    private void Start()
+    private void Awake()
     {
-        rb = GetComponent<Rigidbody>();
-        animator = GetComponent<Animator>();
-
-        // 以角色出生点的 X 坐标作为中间跑道（0 号跑道）的中心位置
-        centerLaneX = transform.position.x;
-        laneChangeStartX = centerLaneX;
-        // 初始置为换道已完成状态，避免开局误触发换道插值
-        laneChangeElapsed = laneChangeDuration;
+        driver = GetComponent<Rigidbody>();
+        centerX = laneOrigin = driver.position.x;
+        startZ = driver.position.z;
+        laneElapsed = laneChangeDuration;
+        driver.isKinematic = true;
+        driver.useGravity = false;
+        driver.interpolation = RigidbodyInterpolation.Interpolate;
     }
 
     private void Update()
     {
-        // 游戏结束或暂停时，停止移动、换道与跳跃输入响应
-        if (GameManager.Instance == null || GameManager.Instance.isGameOver || GameManager.Instance.isPaused)
-        {
-            return;
-        }
-
-        HandleLaneInput();
-        UpdateMovement();
-        UpdateGroundAndJumpInput();
+        if (!Running) return;
+        bool left = Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow);
+        bool right = Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow);
+        if (left != right) ChangeLane(left ? -1 : 1);
+        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) ||
+            Input.GetKeyDown(KeyCode.UpArrow)) Jump();
     }
 
-    /// <summary>
-    /// 检测 A / D 键输入并触发左右换道。
-    /// </summary>
-    private void HandleLaneInput()
+    /// <summary>允许连续按键和中途反向，过渡起点取当下真实位置。</summary>
+    public void ChangeLane(int delta)
     {
-        bool leftPressed = Input.GetKeyDown(KeyCode.A);
-        bool rightPressed = Input.GetKeyDown(KeyCode.D);
-
-        // 同时按下 A 和 D 时不换道，避免方向冲突
-        if (leftPressed != rightPressed)
-        {
-            ChangeLane(leftPressed ? -1 : 1);
-        }
+        if (!Running || (delta != -1 && delta != 1)) return;
+        int next = Mathf.Clamp(Lane + delta, -1, 1);
+        if (next == Lane) return;
+        Lane = next;
+        direction = delta;
+        laneOrigin = driver.position.x;
+        laneElapsed = 0;
     }
 
-    /// <summary>
-    /// 处理角色自动向前奔跑与左右换道的平滑位置插值，并同步动画参数。
-    /// </summary>
-    private void UpdateMovement()
+    // 落地前约一成秒按下的跳跃不丢失。离地后不反复施加向上冲量。
+    public void Jump()
     {
-        // 1. 持续向前自动奔跑（沿自身 Z 轴正方向）
-        animator.SetBool("isMoving", true);
-        transform.Translate(Vector3.forward * (speedMove * ForwardSpeedScale) * Time.deltaTime);
-
-        // 2. 平滑插值到目标跑道的 X 坐标
-        float switchDuration = Mathf.Max(laneChangeDuration, 0.01f);
-        laneChangeElapsed = Mathf.Min(laneChangeElapsed + Time.deltaTime, switchDuration);
-        float laneProgress = laneChangeElapsed / switchDuration;
-
-        Vector3 lanePosition = transform.position;
-        lanePosition.x = Mathf.Lerp(laneChangeStartX, centerLaneX + targetLane * laneWidth, laneProgress);
-        transform.position = lanePosition;
-
-        // 同步“正在换道”动画状态
-        animator.SetBool("isChangingLane", laneProgress < 1f);
-    }
-
-    /// <summary>
-    /// 检测角色是否站在地面上，并响应空格键跳跃输入。
-    /// </summary>
-    private void UpdateGroundAndJumpInput()
-    {
-        // 在脚底检测点生成一个球体，检查是否与 Ground 图层的非触发器碰撞体接触
-        if (groundCheck != null)
-        {
-            isGrounded = Physics.CheckSphere(
-                groundCheck.position,
-                groundCheckRadius,
-                groundLayer,
-                QueryTriggerInteraction.Ignore
-            );
-        }
-        else
-        {
-            isGrounded = false;
-        }
-
-        // 只有在地面上按下空格键，才登记一次跳跃请求（实际施力在 FixedUpdate 中完成）
-        if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
-        {
-            jumpRequested = true;
-        }
-
-        // 离地即视为处于跳跃/滞空状态
-        animator.SetBool("isJumping", !isGrounded);
-    }
-
-    /// <summary>
-    /// 切换到相邻跑道（direction = -1 向左，1 向右），并播放对应的侧跳动画。
-    /// </summary>
-    private void ChangeLane(int direction)
-    {
-        int nextLane = targetLane + direction;
-        // 限制在左(-1)、中(0)、右(1)三条跑道范围内
-        if (nextLane < -1 || nextLane > 1)
-        {
-            return;
-        }
-
-        targetLane = nextLane;
-        laneChangeStartX = transform.position.x;
-        laneChangeElapsed = 0f;
-
-        // 按换道时长动态调整换道动画的播放倍速，使动画与位移同步
-        animator.SetFloat("laneChangeSpeed", 1f / Mathf.Max(laneChangeDuration, 0.01f));
-        animator.SetBool("isChangingLane", true);
-        animator.ResetTrigger("changeLeft");
-        animator.ResetTrigger("changeRight");
-        animator.SetTrigger(direction < 0 ? "changeLeft" : "changeRight");
+        if (Running) jumpBuffer = .12f;
     }
 
     private void FixedUpdate()
     {
-        if (GameManager.Instance == null || GameManager.Instance.isGameOver || GameManager.Instance.isPaused)
+        if (!Running) return;
+        float dt = Time.fixedDeltaTime;
+        laneElapsed = Mathf.Min(laneElapsed + dt, laneChangeDuration);
+        landTime = Mathf.Max(0, landTime - dt);
+        var p = driver.position;
+        p.x = Mathf.SmoothStep(laneOrigin, centerX + Lane * laneWidth, LaneProgress);
+        p.z += Speed * dt;
+        if (jumpBuffer > 0 && Grounded)
         {
+            verticalSpeed = jumpForce;
+            jumpBuffer = 0;
+            Grounded = false;
+            airTime = 0;
+        }
+        jumpBuffer = Mathf.Max(0, jumpBuffer - dt);
+        MoveVertically(ref p, dt);
+        driver.MovePosition(p);
+    }
+
+    private void MoveVertically(ref Vector3 p, float dt)
+    {
+        // 从上次脚底位置上方取样，检测距离覆盖一整帧的下降量，避免高速下落穿地。
+        float step = .30f;
+        float dy = verticalSpeed * dt - .5f * gravity * dt * dt;
+        bool floor = Physics.Raycast(p + Vector3.up * step, Vector3.down, out var hit,
+            step + Mathf.Max(.10f, -dy + .025f), groundLayer, QueryTriggerInteraction.Ignore);
+        if (floor && hit.normal.y > .55f && (Grounded || (verticalSpeed <= 0 && p.y + dy <= hit.point.y + .015f)))
+        {
+            if (!Grounded) landTime = .16f;
+            p.y = hit.point.y;
+            Grounded = true;
+            wasOnRamp = hit.normal.z < -.15f;
+            verticalSpeed = 0;
+            airTime = 0;
             return;
         }
-
-        // 刚体受力放在固定物理帧中执行，保证不同帧率下跳跃高度一致
-        if (jumpRequested)
+        if (Grounded && wasOnRamp)
         {
-            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-            jumpRequested = false;
+            // 从斜坡上沿自然抛出。下一切片的落地点由生成器留空。
+            verticalSpeed = 3.1f;
+            dy = verticalSpeed * dt - .5f * gravity * dt * dt;
+            airTime = .24f;
         }
+        Grounded = false;
+        wasOnRamp = false;
+        p.y += dy;
+        verticalSpeed -= gravity * dt;
+        airTime += dt;
+    }
+
+    private void LateUpdate()
+    {
+        var game = GameManager.Instance;
+        if (!game || game.isPaused || !traveler) return;
+        float dt = Time.deltaTime;
+        float step = LaneProgress;
+        float bank = !Grounded && step < 1 ? direction * Mathf.Sin(step * Mathf.PI) : 0;
+        traveler.transform.localRotation = Quaternion.Euler(0, 14 * bank, -12 * bank);
+        runPhase = Mathf.Repeat(runPhase + dt * Speed / 4.9f, 1);
+        if (game.isGameOver)
+        {
+            endTime += dt;
+            traveler.Sample(TravelerMotion.Stumble, endTime / .867f, dt, .1f);
+        }
+        else if (!Grounded)
+        {
+            traveler.Sample(TravelerMotion.Jump, airTime * gravity / (2 * jumpForce), dt);
+        }
+        else if (step < 1)
+        {
+            traveler.Sample(direction < 0 ? TravelerMotion.Left : TravelerMotion.Right, step, dt, .055f);
+            // 与左右跨步最后的支撑腿接上，减轻回到跑步时的脚部滑动。
+            runPhase = step * 11f / 16f + (direction < 0 ? .5f : 0);
+        }
+        else if (landTime > 0)
+        {
+            traveler.Sample(TravelerMotion.Land, 1 - landTime / .16f, dt, .04f);
+            runPhase = .5f + (1 - landTime / .16f) * .18f;
+        }
+        else traveler.Sample(TravelerMotion.Run, runPhase, dt);
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (GameManager.Instance == null || GameManager.Instance.isGameOver)
-        {
-            return;
-        }
-
-        // 撞到障碍物：通知总管结束本局游戏
+        if (!Running) return;
         if (other.CompareTag("Obstacle"))
         {
             GameManager.Instance.GameOver();
         }
-
-        // 吃到金币：加分并隐藏金币以便跑道循环复用
-        if (other.CompareTag("Coin"))
+        else if (other.CompareTag("Coin") && other.gameObject.activeInHierarchy)
         {
-            GameManager.Instance.AddCoin(other.transform.position);
             other.gameObject.SetActive(false);
+            GameManager.Instance.AddCoin(other.transform.position);
         }
     }
 }
-
