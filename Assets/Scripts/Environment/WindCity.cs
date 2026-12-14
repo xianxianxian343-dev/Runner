@@ -32,6 +32,9 @@ public sealed class WindCity : MonoBehaviour
             var mat = new Material(landscape) {name = surface.source, enableInstancing = true};
             mat.SetColor("_BaseColor",surface.pigment);
             mat.SetFloat("_Kind",(int)surface.finish);
+            // 湖岸网格与天空盒共用远景原画，保证桥面和远水的反射连续。
+            if (surface.finish == Finish.Water && RenderSettings.skybox && RenderSettings.skybox.HasProperty("_MainTex"))
+                mat.SetTexture("_MainTex", RenderSettings.skybox.GetTexture("_MainTex"));
             swatches.Add(surface.source,mat);
         }
     }

@@ -3,6 +3,7 @@ Shader "Mondstadt/WindCity"
     Properties
     {
         [MainColor] _BaseColor ("基色", Color) = (1,1,1,1)
+        [HideInInspector] _MainTex ("湖岸远景",2D) = "white" {}
         _Kind ("表面类型",Float) = 0
         [HideInInspector] _Cull ("Cull",Float) = 2
     }
@@ -23,6 +24,7 @@ Shader "Mondstadt/WindCity"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "CiderLake.hlsl"
             CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
             float _Kind;
@@ -91,14 +93,6 @@ Shader "Mondstadt/WindCity"
                 float groove = 1 - smoothstep(.009,.048,min(edge.x*2.4,edge.y));
                 return pigment * (1+benefit*(.15*noise-.105*groove));
             }
-            half3 lake(float3 pos,half3 pigment)
-            {
-                float2 p=pos.xz;
-                float ripples=sin(p.x*1.9+_Time.y*.88)+sin(p.y*10+p.x*.7+_Time.y*1.78);
-                half3 aqua=lerp(pigment,half3(.025,.78,.89),.37+.18*ripples);
-                float rays = smoothstep(1.72,1.88,ripples)+smoothstep(1.68,1.92,-ripples)*.39;
-                return lerp(aqua,half3(.84,1,1),rays*.82);
-            }
 
             half4 Frag(Output i) : SV_Target
             {
@@ -113,7 +107,20 @@ Shader "Mondstadt/WindCity"
                 float2 wall = float2(abs(n.x)>.68 ? p.z : p.x,p.y);
                 int k=(int)_Kind;
                 if(k==1 && n.y>.66) pigment=road(p,pigment);
-                if(k==2 && abs(n.y)<.5) pigment=masonry(wall,pigment,nearDetail);
+                if(k==2 && abs(n.y)<.5)
+                {
+                    // 临湖堤岸的大块砌石、压顶和潮痕。避开路沿与桥上栏杆。
+                    if(p.y<.24 && abs(p.x)>7.46)
+                    {
+                        float range=1-smoothstep(22,57,p.z-_WorldSpaceCameraPos.z);
+                        pigment=masonry(wall*.72,pigment,range*2.05);
+                        pigment*=lerp(half3(.44,.66,.91),half3(1,1,1),smoothstep(-2.36,-.1,p.y));
+                        pigment*=1+.24*smoothstep(-.17,-.14,p.y)-.21*stripe(p.y+.22,.044);
+                        float foot=p.y+2.60+.038*sin(wall.x*3.28+_Time.y);
+                        pigment=lerp(pigment,half3(.46,.81,.91),1-smoothstep(.04,.19,foot));
+                    }
+                    else pigment=masonry(wall,pigment,nearDetail);
+                }
                 if(k==3)
                 {
                     float grain=sin(p.y*71+p.x*3+sin(p.z*4+p.x)*2);
@@ -126,7 +133,11 @@ Shader "Mondstadt/WindCity"
                     pigment = lerp(pigment*half3(.47,.74,.93),pigment*half3(1.53,1.26,.84),tips);
                     pigment += half3(.06,.084,.006)*smoothstep(1.36,1.44,flicker);
                 }
-                if(k==5) return half4(MixFog(lake(p,pigment),i.fog),1);
+                if(k==5)
+                {
+                    float3 ray = normalize(p - _WorldSpaceCameraPos);
+                    return half4(HorizonFade(ray,CiderLake(ray,pigment,Ridge(ray))),1);
+                }
                 if(k==6) pigment *= .94 + .115*sin(4.1*(p.x+p.z)+1.3*p.y);
                 if(k==8)
                 {
