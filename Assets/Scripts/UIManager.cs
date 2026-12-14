@@ -1,46 +1,51 @@
-﻿using UnityEngine;
-using UnityEngine.UI; // 只有管 UI 的脚本才需要引用这个命名空间
+using UnityEngine;
+using UnityEngine.UI;
 
-public class UIManager : MonoBehaviour
+/// <summary>保留场景原有的 UI 接口，跑动 HUD 和两个弹层互斥。</summary>
+public sealed class UIManager : MonoBehaviour
 {
-    // 单例模式：让其他脚本随时可以通过 UIManager.Instance 找到它
     public static UIManager Instance { get; private set; }
-
-    [Header("UI 组件引用")]
-    public Text coinText;          // 显示金币数量的文字
+    public Text coinText;
     public GameObject gameOverUI;
     public GameObject pausePanel;
+    private WindHud hud;
 
     private void Awake()
     {
         Instance = this;
+        var player = FindObjectOfType<PlayerControlScript>();
+        if (!player || !coinText) return;
+        Canvas canvas = coinText.canvas;
+        canvas.GetComponent<CanvasScaler>().matchWidthOrHeight = 1;
+        var ui = new WindUI(coinText.font);
+        coinText.gameObject.SetActive(false);
+        hud = new WindHud(canvas.transform,ui,player);
+        coinText = hud.coins;
     }
 
-    // 公开一个方法：专门用来更新金币文字
+    private void LateUpdate() => hud?.Tick();
+
     public void UpdateCoinText(int count)
     {
-        if (coinText != null)
-        {
-            coinText.text = "金币：" + count;
-        }
+        if (hud != null) hud.Count(count);
+        else if (coinText) coinText.text = count.ToString();
     }
 
-    // 公开一个方法：专门用来显示游戏结束画面
     public void ShowGameOverUI()
     {
-        if (gameOverUI != null)
-        {
-            gameOverUI.SetActive(true);
-        }
+        hud?.root.gameObject.SetActive(false);
+        if (gameOverUI) gameOverUI.SetActive(true);
     }
 
-    // 【新增】统一控制暂停面板的打开（true）与关闭（false）
     public void SetPauseUI(bool show)
     {
-        if (pausePanel != null)
-        {
-            pausePanel.SetActive(show);
-        }
+        hud?.root.gameObject.SetActive(!show);
+        if (pausePanel) pausePanel.SetActive(show);
     }
 
+    private void OnDestroy()
+    {
+        hud?.Dispose();
+        if (Instance == this) Instance = null;
+    }
 }
