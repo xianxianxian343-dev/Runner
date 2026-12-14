@@ -20,6 +20,7 @@ public sealed class WindTitle : MonoBehaviour
     private Text outfitName;
     private float elapsed, swapTime, lastAspect;
     private WindUI ui;
+    private FieldGuide guide;
     private Font calligraphy;
     private const float FootX = .734f, FootY = .184f;
 
@@ -49,6 +50,8 @@ public sealed class WindTitle : MonoBehaviour
         Icon(top,"LocalLogin",-94,0,73,Shape.User,login.OpenLoginPanel);
         Icon(top,"Settings",0,0,73,Shape.Gear,settings.OpenSettingsPanel);
         Icon(top,"Exit",94,0,73,Shape.Leave,loader.OnQuitGameClicked);
+        ui.Action(top,"Help","玩法指南",-246,0,186,69,()=>guide.Open(),false,28);
+        guide = new FieldGuide(ui,root,StartRun);
         WindDialogs.Style(ui, settings, login, loader);
         wardrobe.Changed += ShowOutfit;
         ShowOutfit();
@@ -76,8 +79,9 @@ public sealed class WindTitle : MonoBehaviour
         Mark(identity,Shape.Diamond,0,337,10,14,Gold);
         int best = PlayerPrefs.GetInt(SettingsManager.HIGH_SCORE_KEY,0);
         var records = Box(identity,"Record",0,-96,460,56);
-        Mark(records,Shape.Crown,-125,0,38,38,Gold);
-        ui.Label(records,"最高纪录  " + best,30,0,300,54,32,Cream,true);
+        int metres = PlayerPrefs.GetInt(GameManager.BestDistanceKey,0);
+        Mark(records,Shape.Crown,-190,0,38,38,Gold);
+        ui.Label(records,"最佳  " + best + " 星币 · " + metres + " m",34,0,438,54,31,Cream,true);
         Mark(identity,Shape.Panel,0,-210,482,111,Alpha(Ink,.52f));
         ui.Action(identity,"StartRun","开 始 跑 酷",0,-203,482,111,StartRun,true,42);
         ui.Label(identity,"空格键出发",0,-309,420,46,26,Cream,true);
@@ -147,6 +151,16 @@ public sealed class WindTitle : MonoBehaviour
             p.localScale = Vector3.one*(.67f+.32f*Mathf.Cos(a*.8f));
         }
         if(loader.loadingPanel.activeSelf) return;
+        if (guide.screen.activeSelf)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.H)) guide.Close();
+            else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+            {
+                guide.Close();
+                StartRun();
+            }
+            return;
+        }
         if(settings.settingsPanel.activeSelf || login.loginPanel.activeSelf)
         {
             if(Input.GetKeyDown(KeyCode.Escape))
@@ -156,6 +170,7 @@ public sealed class WindTitle : MonoBehaviour
             }
             return;
         }
+        if(Input.GetKeyDown(KeyCode.H)) { guide.Open(); return; }
         if(Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.Q)) wardrobe.Cycle(-1);
         else if(Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Tab)) wardrobe.Cycle(1);
         if(Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) StartRun();
