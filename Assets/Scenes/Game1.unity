@@ -1074,6 +1074,7 @@ GameObject:
   - component: {fileID: 921149552}
   - component: {fileID: 921149551}
   - component: {fileID: 921149555}
+  - component: {fileID: 921149556}
   m_Layer: 0
   m_Name: Lumine
   m_TagString: Player
@@ -1184,6 +1185,20 @@ MonoBehaviour:
   outfits:
   - {fileID: 4012799323716699365, guid: 1217e2dcd814a5046b1eb8325f33be08, type: 3}
   - {fileID: 744467843282150216, guid: ef49d311d980ca7429fdba6e5926d4a2, type: 3}
+--- !u!114 &921149556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921149550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 827f50afcfd60124b8519f58844c9687, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  windSeconds: 8
+  windRadius: 5.6
 --- !u!1 &929486855
 GameObject:
   m_ObjectHideFlags: 0
@@ -1319,6 +1334,8 @@ MonoBehaviour:
   player: {fileID: 921149554}
   coinPrefab: {fileID: 2755237330265106215, guid: f9c112db8a62daf41bd754bc2d319133,
     type: 3}
+  blessings:
+  - {fileID: 3787161235739978587, guid: 6953e63034916f5458b981c3cb674e61, type: 3}
   lowObstacles:
   - {fileID: 3532656841298837008, guid: e2042bd3c632a044cacad02f672ecc5b, type: 3}
   - {fileID: 2820994103519111678, guid: 59392643f0bb93140a888234c2c20325, type: 3}

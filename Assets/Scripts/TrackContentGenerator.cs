@@ -49,6 +49,10 @@ public class TrackContentGenerator : MonoBehaviour
     [Tooltip("金币预制体（Tag 应为 Coin）")]
     public GameObject coinPrefab;
 
+    [Header("风之祝福 · 每段开头一个，首段固定为引风之羽")]
+    public TreasurePickup[] blessings;
+    private int segmentNumber;
+
     [Header("单道可跳矮障碍")]
     [Tooltip("可跳过的单道低矮障碍：Obstacle_LowBarricade、Obstacle_HayBale")]
     public GameObject[] lowObstacles;
@@ -171,16 +175,29 @@ public class TrackContentGenerator : MonoBehaviour
             }
         }
 
+        // 放在切片之间的空档，衔接前一条星币路线，并避开整段预留的篷车道。
+        if (isFirstTrack) segmentNumber = 0;
+        if (blessings != null && blessings.Length > 0)
+        {
+            var prop = blessings[segmentNumber % blessings.Length];
+            int lane = isFirstTrack ? 0 : lastGuideLane;
+            if (lane == carriageLane) lane = lane == 0 ? 1 : 0;
+            if (prop) SpawnFromPool(prop.gameObject, coinsParent,
+                new Vector3(lane * laneWidth, .97f, isFirstTrack ? 8.9f : 3f), spawnedBuffer);
+        }
+        segmentNumber++;
+
         // 2. 逐个切片槽位（Z = 10, 20, 30）生成合法组合；追踪斜坡落地清空车道
         int rampBlockedLane = NoLane;
         for (int slotIndex = 0; slotIndex < SlotZPositions.Length; slotIndex++)
         {
             float slotZ = SlotZPositions[slotIndex];
 
-            // 开局安全段规则：Z = 10 槽位无障碍，仅在中道 Z = 6~14 生成直线引导金币
+            // 开局第一组星币让出中央位置，避免羽毛与星币重叠。
             if (isFirstTrack && slotIndex == 0)
             {
-                SpawnGroundCoinLine(coinsParent, spawnedBuffer, 0, 6f, 14f, 5);
+                SpawnGroundCoinLine(coinsParent, spawnedBuffer, 0, 5.3f, 7.1f, 2);
+                SpawnGroundCoinLine(coinsParent, spawnedBuffer, 0, 10.7f, 14.3f, 3);
                 lastGuideLane = 0;
                 continue;
             }
