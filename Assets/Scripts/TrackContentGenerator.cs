@@ -290,6 +290,9 @@ public class TrackContentGenerator : MonoBehaviour
         if (instance == null)
         {
             instance = Instantiate(prefab, parent);
+            if (instance.CompareTag("Obstacle") && instance.TryGetComponent(out BoxCollider box)
+                && box.center.y + box.size.y * .5f > 1.2f)
+                instance.AddComponent<ObstacleVisibility>().Bind(ResolvePlayer(),box);
             TotalCreatedCount++;
         }
         else
