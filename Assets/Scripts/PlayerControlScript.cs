@@ -27,6 +27,7 @@ public sealed class PlayerControlScript : MonoBehaviour
     public TravelerModel traveler;
 
     private Rigidbody driver;
+    private WindBlessings blessings;
     private float centerX, startZ;
     private int direction;
     private float laneOrigin, laneElapsed;
@@ -52,6 +53,7 @@ public sealed class PlayerControlScript : MonoBehaviour
     private void Awake()
     {
         driver = GetComponent<Rigidbody>();
+        blessings = GetComponent<WindBlessings>();
         hitBox = GetComponent<BoxCollider>();
         standingSize = hitBox.size;
         standingCenter = hitBox.center;
@@ -253,7 +255,7 @@ public sealed class PlayerControlScript : MonoBehaviour
         if (!Running) return;
         if (other.CompareTag("Obstacle"))
         {
-            GameManager.Instance.GameOver();
+            if (!blessings || !blessings.Protect()) GameManager.Instance.GameOver();
         }
         else if (other.CompareTag("Coin") && other.gameObject.activeInHierarchy)
         {
