@@ -114,6 +114,7 @@ public sealed class PlayerControlScript : MonoBehaviour
     {
         Diving = false;
         Rolling = true;
+        if (AudioManager.Instance) AudioManager.Instance.Roll();
         rollTime = landTime = 0;
         float height = Mathf.Min(rollHeight, standingSize.y);
         // 固定碰撞盒下边缘，避免缩放整个角色，亦避免丢失地面金币。
@@ -190,6 +191,7 @@ public sealed class PlayerControlScript : MonoBehaviour
         if (jumpBuffer > 0 && Grounded && !Rolling)
         {
             verticalSpeed = jumpForce;
+            if (AudioManager.Instance) AudioManager.Instance.Jump();
             jumpBuffer = 0;
             Grounded = false;
             airTime = 0;

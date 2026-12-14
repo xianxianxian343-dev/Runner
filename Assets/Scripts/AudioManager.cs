@@ -1,36 +1,103 @@
-﻿using UnityEngine;
+using UnityEngine;
 
-public class AudioManager : MonoBehaviour
+/// <summary>标题和跑道分别使用原工程的两首配乐。短音效独立混音，不改变正在播放的背景音乐。</summary>
+public sealed class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
-    [Header("音效设置 (SFX)")]
-    public AudioSource ad;      // 控制音效的音响（对应你场景里的 VFX 物体）
-    public AudioClip aclip;     // 吃金币音源（对应 Se_UI_JinBi）
+    [Header("场景音源")]
+    public AudioSource BGM;
+    public AudioSource ad;
+    [Header("星币与动作")]
+    public AudioClip coin, leap, tumble, soar, silk, arrive;
+    [Header("道具")]
+    public AudioClip feather, shield, twins, shatter;
 
-    [Header("背景音乐设置 (BGM)")]
-    public AudioSource BGM;     // 背景音乐音响（对应你场景里的 BGM 物体）
-    public AudioClip bgm2;      // 第二首背景音乐（对应 Bgm_JieMian）
+    private float lastCoin = -1;
+    private TravelerWardrobe wardrobe;
+    private WindBlessings effects;
+    private RunnerGlide glider;
+    private bool paused;
 
     private void Awake()
     {
         Instance = this;
+        AudioListener.volume = PlayerPrefs.GetFloat(SettingsManager.VOLUME_KEY,1);
     }
 
-    // 播放吃金币音效，并检查是否需要切歌
-    public void PlayCoinSoundAndCheckBGM()
+    private void Start()
     {
-        // 1. 播放吃金币音效
-        if (ad != null && aclip != null)
+        wardrobe = FindObjectOfType<TravelerWardrobe>();
+        if (wardrobe) wardrobe.Changed += Outfit;
+        glider = FindObjectOfType<RunnerGlide>();
+        if (glider) glider.Launched += Wings;
+        effects = FindObjectOfType<WindBlessings>();
+        if (effects)
         {
-            ad.PlayOneShot(aclip, 0.5f);
+            effects.Picked += Pickup;
+            effects.Shattered += Break;
         }
+    }
 
-        // 2. 吃到金币后切换背景音乐
-        if (BGM != null && BGM.clip != null && BGM.clip.name == "Bgm_ZhanDou")
+    private void Play(AudioClip sample,float volume)
+    {
+        if (ad && sample && !paused) ad.PlayOneShot(sample, volume);
+    }
+
+    public void PlayCoin()
+    {
+        // 引风之羽可能一帧吸来数枚星币。只合并提示音，分数和粒子仍逐枚结算。
+        if (Time.time - lastCoin < .063f) return;
+        lastCoin = Time.time;
+        Play(coin,.32f);
+    }
+
+    public void Jump() => Play(leap,.30f);
+    public void Roll() => Play(tumble,.29f);
+    private void Outfit() => Play(silk,.36f);
+    private void Wings() => Play(soar,.56f);
+    private void Break() => Play(shatter,.40f);
+
+    private void Pickup(TreasureKind kind)
+    {
+        switch (kind)
         {
-            BGM.clip = bgm2;
-            BGM.Play();
+            case TreasureKind.WindFeather: Play(feather,.49f); break;
+            case TreasureKind.CrystalWard: Play(shield,.47f); break;
+            case TreasureKind.TwinStars: Play(twins,.46f); break;
         }
+    }
+
+    public void Finish()
+    {
+        if (BGM) BGM.volume *= .42f;
+        Play(arrive,.45f);
+    }
+
+    public void SetPaused(bool state)
+    {
+        paused = state;
+        if (state)
+        {
+            if (BGM) BGM.Pause();
+            if (ad) ad.Pause();
+        }
+        else
+        {
+            if (BGM) BGM.UnPause();
+            if (ad) ad.UnPause();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (wardrobe) wardrobe.Changed -= Outfit;
+        if (glider) glider.Launched -= Wings;
+        if (effects)
+        {
+            effects.Picked -= Pickup;
+            effects.Shattered -= Break;
+        }
+        if (Instance == this) Instance = null;
     }
 }

@@ -51,6 +51,7 @@ public sealed class GameManager : MonoBehaviour
         if (isPaused || isGameOver || leaving) return;
         isPaused = true;
         Time.timeScale = 0;
+        if (AudioManager.Instance) AudioManager.Instance.SetPaused(true);
         UIManager.Instance.SetPauseUI(true);
     }
 
@@ -59,6 +60,7 @@ public sealed class GameManager : MonoBehaviour
         if (!isPaused || isGameOver || leaving) return;
         isPaused = false;
         Time.timeScale = 1;
+        if (AudioManager.Instance) AudioManager.Instance.SetPaused(false);
         UIManager.Instance.SetPauseUI(false);
     }
 
@@ -69,7 +71,7 @@ public sealed class GameManager : MonoBehaviour
         Coins += Blessings ? Blessings.Multiplier : 1;
         if (Player && Player.Glider) Player.Glider.Collect();
         UIManager.Instance.UpdateCoinText(Coins);
-        if (AudioManager.Instance) AudioManager.Instance.PlayCoinSoundAndCheckBGM();
+        if (AudioManager.Instance) AudioManager.Instance.PlayCoin();
         if (EffectManager.Instance) EffectManager.Instance.PlayCoinEffect(position);
     }
 
@@ -78,6 +80,7 @@ public sealed class GameManager : MonoBehaviour
         if (isGameOver || isPaused || leaving) return;
         isGameOver = true;
         SaveRecords();
+        if (AudioManager.Instance) AudioManager.Instance.Finish();
         UIManager.Instance.ShowGameOverUI();
     }
 

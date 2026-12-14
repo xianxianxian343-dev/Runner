@@ -151,7 +151,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 8300000, guid: 44de10ed153985b4fa0a026412816bef, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 0.6
+  m_Volume: 0.28
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -1180,6 +1180,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speedMove: 20
   laneWidth: 2
+  topPace: 1.28
+  fullSpeedMetres: 800
   laneChangeDuration: 0.3
   jumpForce: 7.35
   gravity: 18
@@ -1357,10 +1359,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbbfbce34f3ca1e4aa7fd8445932a356, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ad: {fileID: 950278763}
-  aclip: {fileID: 8300000, guid: 03ec0cdb288a8724bb171efbbbe28ce7, type: 3}
   BGM: {fileID: 47335523}
-  bgm2: {fileID: 8300000, guid: bc969a389bb415b42b18966276e8151f, type: 3}
+  ad: {fileID: 950278763}
+  coin: {fileID: 8300000, guid: d185ddeb82740384b9a67e153be341d7, type: 3}
+  leap: {fileID: 8300000, guid: 8eaca7023934b6e4a97e6c2b30e60da4, type: 3}
+  tumble: {fileID: 8300000, guid: af9e1655fa613734cb715a4ef2646777, type: 3}
+  soar: {fileID: 8300000, guid: de6ac58bd07e1884298f30c896f17bb5, type: 3}
+  silk: {fileID: 8300000, guid: 8fd17b4dca3c1a24086218a146437d86, type: 3}
+  arrive: {fileID: 8300000, guid: 8c78403648a5e2449adb8990a42aa2d4, type: 3}
+  feather: {fileID: 8300000, guid: 724594623a9be684185858e11dfaac60, type: 3}
+  shield: {fileID: 8300000, guid: 9d2348795661e2449896760962e075d1, type: 3}
+  twins: {fileID: 8300000, guid: 224e2f2e538f6de4ca9806574e458594, type: 3}
+  shatter: {fileID: 8300000, guid: 0f852429aaa1bd741b9f85d65fab8858, type: 3}
 --- !u!114 &929486858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1714,7 +1724,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0

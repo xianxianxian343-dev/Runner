@@ -1,0 +1,78 @@
+"""离线合成风声、玻璃铃和动作提示音。只依赖 Python 3 与 NumPy。
+从仓库根目录运行 python Tools/WindTreasure/chimes.py Assets/Audio/Wind
+"""
+
+import sys
+import wave
+import math
+import numpy as np
+from pathlib import Path
+
+RATE = 44100
+rng = np.random.default_rng(1253)
+
+
+def timeline(length):
+    return np.arange(round(length*RATE), dtype=float)/RATE
+
+
+def bell(t, frequency, start, tail, amp=1):
+    # 快起音，较高泛音先衰减。轻微失谐保留像玻璃风铃一样的拍频。
+    a = np.maximum(0,t-start)
+    h = a*math.tau*frequency
+    rise = 1-np.exp(-a*440)
+    base = np.sin(h+.036*np.sin(h*2)) + .12*np.sin(h*1.004)
+    color = np.sin(h*2.012)*.29 + np.sin(h*3.03)*.125
+    return amp*rise*(base*np.exp(-a/tail)+color*np.exp(-a*2.7/tail))
+
+
+def chords(length, notes, delay=.079, tail=.17):
+    t = timeline(length)
+    return sum(bell(t,f,i*delay,tail,.92**i) for i,f in enumerate(notes))
+
+
+def breeze(t, rate, freq, slide=1, offset=0):
+    a = np.maximum(0,t-offset)
+    # 三个尺度的风噪相减，压低极低频和刺耳的高频。
+    noise = rng.normal(0,1,len(t))
+    def band(width):
+        w = np.hanning(width)
+        return np.convolve(noise,w/w.sum(),mode='same')
+    sound = (band(23)-band(145))*.9 + (band(85)-band(383))*1.6
+    pitch = freq * (1+slide*(np.minimum(a*rate,2.5)-.65)*.45)
+    whistle = np.sin(math.tau*np.cumsum(pitch)/RATE)
+    return (sound*.68 + whistle*.072) * (a*rate)**1.62 * np.exp(-1.95*a*rate)
+
+
+def save(folder,name,sound,peak):
+    # 对尾部做淡出，用全样本峰值留出多音叠加的余量。
+    sound[-2200:] *= np.linspace(1,0,2200)**2
+    sound -= np.mean(sound)
+    sound = sound / max(np.max(np.abs(sound)),1e-6) * peak
+    with wave.open(str(folder/(name+'.wav')),'wb') as out:
+        out.setparams((1,2,RATE,len(sound),'NONE','NONE'))
+        out.writeframes(np.rint(sound*32767).astype('<i2').tobytes())
+
+
+def build(folder):
+    folder = Path(folder)
+    folder.mkdir(parents=True,exist_ok=True)
+    save(folder,'Wish',chords(.36,[1396.91,2093],.042,.066),.29)
+    t = timeline(.58)
+    save(folder,'Leap',breeze(t,9,430)*4 + bell(t,880,.044,.11,.102),.48)
+    t = timeline(.56)
+    save(folder,'Tumble',breeze(t,9,209,-1)*5 + np.sin(t*math.tau*(99-38*t))*.16*np.exp(-11*t),.47)
+    save(folder,'Feather',chords(.84,[698.46,1046.5,1396.91,1760],.077,.16),.57)
+    save(folder,'Shield',chords(.78,[523.25,659.26,783.99,1046.5],.055,.20),.57)
+    save(folder,'Twins',chords(.85,[880,1046.5,1318.51,1760,2093],.048,.145),.56)
+    t = timeline(.81)
+    shatter = sum(bell(t,rng.uniform(1150,3560),rng.uniform(.0,.14),.09,.053) for _ in range(21))
+    save(folder,'Shatter',breeze(t,13,366,-1)*3 + shatter,.67)
+    t = timeline(1.56)
+    save(folder,'Soar',breeze(t,3.2,420)*3.8 + chords(1.56,[349.23,523.25,698.46,880,1046.5,1396.91],.098,.25)*.18,.63)
+    save(folder,'Arrive',chords(1.36,[783.99,659.26,523.25,392,523.25],.137,.29),.59)
+    save(folder,'Silk',chords(.4,[987.77,1480],.068,.087),.34)
+
+
+if __name__ == '__main__':
+    build(sys.argv[1])
