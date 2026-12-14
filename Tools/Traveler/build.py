@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from prepare import COSTUMES, import_skin
 from motion import Performer, LENGTHS
+from preview import preview
 
 
 def export_skin(arm, body, destination):
@@ -95,6 +96,7 @@ def save_studio(characters, path):
             space.region_3d.view_location = (0, 0, .79)
             space.region_3d.view_rotation = Vector((.27, 1, -.08)).to_track_quat('-Z', 'Y')
             space.region_3d.view_perspective = 'ORTHO'
+    preview(scene, characters, LENGTHS)
     bpy.data.orphans_purge(do_recursive=True)
     status = bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True, copy=True)
     assert status == {'FINISHED'}
