@@ -18,6 +18,11 @@ public sealed class PlayerControlScript : MonoBehaviour
     [Min(1)] public float gravity = 18f;
     public LayerMask groundLayer = 1 << 3;
 
+    [Header("下滑与速降")]
+    [Min(.3f)] public float rollDuration = .70f;
+    [Min(.3f)] public float rollHeight = .94f;
+    [Min(1f)] public float diveSpeed = 10f;
+
     [Header("主角")]
     public TravelerModel traveler;
 
@@ -27,7 +32,14 @@ public sealed class PlayerControlScript : MonoBehaviour
     private float laneOrigin, laneElapsed;
     private float verticalSpeed, jumpBuffer, airTime;
     private float landTime, runPhase, endTime;
-    private bool wasOnRamp;
+    private bool wasOnRamp, downRequested;
+    private float rollTime, diveTime;
+    private BoxCollider hitBox;
+    private Vector3 standingSize, standingCenter;
+    private readonly Collider[] headHits = new Collider[16];
+
+    public bool Rolling { get; private set; }
+    public bool Diving { get; private set; }
 
     public int Lane { get; private set; }
     public bool Grounded { get; private set; } = true;
@@ -40,6 +52,9 @@ public sealed class PlayerControlScript : MonoBehaviour
     private void Awake()
     {
         driver = GetComponent<Rigidbody>();
+        hitBox = GetComponent<BoxCollider>();
+        standingSize = hitBox.size;
+        standingCenter = hitBox.center;
         centerX = laneOrigin = driver.position.x;
         startZ = driver.position.z;
         laneElapsed = laneChangeDuration;
@@ -56,6 +71,7 @@ public sealed class PlayerControlScript : MonoBehaviour
         if (left != right) ChangeLane(left ? -1 : 1);
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) ||
             Input.GetKeyDown(KeyCode.UpArrow)) Jump();
+        if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) Down();
     }
 
     /// <summary>允许连续按键和中途反向，过渡起点取当下真实位置。</summary>
@@ -76,6 +92,68 @@ public sealed class PlayerControlScript : MonoBehaviour
         if (Running) jumpBuffer = .12f;
     }
 
+    /// <summary>地面下滑，空中速降。输入只登记一次，在物理帧里处理。</summary>
+    public void Down()
+    {
+        if (Running && !Diving && !Rolling) downRequested = true;
+    }
+
+    private void BeginRoll()
+    {
+        Diving = false;
+        Rolling = true;
+        rollTime = landTime = 0;
+        float height = Mathf.Min(rollHeight, standingSize.y);
+        // 固定碰撞盒下边缘，避免缩放整个角色，亦避免丢失地面金币。
+        hitBox.size = new Vector3(standingSize.x, height, standingSize.z);
+        hitBox.center = standingCenter - Vector3.up * ((standingSize.y - height) * .5f);
+    }
+
+    private bool CanStand()
+    {
+        // 只测即将恢复的上半部分。障碍是触发器，路面和金币不能阻止起身。
+        float half = (standingSize.y - hitBox.size.y) * .5f;
+        Vector3 center = driver.position + standingCenter + Vector3.up * (hitBox.size.y * .5f);
+        int count = Physics.OverlapBoxNonAlloc(center,
+            new Vector3(standingSize.x * .5f, half, standingSize.z * .5f + .025f),
+            headHits, Quaternion.identity, ~0, QueryTriggerInteraction.Collide);
+        for (int i = 0; i < count; ++i)
+            if (headHits[i].CompareTag("Obstacle")) return false;
+        return true;
+    }
+
+    private void UpdateRoll(float dt)
+    {
+        if (downRequested)
+        {
+            downRequested = false;
+            jumpBuffer = 0;
+            if (Grounded) BeginRoll();
+            else
+            {
+                Diving = true;
+                diveTime = 0;
+                verticalSpeed = Mathf.Min(verticalSpeed, -diveSpeed);
+            }
+        }
+        if (Diving) diveTime += dt;
+        if (!Rolling) return;
+        rollTime += dt;
+        bool wantsJump = jumpBuffer > 0 && rollTime > .33f;
+        if (rollTime < rollDuration * .83f && !wantsJump) return;
+        if (!CanStand())
+        {
+            // 在门下可以多保持片刻。离开后再接起身动作。
+            rollTime = Mathf.Min(rollTime, rollDuration * .83f);
+            return;
+        }
+        if (rollTime < rollDuration && !wantsJump) return;
+        Rolling = false;
+        hitBox.size = standingSize;
+        hitBox.center = standingCenter;
+        runPhase = 0;
+    }
+
     private void FixedUpdate()
     {
         if (!Running) return;
@@ -85,7 +163,8 @@ public sealed class PlayerControlScript : MonoBehaviour
         var p = driver.position;
         p.x = Mathf.SmoothStep(laneOrigin, centerX + Lane * laneWidth, LaneProgress);
         p.z += Speed * dt;
-        if (jumpBuffer > 0 && Grounded)
+        UpdateRoll(dt);
+        if (jumpBuffer > 0 && Grounded && !Rolling)
         {
             verticalSpeed = jumpForce;
             jumpBuffer = 0;
@@ -106,7 +185,8 @@ public sealed class PlayerControlScript : MonoBehaviour
             step + Mathf.Max(.10f, -dy + .025f), groundLayer, QueryTriggerInteraction.Ignore);
         if (floor && hit.normal.y > .55f && (Grounded || (verticalSpeed <= 0 && p.y + dy <= hit.point.y + .015f)))
         {
-            if (!Grounded) landTime = .16f;
+            if (Diving) BeginRoll();
+            else if (!Grounded) landTime = .16f;
             p.y = hit.point.y;
             Grounded = true;
             wasOnRamp = hit.normal.z < -.15f;
@@ -141,6 +221,14 @@ public sealed class PlayerControlScript : MonoBehaviour
         {
             endTime += dt;
             traveler.Sample(TravelerMotion.Stumble, endTime / .867f, dt, .1f);
+        }
+        else if (Rolling)
+        {
+            traveler.Sample(TravelerMotion.Roll, rollTime / rollDuration, dt, .045f);
+        }
+        else if (Diving)
+        {
+            traveler.Sample(TravelerMotion.Dive, diveTime / .135f, dt, .032f);
         }
         else if (!Grounded)
         {

@@ -1100,6 +1100,9 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
+  rollDuration: 0.7
+  rollHeight: 0.94
+  diveSpeed: 10
   traveler: {fileID: 616375420}
 --- !u!65 &921149552
 BoxCollider:
@@ -1315,7 +1318,7 @@ MonoBehaviour:
     type: 3}
   overheadBeamPrefab: {fileID: 3791231343223391212, guid: 7cda53bb1b4f374459995c0c10094429,
     type: 3}
-  enableOverheadBeam: 0
+  enableOverheadBeam: 1
   laneWidth: 2
   groundCoinY: 0.8
   movingCarriageChance: 0.4

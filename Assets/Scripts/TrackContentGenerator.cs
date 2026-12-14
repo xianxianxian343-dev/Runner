@@ -67,11 +67,11 @@ public class TrackContentGenerator : MonoBehaviour
     [Tooltip("迎面移动商队篷车（车头灯朝向 -Z，挂有 MovingCarriage）")]
     public GameObject movingCarriagePrefab;
 
-    [Tooltip("高空钻洞木牌坊（预留给后续下滑动作）")]
+    [Tooltip("低门木牌坊，站立碰撞，翻滚通过")]
     public GameObject overheadBeamPrefab;
 
-    [Tooltip("是否启用高空钻洞木牌坊参与随机（默认关闭，实装下滑动作后勾选）")]
-    [SerializeField] private bool enableOverheadBeam = false;
+    [Tooltip("启用翻滚低门，同时在首段安排一次可绕行的教学组合")]
+    [SerializeField] private bool enableOverheadBeam = true;
 
     [Header("跑道与生成参数")]
     [Tooltip("相邻两条跑道中心线间距（与 PlayerControlScript.laneWidth 保持一致）")]
@@ -181,6 +181,26 @@ public class TrackContentGenerator : MonoBehaviour
             if (isFirstTrack && slotIndex == 0)
             {
                 SpawnGroundCoinLine(coinsParent, spawnedBuffer, 0, 6f, 14f, 5);
+                lastGuideLane = 0;
+                continue;
+            }
+
+            // 首段用金币弧线教跳跃、低位直线教翻滚。两条边道全程可绕行。
+            if (isFirstTrack && enableOverheadBeam && overheadBeamPrefab && HasValidArray(lowObstacles))
+            {
+                if (slotIndex == 1)
+                {
+                    SpawnFromPool(PickRandomPrefab(lowObstacles), obstaclesParent,
+                        new Vector3(0, 0, slotZ), spawnedBuffer);
+                    SpawnJumpArcCoins(coinsParent, spawnedBuffer, 0, slotZ);
+                }
+                else
+                {
+                    const float gateZ = 32f;
+                    SpawnFromPool(overheadBeamPrefab, obstaclesParent, new Vector3(0, 0, gateZ), spawnedBuffer);
+                    SpawnGroundCoinLine(coinsParent, spawnedBuffer, 0, gateZ - 3, gateZ + 3, 5, .48f);
+                    lastPattern = SlicePattern.OverheadBeamGate;
+                }
                 lastGuideLane = 0;
                 continue;
             }
@@ -394,7 +414,7 @@ public class TrackContentGenerator : MonoBehaviour
         if ((hasLow || hasTall) && availCount >= 1) AddCandidate(SlicePattern.WeaveSlalomCoins, 11);
         // 9. 单道高障碍 + 清晰安全道引导金币（有篷车时极佳，绝不造成死局）
         if (hasTall && availCount >= 1 && (availCount >= 2 || !hasCarriage)) AddCandidate(SlicePattern.SingleTallWithGuide, hasCarriage ? 18 : 10);
-        // 10. 高空钻洞木牌坊（预留，默认 enableOverheadBeam = false）
+        // 10. 低门，留一条不用翻滚的绕行车道。
         if (hasBeam) AddCandidate(SlicePattern.OverheadBeamGate, 12);
 
         if (candidatePatterns.Count == 0)
@@ -675,7 +695,7 @@ public class TrackContentGenerator : MonoBehaviour
             {
                 int beamLane = tempLanes[UnityEngine.Random.Range(0, tempLanes.Count)];
                 SpawnFromPool(overheadBeamPrefab, obstaclesParent, new Vector3(beamLane * laneWidth, 0f, slotZ), record);
-                SpawnGroundCoinLine(coinsParent, record, beamLane, slotZ - 2.4f, slotZ + 2.4f, 4, 0.65f);
+                SpawnGroundCoinLine(coinsParent, record, beamLane, slotZ - 2.4f, slotZ + 2.4f, 4, .48f);
 
                 if (carriageLane == NoLane && HasValidArray(tallObstacles) && tempLanes.Count >= 3)
                 {
