@@ -26,6 +26,7 @@ public sealed class PlayerControlScript : MonoBehaviour
     [Header("主角")]
     public TravelerModel traveler;
 
+    private readonly RunnerSwipe swipe = new RunnerSwipe();
     private Rigidbody driver;
     private WindBlessings blessings;
     private float centerX, startZ;
@@ -67,13 +68,14 @@ public sealed class PlayerControlScript : MonoBehaviour
 
     private void Update()
     {
-        if (!Running) return;
-        bool left = Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow);
-        bool right = Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow);
+        if (!Running) { swipe.Reset(); return; }
+        var gesture = swipe.Poll();
+        bool left = gesture.x < 0 || Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow);
+        bool right = gesture.x > 0 || Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow);
         if (left != right) ChangeLane(left ? -1 : 1);
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) ||
+        if (gesture.y > 0 || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) ||
             Input.GetKeyDown(KeyCode.UpArrow)) Jump();
-        if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) Down();
+        if (gesture.y < 0 || Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) Down();
     }
 
     /// <summary>允许连续按键和中途反向，过渡起点取当下真实位置。</summary>

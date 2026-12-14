@@ -129,11 +129,12 @@ public sealed class WindHud
             metres = current;
             distance.text = metres + " m";
             // 只在开局出现，提示不拦截触控，允许直接换道绕过。
-            string line = metres < 8 ? "A / D    左右换道" :
-                          metres < 19 ? "空格    跳过矮栏" :
-                          metres < 31 ? "S    翻滚穿过低门" :
-                          metres < 42 ? "空中按 S    速降翻滚" :
-                          metres < 55 ? "Tab    切换衣装" : null;
+            bool touch = Input.touchSupported && Application.isMobilePlatform;
+            string line = metres < 8 ? (touch ? "左右滑动    切换车道" : "A / D    左右换道") :
+                          metres < 19 ? (touch ? "上滑    跳过矮栏" : "空格    跳过矮栏") :
+                          metres < 31 ? (touch ? "下滑    翻滚穿过低门" : "S    翻滚穿过低门") :
+                          metres < 42 ? (touch ? "空中下滑    速降翻滚" : "空中按 S    速降翻滚") :
+                          metres < 55 ? (touch ? "暂停后可切换衣装" : "Tab    切换衣装") : null;
             if(hint!=line)
             {
                 guidePlate.gameObject.SetActive(line!=null);
