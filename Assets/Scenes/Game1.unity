@@ -1283,6 +1283,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   windSeconds: 8
   windRadius: 5.6
+  twinSeconds: 10
   protectionSeconds: 0.94
   ward: {fileID: 576724545}
 --- !u!1 &929486855
@@ -1423,6 +1424,7 @@ MonoBehaviour:
   blessings:
   - {fileID: 3787161235739978587, guid: 6953e63034916f5458b981c3cb674e61, type: 3}
   - {fileID: 5531082974178504001, guid: 54ed8e0b599052e459f11ad911a2932d, type: 3}
+  - {fileID: 5171639851480833669, guid: facc10bbba82d264787f592fcea8e3ab, type: 3}
   lowObstacles:
   - {fileID: 3532656841298837008, guid: e2042bd3c632a044cacad02f672ecc5b, type: 3}
   - {fileID: 2820994103519111678, guid: 59392643f0bb93140a888234c2c20325, type: 3}

@@ -10,6 +10,11 @@ public sealed class WindBlessings : MonoBehaviour
     [Min(.5f)] public float windRadius = 5.6f;
     private readonly Collider[] coins = new Collider[64];
 
+    [Header("双倍星辉")]
+    [Min(1f)] public float twinSeconds = 10f;
+    public float TwinRemaining { get; private set; }
+    public int Multiplier => TwinRemaining > 0 ? 2 : 1;
+
     [Header("晶风护盾")]
     [Min(.1f)] public float protectionSeconds = .94f;
     public Renderer ward;
@@ -52,6 +57,7 @@ public sealed class WindBlessings : MonoBehaviour
     private void FixedUpdate()
     {
         if (!Running) return;
+        TwinRemaining = Mathf.Max(0,TwinRemaining - Time.fixedDeltaTime);
         if (Grace > 0)
         {
             Grace = Mathf.Max(0, Grace - Time.fixedDeltaTime);
@@ -84,6 +90,9 @@ public sealed class WindBlessings : MonoBehaviour
             case TreasureKind.CrystalWard:
                 Shielded = true;
                 ShowWard(0);
+                break;
+            case TreasureKind.TwinStars:
+                TwinRemaining = twinSeconds;
                 break;
             default: return;
         }

@@ -9,11 +9,14 @@ public class GameManager : MonoBehaviour
     public bool isGameOver = false; // 游戏是否已经结束
     public bool isPaused = false; //游戏是否已经暂停
 
-    private int coinCount = 0;      // 当前吃到的金币数量
+    private int coinCount;
+    public int Coins => coinCount;
+    public WindBlessings Blessings { get; private set; }
 
     private void Awake()
     {
         Instance = this;
+        Blessings = FindObjectOfType<WindBlessings>();
         Time.timeScale = 1f; // 安全保险：每次进入场景确保时间流速正常
 
         Application.targetFrameRate = 120; // 全局帧率设置归总管负责
@@ -69,7 +72,8 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver) return;
 
-        coinCount++; // 1. 总管自己把金币数 +1
+        // 直接拾取和风羽吸附都在这里结算，双倍效果只计算一次。
+        coinCount += Blessings ? Blessings.Multiplier : 1;
         UIManager.Instance.UpdateCoinText(coinCount); // 2. 吩咐 UI 经理刷新文字
         AudioManager.Instance.PlayCoinSoundAndCheckBGM(); // 3. 吩咐音频经理放声音、切歌
         if (EffectManager.Instance != null)
