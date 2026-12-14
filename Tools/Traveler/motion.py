@@ -9,7 +9,7 @@ from mathutils import Vector, Quaternion, Matrix
 
 FPS = 30
 LENGTHS = {'Idle': 96, 'Run': 16, 'Left': 11, 'Right': 11, 'Jump': 26,
-           'Dive': 9, 'Roll': 21, 'Land': 6, 'Stumble': 26}
+           'Dive': 9, 'Roll': 21, 'Land': 6, 'Stumble': 26, 'Glide': 48}
 
 
 def rx(a):
@@ -211,6 +211,17 @@ class Performer:
         self.arm_pose(-1, -42-38*up+61*down, 69-29*push, 17+42*push, -6, 4, .35)
         self.arm_pose(1, 44-17*up-66*down, 56-39*push, 21+43*push, -8, -2, .32)
         self.fabric(2*pi*t, .74+.70*down, .21*up)
+
+    def glide(self, t):
+        """迎风张臂，胸廓随着气流轻微起伏，双脚交错向后。首尾姿势一致，换道倾斜由跑道控制。"""
+        a = t*pi*2
+        self.body_pose((.008*sin(a), 0, .024*cos(a)), 33+2*sin(a), -6+sin(a),
+                       2.1*cos(a), 2*sin(a+.68), 3*sin(a), 4+1.6*sin(a-.5))
+        self.leg(1, -8+5*sin(a-.2), 55+6*cos(a-.7), 61+4*cos(a-.9), 6)
+        self.leg(-1, 28-3*cos(a), 41+4*sin(a-.9), 61+4*sin(a-1), 4)
+        self.arm_pose(1, 31+3*sin(a), 22, 70+4*sin(a), -7, -4, .20)
+        self.arm_pose(-1, 26+3*cos(a), 19, 74+3*sin(a+.5), -8, -7, .21)
+        self.fabric(a, 1.42+.08*sin(a), .16*cos(a))
 
     def dive(self, t):
         """收腿俯冲，双臂向后带，披帛因快速下降向上扬起。"""

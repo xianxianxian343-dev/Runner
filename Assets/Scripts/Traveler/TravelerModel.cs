@@ -4,7 +4,7 @@ using UnityEngine.Animations;
 using UnityEngine.Playables;
 
 /// <summary>同一组动作名称分别绑定到两副不同的 Generic 骨架。枚举次序也是预制体的剪辑顺序。</summary>
-public enum TravelerMotion { Idle, Run, Left, Right, Jump, Dive, Roll, Land, Stumble }
+public enum TravelerMotion { Idle, Run, Left, Right, Jump, Dive, Roll, Land, Stumble, Glide }
 
 [DisallowMultipleComponent, RequireComponent(typeof(Animator))]
 public sealed class TravelerModel : MonoBehaviour
@@ -67,7 +67,7 @@ public sealed class TravelerModel : MonoBehaviour
             blend = current < 0 ? 1f : 0f;
             current = next;
         }
-        if (motion == TravelerMotion.Run || motion == TravelerMotion.Idle)
+        if (motion == TravelerMotion.Run || motion == TravelerMotion.Idle || motion == TravelerMotion.Glide)
             phase = Mathf.Repeat(phase, 1f);
         Phase = Mathf.Clamp01(phase);
         playables[current].SetTime(Phase * clips[current].length);
