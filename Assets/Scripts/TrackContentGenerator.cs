@@ -52,6 +52,7 @@ public class TrackContentGenerator : MonoBehaviour
     [Header("风之祝福 · 每段开头一个，首段固定为引风之羽")]
     public TreasurePickup[] blessings;
     private int segmentNumber;
+    private int[] rewardOrder;
 
     [Header("单道可跳矮障碍")]
     [Tooltip("可跳过的单道低矮障碍：Obstacle_LowBarricade、Obstacle_HayBale")]
@@ -181,7 +182,7 @@ public class TrackContentGenerator : MonoBehaviour
         if (isFirstTrack) segmentNumber = 0;
         if (blessings != null && blessings.Length > 0)
         {
-            var prop = blessings[segmentNumber % blessings.Length];
+            var prop = NextBlessing();
             int lane = isFirstTrack ? 0 : lastGuideLane;
             if (lane == carriageLane) lane = lane == 0 ? 1 : 0;
             if (prop) SpawnFromPool(prop.gameObject, coinsParent,
@@ -270,6 +271,30 @@ public class TrackContentGenerator : MonoBehaviour
         }
 
         spawnedBuffer.Clear();
+    }
+
+    private TreasurePickup NextBlessing()
+    {
+        int n = blessings.Length;
+        int k = segmentNumber % n;
+        if (rewardOrder == null || rewardOrder.Length != n || segmentNumber == 0)
+        {
+            // 头三段按图鉴顺序教学。后续每轮各出现一次，避免滑翔周期恰好总跳过同类道具。
+            rewardOrder = new int[n];
+            for (int j=0; j<n; j++) rewardOrder[j] = j;
+        }
+        else if (k == 0 && n > 1)
+        {
+            int previous = rewardOrder[n-1];
+            for (int j=n-1; j>0; j--)
+            {
+                int other = UnityEngine.Random.Range(0,j+1);
+                (rewardOrder[j],rewardOrder[other]) = (rewardOrder[other],rewardOrder[j]);
+            }
+            if (rewardOrder[0] == previous)
+                (rewardOrder[0],rewardOrder[1]) = (rewardOrder[1],rewardOrder[0]);
+        }
+        return blessings[rewardOrder[k]];
     }
 
     private GameObject SpawnFromPool(GameObject prefab, Transform parent, Vector3 localPos, List<SpawnedItem> record)
