@@ -1073,6 +1073,7 @@ GameObject:
   - component: {fileID: 921149553}
   - component: {fileID: 921149552}
   - component: {fileID: 921149551}
+  - component: {fileID: 921149555}
   m_Layer: 0
   m_Name: Lumine
   m_TagString: Player
@@ -1168,6 +1169,21 @@ Transform:
   - {fileID: 616375421}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &921149555
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921149550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb39f82a18a5fa9479de3454f8facf8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  outfits:
+  - {fileID: 4012799323716699365, guid: 1217e2dcd814a5046b1eb8325f33be08, type: 3}
+  - {fileID: 744467843282150216, guid: ef49d311d980ca7429fdba6e5926d4a2, type: 3}
 --- !u!1 &929486855
 GameObject:
   m_ObjectHideFlags: 0

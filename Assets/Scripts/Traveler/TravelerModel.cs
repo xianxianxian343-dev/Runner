@@ -23,6 +23,7 @@ public sealed class TravelerModel : MonoBehaviour
     private float blend;
     private float[] previousWeights;
 
+    public float Phase { get; private set; }
     public TravelerMotion Motion => (TravelerMotion)current;
 
     private void Initialize()
@@ -68,7 +69,8 @@ public sealed class TravelerModel : MonoBehaviour
         }
         if (motion == TravelerMotion.Run || motion == TravelerMotion.Idle)
             phase = Mathf.Repeat(phase, 1f);
-        playables[current].SetTime(Mathf.Clamp01(phase) * clips[current].length);
+        Phase = Mathf.Clamp01(phase);
+        playables[current].SetTime(Phase * clips[current].length);
         blend = transition <= 0 ? 1 : Mathf.Min(1, blend + deltaTime / transition);
         float weight = Mathf.SmoothStep(0, 1, blend);
         for (int i = 0; i < clips.Length; ++i)
