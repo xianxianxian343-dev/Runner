@@ -26,7 +26,6 @@ public static class WindDialogs
         settings.volumeSlider = Track(options,-108,520,true);
         settings.volumeSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(SettingsManager.VOLUME_KEY,1f));
         settings.volumeSlider.onValueChanged.AddListener(settings.OnVolumeChanged);
-        settings.OnVolumeChanged(settings.volumeSlider.value);
         Icon(options,"Close",306,184,62,Shape.Close,settings.CloseSettingsPanel);
         ui.Label(options,"Esc  返回",0,-185,520,50,25,Alpha(Cream,.84f));
 

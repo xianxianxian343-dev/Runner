@@ -25,7 +25,8 @@ public class SettingsManager : MonoBehaviour
         // 同步更新滑块位置和文字
         if (volumeSlider != null)
         {
-            volumeSlider.value = savedVolume;
+            // 只同步界面。打开主页或设置面板时不触发写回存档。
+            volumeSlider.SetValueWithoutNotify(savedVolume);
         }
         UpdateVolumeText(savedVolume);
     }
@@ -46,7 +47,8 @@ public class SettingsManager : MonoBehaviour
         float savedVolume = PlayerPrefs.GetFloat(VOLUME_KEY, 1f);
         if (volumeSlider != null)
         {
-            volumeSlider.value = savedVolume;
+            // 只同步界面。打开主页或设置面板时不触发写回存档。
+            volumeSlider.SetValueWithoutNotify(savedVolume);
         }
         UpdateVolumeText(savedVolume);
     }
