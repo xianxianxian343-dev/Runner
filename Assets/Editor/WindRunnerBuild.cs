@@ -1,0 +1,157 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>使用当前已打开的场景，临时附加其他场景。校验不修改或保存场景。</summary>
+public static class WindRunnerBuild
+{
+    private const string Menu = "工具/风起蒙德/";
+    private const string Home = "Assets/Scenes/StartScene.unity";
+    private const string Road = "Assets/Scenes/Game1.unity";
+
+    private static void Check(bool ok, string subject)
+    {
+        if (!ok) throw new InvalidOperationException("风起蒙德校验失败 · " + subject);
+    }
+
+    private static T Only<T>(Scene scene) where T : Component
+    {
+        var all = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<T>(true)).ToArray();
+        Check(all.Length == 1, $"{scene.name} 需要一个 {typeof(T).Name}，找到 {all.Length} 个");
+        return all[0];
+    }
+
+    private static void Inspect(string path, Action<Scene> verify)
+    {
+        var scene = SceneManager.GetSceneByPath(path);
+        bool keepListed = scene.IsValid();
+        bool loadedHere = !scene.isLoaded;
+        if (loadedHere) scene = EditorSceneManager.OpenScene(path,OpenSceneMode.Additive);
+        try
+        {
+            var audio = Only<AudioManager>(scene);
+            Check(audio.BGM && audio.BGM.clip && audio.ad && audio.silk, scene.name + " 配乐与换装音效");
+            verify(scene);
+        }
+        finally
+        {
+            if (loadedHere) EditorSceneManager.CloseScene(scene,!keepListed);
+        }
+    }
+
+    private static void CheckModel(TravelerModel actor)
+    {
+        Check(actor && actor.body && actor.body.sharedMesh && actor.GetComponent<Animator>(), "荧的骨架与网格");
+        var model = actor.body;
+        string name = actor.displayName;
+        Check(model.bones.Length > 0 && model.bones.All(b => b), name + " 骨骼引用");
+        Check(model.sharedMaterials.Length == model.sharedMesh.subMeshCount &&
+              model.sharedMaterials.All(m => m && m.shader && !ShaderUtil.ShaderHasError(m.shader)), name + " 材质");
+        var names = Enum.GetNames(typeof(TravelerMotion));
+        Check(actor.clips.Length == names.Length, name + " 动作数量");
+        // 片段下标直接由 TravelerMotion 寻址，顺序错误时也要中止构建。
+        for (int i = 0; i < names.Length; i++)
+        {
+            AnimationClip clip = actor.clips[i];
+            var action = (TravelerMotion)i;
+            bool loop = action == TravelerMotion.Idle || action == TravelerMotion.Run || action == TravelerMotion.Glide;
+            Check(clip && clip.name == names[i] && clip.length > 0 && clip.isLooping == loop,
+                  $"{name} 动作 {i} 应为 {names[i]}，循环 {loop}");
+        }
+        Debug.Log($"校验通过 · {name}，{actor.clips.Length} 段动画，{model.bones.Length} 根蒙皮骨骼");
+    }
+
+    private static void CheckPickup(TreasurePickup pickup, TreasureKind kind)
+    {
+        string tag = kind == TreasureKind.StarCoin ? "Coin" : "Item";
+        Check(pickup && pickup.kind == kind && pickup.art && pickup.CompareTag(tag) &&
+              pickup.TryGetComponent<BoxCollider>(out var box) && box.isTrigger &&
+              pickup.art.GetComponentInChildren<MeshFilter>(true), kind + " 拾取范围、标签与显示网格");
+    }
+
+    private static void CheckRoad(Scene scene, TravelerModel[] outfits)
+    {
+        var pilot = Only<PlayerControlScript>(scene);
+        var wardrobe = pilot.GetComponent<TravelerWardrobe>();
+        Check(wardrobe && wardrobe.outfits.SequenceEqual(outfits), "主页与对局的衣装顺序不一致");
+        Check(pilot.traveler && pilot.traveler.body.sharedMesh == outfits[0].body.sharedMesh, "出生衣装");
+        Check(Only<RunnerCamera>(scene).target == pilot.transform, "跟拍镜头");
+        Check(pilot.GetComponent<WindBlessings>()?.ward, "护盾外观");
+        var glide = Only<RunnerGlide>(scene);
+        var wings = glide.wingPrefab;
+        Check(wings && wings.left && wings.right && wings.left != wings.right, "左右翼骨");
+        var track = Only<TrackManager>(scene);
+        Check(track.player == pilot.transform && track.trackPrefabs.Length >= 5 &&
+              track.trackPrefabs.All(t => t && t.transform.Find("EndPoint")), "跑道与拼接点");
+        var city = Only<WindCity>(scene);
+        Check(city.landscape && !ShaderUtil.ShaderHasError(city.landscape) && city.palette.Length > 0, "跑道材质");
+        var spawner = Only<TrackContentGenerator>(scene);
+        Check(spawner.player == pilot.transform && Mathf.Approximately(spawner.laneWidth,pilot.laneWidth),
+              "障碍生成器与玩家的车道对齐");
+        Check(spawner.overheadBeamPrefab && spawner.woodenRampPrefab && spawner.movingCarriagePrefab &&
+              spawner.wideLowBarrierPrefab && spawner.lowObstacles.All(x => x) &&
+              spawner.tallObstacles.All(x => x), "低门、跳台、马车和路障");
+        CheckPickup(glide.starPrefab,TreasureKind.StarCoin);
+        Check(spawner.coinPrefab == glide.starPrefab.gameObject, "地面与空中星币预制体");
+        var extras = Enum.GetValues(typeof(TreasureKind)).Cast<TreasureKind>().Where(k => k != TreasureKind.StarCoin).ToArray();
+        Check(spawner.blessings.Length == extras.Length, "祝福种类");
+        for (int i = 0; i < extras.Length; i++) CheckPickup(spawner.blessings[i],extras[i]);
+        var hud = Only<UIManager>(scene);
+        Check(hud.coinText && hud.coinText.font && hud.gameOverUI && hud.pausePanel, "局内界面");
+        var sound = Only<AudioManager>(scene);
+        Check(sound.coin && sound.leap && sound.tumble && sound.soar && sound.arrive &&
+              sound.feather && sound.shield && sound.twins && sound.shatter, "跑道音效");
+        var fx = Only<EffectManager>(scene).coinEffectPrefab;
+        Check(fx && fx.GetComponent<ParticleSystemRenderer>()?.sharedMaterial, "星币拾取特效");
+    }
+
+    [MenuItem(Menu + "校验资源和场景")]
+    public static void Validate()
+    {
+        Check(!EditorApplication.isPlayingOrWillChangePlaymode, "请在编辑模式下校验");
+        var paths = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+        Check(paths.Length >= 2 && paths[0] == Home && paths.Contains(Road), "构建须启用 StartScene 和 Game1，主页排首位");
+        TravelerModel[] outfits = null;
+        Inspect(Home, scene =>
+        {
+            var title = Only<WindTitle>(scene);
+            Check(title.canvas && title.stage && title.painting && title.wardrobe && title.font, "主页展示");
+            outfits = title.wardrobe.outfits;
+            Check(outfits.Length >= 2 && outfits.Distinct().Count() == outfits.Length, "衣装列表缺失或重复");
+            foreach (var model in outfits) CheckModel(model);
+        });
+        Inspect(Road, scene => CheckRoad(scene,outfits));
+        Debug.Log("风起蒙德校验通过 · 主页、角色、动作、道具、跑道与界面");
+    }
+
+    [MenuItem(Menu + "构建 Windows 64 位")]
+    public static void BuildWindows()
+    {
+        Validate();
+        // 默认每次生成一个独立目录。批处理可通过 -runnerOutput 指定空目录，避免混入上一次的文件。
+        string[] args = Environment.GetCommandLineArgs();
+        int index = Array.IndexOf(args,"-runnerOutput");
+        Check(index < 0 || index + 1 < args.Length, "-runnerOutput 缺少目录参数");
+        string folder = index >= 0 ? args[index+1] :
+            Path.Combine("Builds","Windows64",DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        folder = Path.GetFullPath(folder);
+        Check(!Directory.Exists(folder) || !Directory.EnumerateFileSystemEntries(folder).Any(), "请选择空目录 " + folder);
+        Directory.CreateDirectory(folder);
+        var settings = new BuildPlayerOptions
+        {
+            scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+            locationPathName = Path.Combine(folder,"Windrise.exe"),
+            target = BuildTarget.StandaloneWindows64,
+            options = BuildOptions.None
+        };
+        var summary = BuildPipeline.BuildPlayer(settings).summary;
+        Check(summary.result == BuildResult.Succeeded && summary.totalErrors == 0,
+              $"Windows 64 位构建 {summary.result}，错误数 {summary.totalErrors}");
+        Debug.Log($"风起蒙德构建完成 · {summary.outputPath}，{summary.totalSize} 字节，{summary.totalWarnings} 条警告");
+    }
+}
