@@ -78,6 +78,22 @@ def set_materials(mesh, materials, index):
     mesh.update()
 
 
+def lock_slots(mesh, materials, index):
+    """Unity 预制体按子网格序号绑定材质，合并多片 FBX 后须显式固定槽位。"""
+    order = (('Face', 'Hair', 'Body'), ('Hair', 'Body', 'Pupil', 'Face'))[index]
+    canonical = [materials[name] for name in order]
+    if set(mesh.materials) != set(canonical):
+        raise ValueError(f'{COSTUMES[index]} 的材质组已发生变化，请检查贴图与预制体')
+    # Blender 的合并顺序可能随导入器和场景对象顺序而变。保留每张脸原来引用的材质。
+    remap = [canonical.index(mat) for mat in mesh.materials]
+    mapped = [remap[f.material_index] for f in mesh.polygons]
+    mesh.materials.clear()
+    for mat in canonical:
+        mesh.materials.append(mat)
+    mesh.polygons.foreach_set('material_index', mapped)
+    mesh.update()
+
+
 def clean_body(mesh):
     """只删除同向、同位置的重复面，分离的 UV 缝、眼皮形态和发片自定义法线都保留。"""
     import bmesh
@@ -172,10 +188,16 @@ def import_skin(root, index):
     for ob in meshes:
         ob.select_set(True)
     if len(meshes) > 1:
-        assert bpy.ops.object.join() == {'FINISHED'}
+        # FBX 多物体导入的选中顺序并不稳定。固定几何拼接顺序，使形态键、顶点索引与基准导出一致。
+        priority = ('Body', 'Pupil', 'Bang', 'EyeStar', 'Face', 'Face_Eye', 'Brow')
+        rank = {name: i for i, name in enumerate(priority)}
+        ordered = sorted(meshes, key=lambda ob: (rank.get(ob.name, len(rank)), ob.name))
+        with bpy.context.temp_override(selected_objects=ordered, selected_editable_objects=ordered):
+            assert bpy.ops.object.join() == {'FINISHED'}
     body.name = COSTUMES[index] + '_Body'
     body.data.name = body.name
     body.data.update()
+    lock_slots(body.data, mats, index)
     clean_body(body.data)
     bpy.context.view_layer.update()
     assert len(body.modifiers) == 1 and body.modifiers[0].object == arm

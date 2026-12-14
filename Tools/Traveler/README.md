@@ -12,6 +12,7 @@ New-Item -ItemType Directory -Force .\Temp\Traveler
 ```
 
 - `prepare.py` 读取【荧_初升之星】的荧.fbx 和【荧-复地重天】目录下的 FBX。前者游戏显示名依项目要求为「初生之星」。只处理导入后的副本，统一朝向与单位，合并材质、整理表情通道、清理共面三角形。
+- `prepare.py` 的 `lock_slots` 在合并后重排材质槽，并保留面与材质的对应。初生之星的顺序是 Face、Hair、Body，复地重天的顺序是 Hair、Body、Pupil、Face。修改映射时同步检查 Unity 预制体的材质数组。
 - `motion.py` 中的 `Performer` 根据两个绑定姿势分别求解。Run、Idle、Glide 含一帧重复首帧，Unity 导入设置仅这三段勾选 Loop Time。与物理同步的动作以归一化时间采样，前进、腾空和横移由游戏控制。
 - `build.py` 用临时 NLA 轨分别导出 Idle、Run、Left、Right、Jump、Dive、Roll、Land、Stumble、Glide。Unity 使用 Generic 骨架并保留自定义法线和表情。两套骨架不互换动画文件。
 - `preview.py` 在导出完成后创建对照场景。两个场景共用两份骨架数据、两份网格和二十段骨骼动作。预览里的 `Preview_Path` 仅控制父空物体，给原地片段加上横向位移和抛物线，不会导入 Unity。
