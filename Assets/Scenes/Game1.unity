@@ -1158,6 +1158,7 @@ GameObject:
   - component: {fileID: 921149551}
   - component: {fileID: 921149555}
   - component: {fileID: 921149556}
+  - component: {fileID: 921149557}
   m_Layer: 0
   m_Name: Lumine
   m_TagString: Player
@@ -1286,6 +1287,25 @@ MonoBehaviour:
   twinSeconds: 10
   protectionSeconds: 0.94
   ward: {fileID: 576724545}
+--- !u!114 &921149557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921149550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c647330e71b4e5f4a816297c50bff9a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cost: 24
+  seconds: 5.2
+  height: 2.68
+  wingPrefab: {fileID: 1134750120903780594, guid: d8b83e53b13ebbb47b72dd50c133b36b,
+    type: 3}
+  starPrefab: {fileID: 5054515496730156059, guid: f9c112db8a62daf41bd754bc2d319133,
+    type: 3}
 --- !u!1 &929486855
 GameObject:
   m_ObjectHideFlags: 0

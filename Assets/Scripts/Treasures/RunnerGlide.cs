@@ -1,0 +1,137 @@
+using System;
+using UnityEngine;
+
+/// <summary>晨风翼。收集实体星币蓄能，起飞后按飞行时间采样高度，车道仍由原控制器处理。</summary>
+[RequireComponent(typeof(PlayerControlScript))]
+public sealed class RunnerGlide : MonoBehaviour
+{
+    [Min(1)] public int cost = 24;
+    [Min(2.5f)] public float seconds = 5.2f;
+    [Min(2.5f)] public float height = 2.68f;
+    public BreezeWings wingPrefab;
+    public TreasurePickup starPrefab;
+
+    public int Charge { get; private set; }
+    public bool Ready => Charge >= cost && !Flying && !landing;
+    public bool Flying { get; private set; }
+    public bool Protected => Flying || landing || grace > 0;
+    public float Remaining => Flying ? seconds - elapsed : 0;
+    public float AnimationPhase => elapsed/1.60f;
+    public event Action Charged;
+    public event Action Launched;
+
+    private const int RouteLength = 21;
+    private readonly TreasurePickup[] route = new TreasurePickup[RouteLength];
+    private PlayerControlScript pilot;
+    private BreezeWings wings;
+    private Transform cache;
+    private bool landing;
+    private float request, grace, departureY, elapsed, openness;
+
+    private void Awake()
+    {
+        pilot = GetComponent<PlayerControlScript>();
+        wings = Instantiate(wingPrefab,transform,false);
+        wings.gameObject.SetActive(false);
+    }
+
+    private void Start()
+    {
+        // 只分配一组空中星币，不改变地面路段的回收队列。
+        cache = new GameObject("Glide Route").transform;
+        for (int i = 0; i < route.Length; i++)
+        {
+            route[i] = Instantiate(starPrefab,cache,false);
+            route[i].gameObject.SetActive(false);
+        }
+    }
+
+    public void Collect()
+    {
+        // 双倍只加分。滑翔中自动收取的星币不能循环触发下一次飞行。
+        if (Flying || landing || Charge >= cost) return;
+        if (++Charge == cost) Charged?.Invoke();
+    }
+
+    public void Request()
+    {
+        var game = GameManager.Instance;
+        if (!game || game.isGameOver || game.isPaused) return;
+        if (Flying) { pilot.Down(); return; }
+        if (Ready) request = 1.2f;
+    }
+
+    private void Launch(Vector3 from)
+    {
+        Flying = true;
+        Charge = 0;
+        elapsed = request = 0;
+        departureY = from.y;
+        wings.gameObject.SetActive(true);
+        int lane = pilot.Lane;
+        // 相邻两次横移中间留出稳定的跟随区，禁止生成跨越两个车道的瞬移路线。
+        int second = lane == 0 ? (GameManager.Instance.Metres/10 % 2 == 0 ? 1 : -1) : 0;
+        int third = lane == 0 ? 0 : -lane;
+        float x0 = from.x - lane * pilot.laneWidth;
+        for (int i=0; i<route.Length; i++)
+        {
+            float u = i/(float)(route.Length-1);
+            float x = Mathf.SmoothStep(lane,second,Mathf.InverseLerp(.15f,.31f,u));
+            x = Mathf.SmoothStep(x,third,Mathf.InverseLerp(.58f,.74f,u));
+            float ahead = pilot.Speed * Mathf.Lerp(.57f, seconds-.27f, u);
+            var coin = route[i];
+            coin.transform.position = new Vector3(x0+x*pilot.laneWidth,height+.75f,from.z+ahead);
+            coin.gameObject.SetActive(true);
+        }
+        Launched?.Invoke();
+    }
+
+    /// <summary>由玩家在同一物理帧内调用。起飞与提前下落互斥，不与重力争写位置。</summary>
+    public bool Step(ref Vector3 position, float dt, bool diveRequested)
+    {
+        grace = Mathf.Max(0,grace-dt);
+        if (request > 0)
+        {
+            request = Mathf.Max(0,request-dt);
+            if (!diveRequested && !pilot.Rolling && !pilot.Diving && Ready)
+            {
+                // 切换车道途中也要让奖励落在道路的真实中线上。
+                Vector3 origin = position;
+                origin.x = pilot.LaneCenter;
+                Launch(origin);
+            }
+        }
+        if (!Flying) return false;
+        elapsed += dt;
+        if (diveRequested || elapsed >= seconds)
+        {
+            Flying = false;
+            landing = true;
+            foreach (var coin in route) coin.gameObject.SetActive(false);
+            return false;
+        }
+        float ease = Mathf.SmoothStep(0,1,elapsed/.5f);
+        position.y = Mathf.Lerp(departureY,height+.058f*Mathf.Sin(elapsed*3.927f),ease);
+        return true;
+    }
+
+    public void TouchDown()
+    {
+        if (!landing) return;
+        landing = false;
+        // 落点恰好位于车头或低门时，给玩家一点时间换道。
+        grace = .56f;
+    }
+
+    public void Pose(Quaternion bank,float dt)
+    {
+        openness = Mathf.MoveTowards(openness,Flying ? 1 : 0,dt*(Flying ? 4.2f : 6.2f));
+        if (openness>0) wings.Pose(Mathf.SmoothStep(0,1,openness),AnimationPhase,bank);
+        else if (wings.gameObject.activeSelf) wings.gameObject.SetActive(false);
+    }
+
+    private void OnDestroy()
+    {
+        if (cache) Destroy(cache.gameObject);
+    }
+}

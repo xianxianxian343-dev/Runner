@@ -17,10 +17,13 @@ public sealed class RunnerCamera : MonoBehaviour
     private float center;
     private float x, y;
     private Camera lens;
+    private RunnerGlide glider;
+    private float flying;
 
     private void Start()
     {
         lens = GetComponent<Camera>();
+        glider = target.GetComponent<RunnerGlide>();
         center = x = target.position.x;
         trackY = y = target.position.y;
         Follow(1);
@@ -35,11 +38,14 @@ public sealed class RunnerCamera : MonoBehaviour
     {
         Vector3 p = target.position;
         x = Mathf.Lerp(x, Mathf.Lerp(center, p.x, followLane), blend);
-        y = Mathf.Lerp(y, Mathf.Lerp(trackY, p.y, followJump), blend * .73f);
+        // 展翼时抬升并拉远，保持翼尖、星币路线和落点都在取景框内。
+        flying = Mathf.MoveTowards(flying,glider && glider.Flying ? 1f : 0f,Time.deltaTime*1.88f);
+        float soar = Mathf.SmoothStep(0,1,flying);
+        y = Mathf.Lerp(y, Mathf.Lerp(trackY,p.y,Mathf.Lerp(followJump,1,soar)), blend * .73f);
         // 窄屏自动拉远以容纳左右边道，横屏不改变原来的构图。
         float pullBack = Mathf.Clamp(2.05f / Mathf.Max(.4f, lens.aspect) - 1.85f, 0, 2.6f);
         transform.SetPositionAndRotation(
-            new Vector3(x, height + y + .42f * pullBack, p.z - distance - pullBack),
+            new Vector3(x, height + y + .42f*pullBack + .5f*soar, p.z - distance - pullBack - 1.34f*soar),
             Quaternion.Euler(pitch, 0, 0));
     }
 }

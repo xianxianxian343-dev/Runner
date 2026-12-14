@@ -54,6 +54,8 @@ public sealed class WindHud
     private readonly WindMark guidePlate;
     private readonly WindMark coinMark;
     private readonly Status feather,shield,twins;
+    private readonly RunnerGlide glider;
+    private readonly FlightGauge flightGauge;
     private readonly CanvasGroup flash;
     private readonly PlayerControlScript player;
     private readonly WindBlessings effects;
@@ -69,6 +71,13 @@ public sealed class WindHud
         wardrobe = player.GetComponent<TravelerWardrobe>();
         root = Stretch(Box(parent,"Wind HUD",0,0,1,1));
         root.SetAsFirstSibling();
+        glider = player.GetComponent<RunnerGlide>();
+        if (glider)
+        {
+            flightGauge = new FlightGauge(ui,root,glider);
+            glider.Charged += OnReady;
+            glider.Launched += OnLaunch;
+        }
 
         var top = Box(root,"Run",278,-81,464,89,0,1);
         Panel(top,"Score",0,0,437,86,Glass);
@@ -112,6 +121,11 @@ public sealed class WindHud
             effects.Shattered -= OnBreak;
         }
         if(wardrobe) wardrobe.Changed -= OnOutfit;
+        if(glider)
+        {
+            glider.Charged -= OnReady;
+            glider.Launched -= OnLaunch;
+        }
     }
 
     public void Count(int value)
@@ -123,6 +137,7 @@ public sealed class WindHud
     public void Tick()
     {
         if(!root.gameObject.activeSelf) return;
+        flightGauge?.Tick();
         int current = Mathf.FloorToInt(player.Distance);
         if(metres!=current)
         {
@@ -135,6 +150,7 @@ public sealed class WindHud
                           metres < 31 ? (touch ? "下滑    翻滚穿过低门" : "S    翻滚穿过低门") :
                           metres < 42 ? (touch ? "空中下滑    速降翻滚" : "空中按 S    速降翻滚") :
                           metres < 55 ? (touch ? "暂停后可切换衣装" : "Tab    切换衣装") : null;
+            if(glider && glider.Flying) line = null;
             if(hint!=line)
             {
                 guidePlate.gameObject.SetActive(line!=null);
@@ -163,6 +179,8 @@ public sealed class WindHud
         }
     }
 
+    private void OnReady() => Announce("晨风翼就绪  ·  按 F 起飞",Gold);
+    private void OnLaunch() => Announce("乘风滑翔  ·  S 提前速降",Jade);
     private void OnBreak() => Announce("护盾破裂  ·  短暂保护",Blue);
     private void OnOutfit() => Announce("荧  ·  "+wardrobe.Current.displayName,Gold);
 

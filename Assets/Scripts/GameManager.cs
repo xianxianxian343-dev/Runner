@@ -67,6 +67,7 @@ public sealed class GameManager : MonoBehaviour
         if (isGameOver || isPaused || leaving) return;
         // 直接拾取与风羽吸取走同一条结算路径，双倍只算一次。
         Coins += Blessings ? Blessings.Multiplier : 1;
+        if (Player && Player.Glider) Player.Glider.Collect();
         UIManager.Instance.UpdateCoinText(Coins);
         if (AudioManager.Instance) AudioManager.Instance.PlayCoinSoundAndCheckBGM();
         if (EffectManager.Instance) EffectManager.Instance.PlayCoinEffect(position);

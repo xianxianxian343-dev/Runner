@@ -29,6 +29,8 @@ public sealed class PlayerControlScript : MonoBehaviour
     private readonly RunnerSwipe swipe = new RunnerSwipe();
     private Rigidbody driver;
     private WindBlessings blessings;
+    public RunnerGlide Glider { get; private set; }
+    public float LaneCenter => centerX + Lane * laneWidth;
     private float centerX, startZ;
     private int direction;
     private float laneOrigin, laneElapsed;
@@ -55,6 +57,7 @@ public sealed class PlayerControlScript : MonoBehaviour
     {
         driver = GetComponent<Rigidbody>();
         blessings = GetComponent<WindBlessings>();
+        Glider = GetComponent<RunnerGlide>();
         hitBox = GetComponent<BoxCollider>();
         standingSize = hitBox.size;
         standingCenter = hitBox.center;
@@ -69,6 +72,7 @@ public sealed class PlayerControlScript : MonoBehaviour
     private void Update()
     {
         if (!Running) { swipe.Reset(); return; }
+        if (Input.GetKeyDown(KeyCode.F) && Glider) Glider.Request();
         var gesture = swipe.Poll();
         bool left = gesture.x < 0 || Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow);
         bool right = gesture.x > 0 || Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow);
@@ -167,6 +171,14 @@ public sealed class PlayerControlScript : MonoBehaviour
         var p = driver.position;
         p.x = Mathf.SmoothStep(laneOrigin, centerX + Lane * laneWidth, LaneProgress);
         p.z += Speed * dt;
+        if (Glider && Glider.Step(ref p,dt,downRequested))
+        {
+            Grounded = wasOnRamp = false;
+            verticalSpeed = jumpBuffer = landTime = 0;
+            airTime = .44f;
+            driver.MovePosition(p);
+            return;
+        }
         UpdateRoll(dt);
         if (jumpBuffer > 0 && Grounded && !Rolling)
         {
@@ -189,6 +201,7 @@ public sealed class PlayerControlScript : MonoBehaviour
             step + Mathf.Max(.10f, -dy + .025f), groundLayer, QueryTriggerInteraction.Ignore);
         if (floor && hit.normal.y > .55f && (Grounded || (verticalSpeed <= 0 && p.y + dy <= hit.point.y + .015f)))
         {
+            if (Glider) Glider.TouchDown();
             if (Diving) BeginRoll();
             else if (!Grounded) landTime = .16f;
             p.y = hit.point.y;
@@ -220,11 +233,16 @@ public sealed class PlayerControlScript : MonoBehaviour
         float step = LaneProgress;
         float bank = !Grounded && step < 1 ? direction * Mathf.Sin(step * Mathf.PI) : 0;
         traveler.transform.localRotation = Quaternion.Euler(0, 14 * bank, -12 * bank);
+        if (Glider) Glider.Pose(traveler.transform.localRotation,dt);
         runPhase = Mathf.Repeat(runPhase + dt * Speed / 4.9f, 1);
         if (game.isGameOver)
         {
             endTime += dt;
             traveler.Sample(TravelerMotion.Stumble, endTime / .867f, dt, .1f);
+        }
+        else if (Glider && Glider.Flying)
+        {
+            traveler.Sample(TravelerMotion.Glide,Glider.AnimationPhase,dt,.16f);
         }
         else if (Rolling)
         {
@@ -257,6 +275,7 @@ public sealed class PlayerControlScript : MonoBehaviour
         if (!Running) return;
         if (other.CompareTag("Obstacle"))
         {
+            if (Glider && Glider.Protected) return;
             if (!blessings || !blessings.Protect()) GameManager.Instance.GameOver();
         }
         else if (other.CompareTag("Coin") && other.gameObject.activeInHierarchy)
