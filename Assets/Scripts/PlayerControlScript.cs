@@ -11,6 +11,9 @@ public sealed class PlayerControlScript : MonoBehaviour
     [Tooltip("保留原工程的速度量纲，实际米速为此值的一半")]
     [Min(1)] public float speedMove = 20f;
     [Min(.1f)] public float laneWidth = 2f;
+    [Tooltip("开局两段维持原速，之后按里程平滑提速")]
+    [Range(1,1.35f)] public float topPace = 1.28f;
+    [Min(160)] public float fullSpeedMetres = 800;
     [Min(.05f)] public float laneChangeDuration = .30f;
 
     [Header("腾空与地面")]
@@ -47,8 +50,9 @@ public sealed class PlayerControlScript : MonoBehaviour
 
     public int Lane { get; private set; }
     public bool Grounded { get; private set; } = true;
-    public float Speed => speedMove * .5f;
-    public float Distance => Mathf.Max(0, driver.position.z - startZ);
+    public float Pace => Mathf.SmoothStep(1,topPace,Mathf.InverseLerp(80,fullSpeedMetres,Distance));
+    public float Speed => speedMove * .5f * Pace;
+    public float Distance => driver ? Mathf.Max(0, driver.position.z - startZ) : 0;
     public float VerticalSpeed => verticalSpeed;
     private bool Running => GameManager.Instance && !GameManager.Instance.isGameOver && !GameManager.Instance.isPaused;
     private float LaneProgress => Mathf.Clamp01(laneElapsed / laneChangeDuration);
@@ -165,13 +169,16 @@ public sealed class PlayerControlScript : MonoBehaviour
     private void FixedUpdate()
     {
         if (!Running) return;
-        float dt = Time.fixedDeltaTime;
+        // 加速后以行进距离推进跨步、抛物线和翻滚，避免跳跃窗口漂离引导星币。
+        // 道具、滑翔与保护持续时间则始终采用真实的游戏秒。
+        float seconds = Time.fixedDeltaTime;
+        float dt = seconds * Pace;
         laneElapsed = Mathf.Min(laneElapsed + dt, laneChangeDuration);
         landTime = Mathf.Max(0, landTime - dt);
         var p = driver.position;
         p.x = Mathf.SmoothStep(laneOrigin, centerX + Lane * laneWidth, LaneProgress);
-        p.z += Speed * dt;
-        if (Glider && Glider.Step(ref p,dt,downRequested))
+        p.z += Speed * seconds;
+        if (Glider && Glider.Step(ref p,seconds,downRequested))
         {
             Grounded = wasOnRamp = false;
             verticalSpeed = jumpBuffer = landTime = 0;
