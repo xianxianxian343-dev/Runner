@@ -57,6 +57,8 @@ public static class LakesideBuilder
         {
             var scene = root.AddComponent<LakesideStage>();
             scene.atmosphere = sky;
+            scene.footing = Coating("GroundLight","Footing");
+            scene.wisp = Coating("WindStar","Wisp");
             scene.lake = lake;
             // Unity 的内置四边形仅负责全屏取样，不持有任何背景图。
             var pane = NewObject("柔光",root.transform);

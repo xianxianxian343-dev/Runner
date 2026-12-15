@@ -2933,6 +2933,8 @@ MonoBehaviour:
   atmosphere: {fileID: 2100000, guid: e20619a0878744945bd5fe59b84bf980, type: 2}
   lake: {fileID: 2100000, guid: f5e5a9b50ec0c6d4789de430848ee387, type: 2}
   sunlight: {fileID: 8077908565521727771}
+  footing: {fileID: 2100000, guid: 2334954a99cec5e41aa1527085a1299f, type: 2}
+  wisp: {fileID: 2100000, guid: 2cbca3ed8f6c495429cd9aef7c121132, type: 2}
   rotors:
   - node: {fileID: 6914940087392181845}
     reflection: {fileID: 112326843440061967}

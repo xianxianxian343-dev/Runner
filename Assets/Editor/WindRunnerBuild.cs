@@ -153,7 +153,8 @@ public static class WindRunnerBuild
             Check(title.canvas && title.stage && title.lookout && title.wardrobe && title.font, "主页展示");
             var view = title.lookout;
             Check(view == Only<LakesideStage>(scene) && view.atmosphere && view.lake && view.sunlight &&
-                  view.sunlight.GetComponent<MeshFilter>().sharedMesh &&
+                  view.sunlight.GetComponent<MeshFilter>().sharedMesh && view.footing && view.wisp &&
+                  !ShaderUtil.ShaderHasError(view.footing.shader) && !ShaderUtil.ShaderHasError(view.wisp.shader) &&
                   view.rotors.Length == 3 && view.rotors.All(p => p.node && p.reflection) &&
                   view.swallows.Length == 5 && view.clouds.Length == 3, "湖畔观景台、风车、倒影和燕群");
             Check(view.GetComponentsInChildren<MeshRenderer>().All(r => r.sharedMaterial &&

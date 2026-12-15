@@ -12,12 +12,14 @@ public sealed class WardrobeTurntable : MonoBehaviour, IBeginDragHandler, IDragH
     private bool dragging;
     private Transform pivot;
     private Camera lens;
+    private LakesideStage overlook;
     private TravelerWardrobe wardrobe;
     private const float PortX = .734f;
 
-    public void Initialize(Camera stage, TravelerWardrobe rack)
+    public void Initialize(Camera stage, TravelerWardrobe rack, LakesideStage scenery)
     {
         lens = stage;
+        overlook = scenery;
         wardrobe = rack;
         pivot = wardrobe.transform;
         lens.orthographic = false;
@@ -90,7 +92,7 @@ public sealed class WardrobeTurntable : MonoBehaviour, IBeginDragHandler, IDragH
         float side = Mathf.SmoothStep(0, 1, Mathf.Min(1, turn / 75));
         // 背面观察时缩小前探手臂的透视，不让头发或流苏被近裁剪面切掉。
         float distant = Mathf.Max(zoom, side*.18f);
-        float pitch = Mathf.Lerp(gold ? -3f : 6.2f, 2, distant) + .65f*Mathf.Sin(t*.92f);
+        float pitch = Mathf.Lerp(gold ? -3f : 6.2f, -1.35f, distant) + .65f*Mathf.Sin(t*.92f);
         float yaw = (gold ? -8 : 0) + (gold ? -13 : 16)*ease + 1.6f*Mathf.Sin(t*.84f);
         float roll = Mathf.Lerp(gold ? -3 : -8, 0, distant);
         var local = Quaternion.Inverse(Quaternion.Euler(pitch,yaw,roll)) * Quaternion.Euler(0,180+angle,0);
@@ -104,5 +106,6 @@ public sealed class WardrobeTurntable : MonoBehaviour, IBeginDragHandler, IDragH
         float height = Mathf.Lerp(-.02f,.036f,distant) * distance;
         Vector3 offset = new Vector3(0,height,distance) - local * focus;
         pivot.SetPositionAndRotation(lens.transform.TransformPoint(offset), lens.transform.rotation * local);
+        overlook.Glow?.Align(lens,pivot,zoom,turn,t);
     }
 }

@@ -43,7 +43,7 @@ public sealed class WindTitle : MonoBehaviour
         region.raycastTarget = true;
         turntable = region.gameObject.AddComponent<WardrobeTurntable>();
         lookout.Prepare(stage);
-        turntable.Initialize(stage,wardrobe);
+        turntable.Initialize(stage,wardrobe,lookout);
 
         front = new WindFront(ui,root,wardrobe,settings,login,loader,StartRun,()=>guide.Open(),FootX);
         guide = new FieldGuide(ui,root,StartRun);

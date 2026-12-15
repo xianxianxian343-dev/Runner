@@ -7,6 +7,8 @@ Shader "Mondstadt/TravelerCel"
         _Ink ("轮廓色", Color) = (0.245,0.16,0.235,1)
         _Width ("轮廓宽度", Range(0,0.006)) = 0.0025
         _Rim ("边缘光", Range(0,1)) = 0.30
+        [HideInInspector] _PalmLight ("星核位置",Vector) = (0,0,0,0)
+        [HideInInspector] _PalmColor ("星光色",Color) = (0,0,0,1)
         _Fill ("面部补光", Range(0,1)) = 0
     }
     SubShader
@@ -17,6 +19,8 @@ Shader "Mondstadt/TravelerCel"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _ShadeColor, _Ink;
+            float4 _PalmLight;
+            half4 _PalmColor;
             half _Width, _Rim, _Fill;
         CBUFFER_END
         TEXTURE2D(_BaseMap);
@@ -71,6 +75,13 @@ Shader "Mondstadt/TravelerCel"
                 half3 lit = baseColor * lerp(_ShadeColor.rgb, half3(1.02h,1.01h,.99h), lerp(light,1.0h,_Fill));
                 half rim = smoothstep(.58h, .94h, 1.0h - saturate(dot(n, view)));
                 lit += _Rim * rim * saturate(ndl + .32h) * half3(.94h,.83h,.58h);
+                // 角色展示时星核给指尖和袖口一点反光，进跑道后强度为零。
+                if (_PalmLight.w>0)
+                {
+                    float3 fromHand=_PalmLight.xyz-i.positionWS;
+                    half nearGlow=saturate(1-dot(fromHand,fromHand)*38.);
+                    lit+=_PalmColor.rgb*(.32h*nearGlow*nearGlow*_PalmLight.w);
+                }
                 return half4(MixFog(lit, i.fog),1);
             }
             ENDHLSL

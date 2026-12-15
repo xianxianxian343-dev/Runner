@@ -31,6 +31,9 @@ public sealed class LakesideStage : MonoBehaviour
     public Material atmosphere;
     public Material lake;
     public MeshRenderer sunlight;
+    public Material footing;
+    public Material wisp;
+    public WardrobeGlow Glow { get; private set; }
 
     private readonly Dictionary<Material,Material> portraits = new Dictionary<Material,Material>();
     private readonly HashSet<SkinnedMeshRenderer> prepared = new HashSet<SkinnedMeshRenderer>();
@@ -55,6 +58,8 @@ public sealed class LakesideStage : MonoBehaviour
 
     public void Focus(TravelerModel traveler,int outfit)
     {
+        Glow ??= new WardrobeGlow(this);
+        Glow.Bind(traveler,outfit);
         drift = outfit == 0 ? -.26f : .23f;
         sunlight.enabled = true;
         var model = traveler.body;
@@ -77,6 +82,7 @@ public sealed class LakesideStage : MonoBehaviour
 
     private void OnDestroy()
     {
+        Glow?.Release();
         foreach (var surface in portraits.Values) Destroy(surface);
     }
 
@@ -88,6 +94,7 @@ public sealed class LakesideStage : MonoBehaviour
         // 宽屏或窄屏只改观景方向，保留建筑的原始尺寸。
         float aspect = Mathf.Clamp(camera.aspect,1.20f,2.50f);
         float yaw = Mathf.Rad2Deg*(Mathf.Atan(.252f*aspect)-Mathf.Atan(.252f*16f/9f));
+        yaw -= 2.95f*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.27f,1.78f,aspect)));
         Vector3 eye = new Vector3(.24f*Mathf.Sin(t*.36f)+turn,12.2f+.051f*Mathf.Sin(t*.72f),
                                   .17f*Mathf.Sin(t*.39f)+.4f*Mathf.Exp(-1.8f*t));
         camera.transform.SetPositionAndRotation(eye,
