@@ -102,6 +102,11 @@ public static class WindRunnerBuild
             Check(tip && (tip.localPosition - Vector3.forward * 40).sqrMagnitude < 1e-6f,
                   road.name + " 的拼接点须正对前方 40 米");
         }
+        Check(track.streetDecorations.Length == track.forestStart &&
+              track.streetDecorations.Select((trim,i) => trim && trim.name == roads[i].name.Replace("Track_","Trim_")
+                  && trim.GetComponentsInChildren<Collider>(true).Length == 0 &&
+                  trim.GetComponentsInChildren<MeshRenderer>(true).Length == 3).All(ok => ok),
+              "城内五段附加景物不应携带碰撞体");
         // 留给回收缓冲和镜头的余量必须比实际雾距更长，防止改完段数后看见跑道刷新。
         float minimumAhead = (track.activeTrackCount-1)*40-track.recycleBuffer;
         Check(Only<RunnerCamera>(scene).GetComponent<Camera>().farClipPlane >= minimumAhead,

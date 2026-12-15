@@ -13,6 +13,8 @@ public sealed class TrackManager : MonoBehaviour
     public Transform player;
     [Tooltip("依次放入城镇、森林、废墟。第一段为开局商业街。")]
     public GameObject[] trackPrefabs;
+    [Tooltip("与城内五段同序，花架、旗帜和水岸装饰不参与碰撞。")]
+    public GameObject[] streetDecorations;
     public TrackContentGenerator contentGenerator;
     [Min(1)] public int forestStart = 5;
     [Min(2)] public int ruinsStart = 9;
@@ -61,6 +63,8 @@ public sealed class TrackManager : MonoBehaviour
             }
             var obj = Instantiate(source, Vector3.zero, Quaternion.identity, transform);
             if (city) city.Dress(obj);
+            if (streetDecorations != null && i < streetDecorations.Length && streetDecorations[i])
+                Instantiate(streetDecorations[i],obj.transform,false);
             obj.SetActive(false);
             itinerary.Add(new TrackUnit
             {

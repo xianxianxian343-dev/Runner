@@ -1440,6 +1440,12 @@ MonoBehaviour:
   - {fileID: 3121363954624039997, guid: 9ae1e60a3ec9acb4a82b737ea97c6a97, type: 3}
   - {fileID: 6136412318451284748, guid: a52fbe25b5f91d7449bcc75c278c5ccd, type: 3}
   - {fileID: 3802036816548985615, guid: 3793a2e5fc3d166418c09131401dc470, type: 3}
+  streetDecorations:
+  - {fileID: 9042456138462463440, guid: 6b931088be8a125429d05a0efe165dfe, type: 3}
+  - {fileID: 3242774385537367126, guid: 79c85449db9813448983a8dd2d069e0b, type: 3}
+  - {fileID: 8033736413692940563, guid: 4f53ea97b535dba4d944712dea45b640, type: 3}
+  - {fileID: 6710208314628713515, guid: d19b715babbaa1b489e1c154ee06fa96, type: 3}
+  - {fileID: 2325672071476888722, guid: d56c60f0b1591e1449973b8012c926e2, type: 3}
   contentGenerator: {fileID: 929486862}
   forestStart: 5
   ruinsStart: 9
