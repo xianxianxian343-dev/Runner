@@ -256,4 +256,3 @@ public sealed class WindHud
         fadeAt = Time.time+1.46f;
     }
 }
-

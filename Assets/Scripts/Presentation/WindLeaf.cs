@@ -38,4 +38,3 @@ public sealed class WindLeaf : MonoBehaviour
         fade.alpha = .52f+.48f*t;
     }
 }
-

@@ -425,4 +425,3 @@ public static class WindAtlas
     console.log(parts.length+" 枚图案，面积利用率 "+Math.round(100*parts.reduce((s,p)=>s+p.w*p.h,0)/(side*side))+"%");
 }
 bake().catch(e=>{console.error(e);process.exitCode=1;});
-

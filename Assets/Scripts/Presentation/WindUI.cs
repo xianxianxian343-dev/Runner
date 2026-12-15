@@ -231,4 +231,3 @@ public sealed class WindUI
         return bg;
     }
 }
-

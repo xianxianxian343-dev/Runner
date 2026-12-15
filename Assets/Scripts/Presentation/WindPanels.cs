@@ -115,4 +115,3 @@ public sealed class WindPanels
         else GameManager.Instance.ResumeGame();
     }
 }
-

@@ -86,4 +86,3 @@ public sealed class WindButton : MonoBehaviour,
         gleam.rectTransform.localScale = Vector3.one*Mathf.Sin(u*Mathf.PI);
     }
 }
-

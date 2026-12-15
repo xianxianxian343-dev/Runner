@@ -10,4 +10,3 @@ public sealed class WindCompass : MonoBehaviour
         transform.localRotation = Quaternion.Euler(0,0,Mathf.Repeat(Time.unscaledTime*speed,360));
     }
 }
-

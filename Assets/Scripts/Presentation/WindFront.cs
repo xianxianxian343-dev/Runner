@@ -149,4 +149,3 @@ public sealed class WindFront
         glint.rectTransform.localScale = Vector3.one*(.65f+.45f*Mathf.Sin(time*2.15f));
     }
 }
-

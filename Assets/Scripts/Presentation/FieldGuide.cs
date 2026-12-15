@@ -65,4 +65,3 @@ public sealed class FieldGuide
         ui.Label(parent,effect,73,y-19,404,41,24,Muted,false,TextAnchor.MiddleLeft);
     }
 }
-

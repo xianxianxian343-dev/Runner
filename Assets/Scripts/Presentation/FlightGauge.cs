@@ -65,4 +65,3 @@ public sealed class FlightGauge
         dialRoot.localScale = Vector3.one*pulse;
     }
 }
-

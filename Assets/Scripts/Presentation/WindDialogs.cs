@@ -124,4 +124,3 @@ public static class WindDialogs
         return slider;
     }
 }
-
