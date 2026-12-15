@@ -1,6 +1,6 @@
 # 荧的动作工程
 
-游戏直接使用 `Assets/Art/Traveler` 中的两个 FBX 和七张颜色贴图。更新动作时请将现有的 .meta 和 FBX 一起保留，避免更换 GUID。复制新 FBX 前请先在临时目录回读，核对两套模型各有 10 个同名动画片段。
+游戏直接使用 `Assets/Art/Traveler` 中的两个 FBX 和七张颜色贴图。更新动作时请将现有的 .meta 和 FBX 一起保留，避免更换 GUID。复制新 FBX 前请先在临时目录回读，核对两套模型各有 11 个同名动画片段。
 
 ## 重建
 
@@ -13,13 +13,14 @@ New-Item -ItemType Directory -Force .\Temp\Traveler
 
 - `prepare.py` 读取【荧_初升之星】的荧.fbx 和【荧-复地重天】目录下的 FBX。前者游戏显示名依项目要求为「初生之星」。只处理导入后的副本，统一朝向与单位，合并材质、整理表情通道、清理共面三角形。
 - `prepare.py` 的 `lock_slots` 在合并后重排材质槽，并保留面与材质的对应。初生之星的顺序是 Face、Hair、Body，复地重天的顺序是 Hair、Body、Pupil、Face。修改映射时同步检查 Unity 预制体的材质数组。
-- `motion.py` 中的 `Performer` 根据两个绑定姿势分别求解。Run、Idle、Glide 含一帧重复首帧，Unity 导入设置仅这三段勾选 Loop Time。与物理同步的动作以归一化时间采样，前进、腾空和横移由游戏控制。
-- `build.py` 用临时 NLA 轨分别导出 Idle、Run、Left、Right、Jump、Dive、Roll、Land、Stumble、Glide。Unity 使用 Generic 骨架并保留自定义法线和表情。两套骨架不互换动画文件。
-- `preview.py` 在导出完成后创建对照场景。两个场景共用两份骨架数据、两份网格和二十段骨骼动作。预览里的 `Preview_Path` 仅控制父空物体，给原地片段加上横向位移和抛物线，不会导入 Unity。
+- `motion.py` 中的 `Performer` 根据两个绑定姿势分别求解。Run、Idle、Glide、Showcase 含一帧重复首帧，Unity 导入设置仅这四段勾选 Loop Time。与物理同步的动作以归一化时间采样，前进、腾空和横移由游戏控制。
+- `build.py` 用临时 NLA 轨分别导出 Idle、Run、Left、Right、Jump、Dive、Roll、Land、Stumble、Glide、Showcase。Unity 使用 Generic 骨架并保留自定义法线和表情。两套骨架不互换动画文件。
+- `showcase.py` 用两段手臂逆向求解、掌面基向量和指节转动，分别做出向前召唤和拂发回望的动作。Showcase 单轮 192 帧，实际采样含末尾重复帧。
+- `preview.py` 在导出完成后创建对照场景。四个场景共用两份骨架数据、两份网格和二十二段骨骼动作。预览里的 `Preview_Path` 仅控制父空物体，给原地片段加上横向位移和抛物线，不会导入 Unity。
 
 ## 在 Blender 里查看
 
-打开 `Lumine_Actions.blend` 后默认进入「01 · 双衣装动作连播」。鼠标放在 3D 视图内，按空格播放。全片 622 帧，30 帧每秒。时间轴有 13 个中文标记。切换到右上角的「02 · 单项动作编辑」，选中相应的 Rig，在动作编辑器切换 `FirstStar_` 或 `NewWorld_` 前缀的动作。用视口右上角的叠加层开关显示骨架。
+打开 `Lumine_Actions.blend` 后默认进入「01 · 双衣装动作连播」。鼠标放在 3D 视图内，按空格播放。全片 814 帧，30 帧每秒。时间轴有 14 个中文标记。切换到右上角的「02 · 单项动作编辑」，选中相应的 Rig，在动作编辑器切换 `FirstStar_` 或 `NewWorld_` 前缀的动作。用视口右上角的叠加层开关显示骨架。
 
 | 预览起始帧 | 段落 |
 | --- | --- |
@@ -28,6 +29,9 @@ New-Item -ItemType Directory -Force .\Temp\Traveler
 | 268、281、290 | 再次跳跃、速降、衔接翻滚 |
 | 343、439 | 循环滑翔和收翼下落 |
 | 501、527 | 失衡和待机 |
+| 623 | 衣装展示 |
+
+「03 · 初生之星」和「04 · 复地重天」保存两套展示镜头，切换场景后按数字小键盘 0 查看构图。游戏中额外的眨眼、微笑、转台和实时场景由 Unity 驱动。
 
 预览里缩短了换道、滑翔的空间行程，便于同屏查看。晨风翼是独立道具，由 Unity 的 `RunnerGlide` 和 `BreezeWings` 挂到肩背。编辑单个动作时，将播放区间调到相应动作的帧范围，首帧为 1。例如 Run 为 1–17，循环预览时可将终点设成 16，去掉重复帧。
 

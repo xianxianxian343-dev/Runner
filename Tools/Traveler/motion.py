@@ -9,7 +9,7 @@ from mathutils import Vector, Quaternion, Matrix
 
 FPS = 30
 LENGTHS = {'Idle': 96, 'Run': 16, 'Left': 11, 'Right': 11, 'Jump': 26,
-           'Dive': 9, 'Roll': 21, 'Land': 6, 'Stumble': 26, 'Glide': 48}
+           'Dive': 9, 'Roll': 21, 'Land': 6, 'Stumble': 26, 'Glide': 48, 'Showcase': 192}
 
 
 def rx(a):
@@ -361,6 +361,9 @@ class Performer:
             t = i/count
             if clip == 'Idle':
                 self.idle(t)
+            elif clip == 'Showcase':
+                from showcase import present
+                present(self, t)
             elif clip == 'Run':
                 self.stride(t)
             elif clip in ('Left', 'Right'):

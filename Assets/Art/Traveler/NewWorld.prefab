@@ -153,6 +153,7 @@ MonoBehaviour:
   - {fileID: -7497848331705974981, guid: 3a93ee5e877d395409496a23a0bce801, type: 3}
   - {fileID: 3547368239167029870, guid: 3a93ee5e877d395409496a23a0bce801, type: 3}
   - {fileID: 6096901722153810939, guid: 3a93ee5e877d395409496a23a0bce801, type: 3}
+  - {fileID: -4315704190117970717, guid: 3a93ee5e877d395409496a23a0bce801, type: 3}
 --- !u!137 &8682867408100438038 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -8035659742919852697, guid: 3a93ee5e877d395409496a23a0bce801,

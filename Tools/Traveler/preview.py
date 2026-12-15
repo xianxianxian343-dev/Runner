@@ -26,6 +26,7 @@ ROUTINE = (
     ('Run', 2, None, ''),
     ('Stumble', 1, None, '失衡'),
     ('Idle', 1, None, '待机'),
+    ('Showcase', 1, None, '衣装展示'),
 )
 
 
@@ -45,6 +46,46 @@ def preview_pair(scene, origin, arm, mesh):
     scene.collection.objects.link(body)
     actor.animation_data_create()
     return actor
+
+
+def portrait(source, pair, index, duration):
+    """把主页构图保存在独立场景。摄像机与展示副本不进入 FBX。"""
+    from mathutils import Quaternion
+    name, target, distance, pitch, yaw, roll, fov = (
+        ('03 · 初生之星', (-.059, -.159, 1.192), .808, 6.2, 0, -8, 51.5),
+        ('04 · 复地重天', (.14, -.042, 1.178), 1.068, -3, -8, -3, 46))[index]
+    studio = bpy.data.scenes.new(name)
+    studio.unit_settings.system = 'METRIC'
+    studio.frame_end = duration
+    studio.sync_mode = 'FRAME_DROP'
+    studio.render.fps = source.render.fps
+    studio.render.resolution_x = studio.render.resolution_y = 1200
+    studio.render.engine = 'BLENDER_WORKBENCH'
+    studio.view_settings.view_transform = 'Standard'
+    studio.display.shading.color_type = 'TEXTURE'
+    studio.display.shading.light = 'FLAT'
+    studio.display.shading.show_object_outline = True
+    studio.display.shading.object_outline_color = (.12, .075, .14)
+    studio.world = bpy.data.worlds.new(name + ' · 天色')
+    studio.world.color = (.12, .34, .61)
+    actor = preview_pair(studio, None, *pair)
+    actor.location = (0,0,0)
+    actor.name = actor['outfit'] + '_Portrait'
+    actor.animation_data.action = bpy.data.actions[actor['outfit']+'_Showcase']
+    actor.animation_data.action_slot = actor.animation_data.action.slots[0]
+    armature = actor.data
+    armature.display_type = 'STICK'
+    lens = bpy.data.objects.new(name+' · 镜头', bpy.data.cameras.new(name))
+    studio.collection.objects.link(lens)
+    studio.camera = lens
+    lens.data.sensor_fit = 'VERTICAL'
+    lens.data.lens = lens.data.sensor_height / (2*math.tan(math.radians(fov/2)))
+    a, b = math.radians(pitch), math.radians(yaw)
+    forward = Vector((math.sin(b)*math.cos(a), math.cos(b)*math.cos(a), -math.sin(a)))
+    lens.location = Vector(target) - forward*distance
+    lens.rotation_mode = 'QUATERNION'
+    lens.rotation_quaternion = forward.to_track_quat('-Z','Y') @ Quaternion((0,0,1),math.radians(roll))
+    studio.frame_set(1)
 
 
 def preview(scene, characters, durations):
@@ -77,7 +118,7 @@ def preview(scene, characters, durations):
                 strip.action_frame_end = 1 + take
             strip.repeat = repeat
             if index > 1:
-                strip.blend_in = 9 if name == 'Idle' else 2
+                strip.blend_in = 12 if name in ('Idle','Showcase') else 2
             assert abs(strip.frame_end - start - duration) < .001
 
         # 镜头内缩短横移和滑翔的行程。游戏里完整的三车道位移与腾空轨迹仍由 Unity 物理计算。
@@ -104,6 +145,8 @@ def preview(scene, characters, durations):
     stage.frame_start, stage.frame_end = 1, start - 1
     stage.frame_set(1)
     origin.hide_select = True
+    for index, pair in enumerate(characters):
+        portrait(scene, pair, index, durations['Showcase'])
     window = bpy.context.window_manager.windows[0]
     window.scene = stage
     stage.view_layers[0].objects.active = twins[0]

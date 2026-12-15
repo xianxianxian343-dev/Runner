@@ -18,11 +18,12 @@ public sealed class WindTitle : MonoBehaviour
     private RectTransform root, identity, selector, particles;
     private WindMark[] pips;
     private Text outfitName;
-    private float elapsed, swapTime, lastAspect;
+    private float elapsed, lastAspect;
+    private WardrobeTurntable turntable;
     private WindUI ui;
     private FieldGuide guide;
     private Font calligraphy;
-    private const float FootX = .734f, FootY = .184f;
+    private const float FootX = .734f;
 
     private void Start()
     {
@@ -42,7 +43,8 @@ public sealed class WindTitle : MonoBehaviour
         region.rectTransform.anchorMin = new Vector2(.5f,.14f);
         region.rectTransform.anchorMax = new Vector2(.98f,.98f);
         region.raycastTarget = true;
-        region.gameObject.AddComponent<WardrobeTurntable>().pivot = wardrobe.transform;
+        turntable = region.gameObject.AddComponent<WardrobeTurntable>();
+        turntable.Initialize(stage,wardrobe);
 
         BuildTitle();
         BuildSelector();
@@ -103,13 +105,16 @@ public sealed class WindTitle : MonoBehaviour
         for(int i=0;i<pips.Length;i++)
             pips[i] = Mark(selector,Shape.Diamond,(i-(pips.Length-1)*.5f)*29,-55,15,15,Cream);
         var hint = Box(root,"Rotate",0,48,520,72,.217f,0);
-        ui.Label(hint,"Q / E  换装    ·    拖动旋转",0,0,490,60,25,Cream,true);
+        ui.Label(hint,"Q / E 换装  ·  拖动旋转  ·  双击远近",0,0,490,60,25,Cream,true);
     }
 
     private void ShowOutfit()
     {
         outfitName.text = "荧 · " + wardrobe.Current.displayName;
-        swapTime = Time.unscaledTime;
+        elapsed = 0;
+        wardrobe.Current.transform.localRotation = Quaternion.identity;
+        wardrobe.Current.Sample(TravelerMotion.Showcase,0,0,0);
+        turntable.Reveal();
         for(int i=0;i<pips.Length;i++)
         {
             pips[i].color = i == wardrobe.Index ? Gold : Glass;
@@ -127,9 +132,10 @@ public sealed class WindTitle : MonoBehaviour
     private void FrameStage()
     {
         float aspect = lastAspect = stage.aspect;
-        float height = stage.orthographicSize * 2f;
+        turntable.FrameLens();
+        float height = 14f * Mathf.Tan(stage.fieldOfView*Mathf.Deg2Rad*.5f);
+        painting.position = stage.ViewportToWorldPoint(new Vector3(.5f,.5f,7));
         painting.localScale = new Vector3(height * aspect * 1.001f,height * 1.001f,1);
-        wardrobe.transform.position = stage.ViewportToWorldPoint(new Vector3(FootX,FootY,5));
         identity.localScale = Vector3.one * Mathf.Clamp(aspect / 1.655f,.60f,1);
         selector.localScale = Vector3.one * Mathf.Clamp(aspect / 1.19f,.65f,1);
     }
@@ -139,9 +145,10 @@ public sealed class WindTitle : MonoBehaviour
         if (!Mathf.Approximately(lastAspect,stage.aspect)) FrameStage();
         float t = Time.unscaledTime;
         elapsed += Time.unscaledDeltaTime;
-        wardrobe.Current.Sample(TravelerMotion.Idle,elapsed / 3.2f,Time.unscaledDeltaTime);
-        float turn = Mathf.Clamp01((t-swapTime)*3.7f);
-        wardrobe.Current.transform.localRotation = Quaternion.Euler(0,26*(1-turn)*(1-turn),0);
+        var suit = wardrobe.Current;
+        suit.Sample(TravelerMotion.Showcase, elapsed / suit.clips[(int)TravelerMotion.Showcase].length,
+                    Time.unscaledDeltaTime);
+        turntable.Tick();
         for(int i=0;i<particles.childCount;i++)
         {
             var p = (RectTransform)particles.GetChild(i);

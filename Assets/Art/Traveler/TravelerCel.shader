@@ -89,7 +89,9 @@ Shader "Mondstadt/TravelerCel"
             float4 Vert(VertexInput v) : SV_POSITION
             {
                 float3 ws = TransformObjectToWorld(v.vertex.xyz);
-                return TransformWorldToHClip(ws + TransformObjectToWorldNormal(v.normal) * _Width);
+                // 特写下，指尖比脸离镜头更近。按视距限制墨线，避免遮住指甲和细小饰品。
+                float width = min(_Width, .00142 * max(.01, -TransformWorldToView(ws).z));
+                return TransformWorldToHClip(ws + TransformObjectToWorldNormal(v.normal) * width);
             }
             half4 Frag() : SV_Target { return _Ink; }
             ENDHLSL

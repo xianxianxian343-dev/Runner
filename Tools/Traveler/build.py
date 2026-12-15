@@ -74,6 +74,7 @@ def save_studio(characters, path):
             image = next(n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE')
             if not image.packed_file:
                 image.pack()
+            image.filepath_raw = '//Textures/' + mat.name + '.png'
         arm.animation_data.action = bpy.data.actions[arm['outfit']+'_Run']
         arm.data.display_type = 'STICK'
         arm.select_set(True)

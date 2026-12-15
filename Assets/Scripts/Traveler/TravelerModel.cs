@@ -4,7 +4,7 @@ using UnityEngine.Animations;
 using UnityEngine.Playables;
 
 /// <summary>同一组动作名称分别绑定到两副不同的 Generic 骨架。枚举次序也是预制体的剪辑顺序。</summary>
-public enum TravelerMotion { Idle, Run, Left, Right, Jump, Dive, Roll, Land, Stumble, Glide }
+public enum TravelerMotion { Idle, Run, Left, Right, Jump, Dive, Roll, Land, Stumble, Glide, Showcase }
 
 [DisallowMultipleComponent, RequireComponent(typeof(Animator))]
 public sealed class TravelerModel : MonoBehaviour
@@ -25,6 +25,10 @@ public sealed class TravelerModel : MonoBehaviour
 
     public float Phase { get; private set; }
     public TravelerMotion Motion => (TravelerMotion)current;
+
+    public static bool Loops(TravelerMotion motion) =>
+        motion == TravelerMotion.Run || motion == TravelerMotion.Idle ||
+        motion == TravelerMotion.Glide || motion == TravelerMotion.Showcase;
 
     private void Initialize()
     {
@@ -67,7 +71,7 @@ public sealed class TravelerModel : MonoBehaviour
             blend = current < 0 ? 1f : 0f;
             current = next;
         }
-        if (motion == TravelerMotion.Run || motion == TravelerMotion.Idle || motion == TravelerMotion.Glide)
+        if (Loops(motion))
             phase = Mathf.Repeat(phase, 1f);
         Phase = Mathf.Clamp01(phase);
         playables[current].SetTime(Phase * clips[current].length);
@@ -80,10 +84,19 @@ public sealed class TravelerModel : MonoBehaviour
         // 两个模型一个为整体眨眼，一个为左右眼独立通道。
         float close = motion == TravelerMotion.Idle
             ? Mathf.SmoothStep(1, 0, Mathf.Abs(phase - .74f) / .034f) * 98f : 0;
+        bool posing = motion == TravelerMotion.Showcase;
+        if (posing)
+        {
+            // 两次眨眼间隔错开。眼睑和笑意在不同时刻改变，避免始终保持同一个表情。
+            close = 99 * Mathf.Max(Mathf.SmoothStep(1, 0, Mathf.Abs(phase-.32f)/.015f),
+                                  Mathf.SmoothStep(1, 0, Mathf.Abs(phase-.79f)/.019f));
+        }
         SetFace(blink, close);
         SetFace(blinkLeft, close);
         SetFace(blinkRight, close);
-        SetFace(smile, motion == TravelerMotion.Idle ? 34 : 0);
+        float expression = blink < 0 ? 62 : 43;
+        SetFace(smile, posing ? expression + 11*Mathf.Cos(phase*Mathf.PI*2 - .9f) :
+                motion == TravelerMotion.Idle ? 34 : 0);
     }
 
     private void SetFace(int index, float weight)

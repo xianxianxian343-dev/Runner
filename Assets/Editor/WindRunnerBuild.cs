@@ -59,7 +59,7 @@ public static class WindRunnerBuild
         {
             AnimationClip clip = actor.clips[i];
             var action = (TravelerMotion)i;
-            bool loop = action == TravelerMotion.Idle || action == TravelerMotion.Run || action == TravelerMotion.Glide;
+            bool loop = TravelerModel.Loops(action);
             Check(clip && clip.name == names[i] && clip.length > 0 && clip.isLooping == loop,
                   $"{name} 动作 {i} 应为 {names[i]}，循环 {loop}");
         }
