@@ -2,8 +2,16 @@
 #define MONDSTADT_CIDER_LAKE_INCLUDED
 
 // 桥旁是有限的水面网格，远处是天空盒。两处按同一条视线计算，避免高空看见矩形边界。
-TEXTURE2D(_MainTex);
-SAMPLER(sampler_MainTex);
+// 野外材质的 _MainTex 留给风花与岩石，远山纹理由城镇组件统一绑定。
+#if defined(WIND_SHARED_SKY)
+    TEXTURE2D(_WindHorizon);
+    SAMPLER(sampler_WindHorizon);
+    #define SKY_AT(uv) SAMPLE_TEXTURE2D_LOD(_WindHorizon,sampler_WindHorizon,uv,0).rgb
+#else
+    TEXTURE2D(_MainTex);
+    SAMPLER(sampler_MainTex);
+    #define SKY_AT(uv) SAMPLE_TEXTURE2D_LOD(_MainTex,sampler_MainTex,uv,0).rgb
+#endif
 
 half3 Ridge(float3 ray)
 {
@@ -12,7 +20,7 @@ half3 Ridge(float3 ray)
     float shimmer = saturate((.324-v)*27);
     float2 uv = float2(.728 + ray.x*.313 + shimmer*.004*sin(ray.y*367 + _Time.y*.8),
                        min(.62,max(v,.31 + min(.037,(.31-v)*.44))));
-    return SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,uv).rgb;
+    return SKY_AT(uv);
 }
 
 half3 CiderLake(float3 ray,half3 pigment,half3 shore)
@@ -37,7 +45,39 @@ half3 CiderLake(float3 ray,half3 pigment,half3 shore)
 half3 HorizonFade(float3 ray,half3 view)
 {
     // 跑道尽头与远山同色，隐藏循环铺路的接缝。
-    float edge = (1-smoothstep(.104,.43,abs(ray.x))) * (1-smoothstep(.033,.148,abs(ray.y+.016)));
+    float edge = (1-smoothstep(.032,.135,abs(ray.x))) * (1-smoothstep(.021,.086,abs(ray.y+.016)));
     return lerp(view,unity_FogColor.rgb,edge);
 }
+
+// 天空盒和远景路段走同一个函数。最远处山脊与云层的颜色逐像素一致，
+// 高塔、树冠和桥墩移入视锥时不会先出现一块纯色的轮廓。
+half3 DistantHills(float3 ray,half3 waterColor)
+{
+    float y=ray.y;
+    float2 skyUV=float2(.603+ray.x*.36+.022*sin(_Time.y*.076),min(.997,.737+y*.93));
+    half3 clouds=SKY_AT(skyUV);
+    half3 ridge=Ridge(ray);
+    half3 air=lerp(ridge,clouds,smoothstep(.092,.155,y));
+    air=lerp(air,unity_FogColor.rgb,.26*(1-smoothstep(.015,.11,abs(y))));
+    air=lerp(air,half3(.01,.26,.773),smoothstep(.25,.6,y));
+    half3 lake=CiderLake(ray,waterColor,ridge);
+    return HorizonFade(ray,lerp(lake,air,smoothstep(-.068,-.031,y)));
+}
+
+half3 RoadAir(half3 pigment, float3 world, half fog)
+{
+    #if defined(FOG_LINEAR)
+        float3 offset = world-_WorldSpaceCameraPos;
+        // 镜头俯仰会让塔尖比塔底更靠近相机。使用跑道方向上的进度让整座塔同时融入地平线。
+        half clarity=saturate(offset.z*unity_FogParams.z+unity_FogParams.w);
+        if (clarity < .42h)
+        {
+            half3 horizon=DistantHills(normalize(offset),half3(.037h,.462h,.638h));
+            half weight=1-smoothstep(0,.42h,clarity);
+            return lerp(MixFog(pigment,fog),lerp(horizon,pigment,clarity),weight);
+        }
+    #endif
+    return MixFog(pigment,fog);
+}
+#undef SKY_AT
 #endif

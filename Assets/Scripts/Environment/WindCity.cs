@@ -26,6 +26,9 @@ public sealed class WindCity : MonoBehaviour
     private void Awake()
     {
         if (!landscape || palette == null) return;
+        var sky = RenderSettings.skybox;
+        Texture ridge = sky && sky.HasProperty("_MainTex") ? sky.GetTexture("_MainTex") : null;
+        Shader.SetGlobalTexture("_WindHorizon",ridge);
         foreach (var surface in palette)
         {
             if (string.IsNullOrEmpty(surface.source) || swatches.ContainsKey(surface.source)) continue;
@@ -33,8 +36,7 @@ public sealed class WindCity : MonoBehaviour
             mat.SetColor("_BaseColor",surface.pigment);
             mat.SetFloat("_Kind",(int)surface.finish);
             // 湖岸网格与天空盒共用远景原画，保证桥面和远水的反射连续。
-            if (surface.finish == Finish.Water && RenderSettings.skybox && RenderSettings.skybox.HasProperty("_MainTex"))
-                mat.SetTexture("_MainTex", RenderSettings.skybox.GetTexture("_MainTex"));
+            if (ridge) mat.SetTexture("_MainTex",ridge);
             swatches.Add(surface.source,mat);
         }
     }
@@ -63,5 +65,6 @@ public sealed class WindCity : MonoBehaviour
     {
         foreach (var material in swatches.Values) Destroy(material);
         swatches.Clear();
+        Shader.SetGlobalTexture("_WindHorizon",null);
     }
 }

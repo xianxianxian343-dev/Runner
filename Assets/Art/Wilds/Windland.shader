@@ -18,6 +18,8 @@ Shader "Mondstadt/Wilds/Windland"
             #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
+            // 首屏可见的整片街道和植被等编辑器编完当前变体再绘制。
+            #pragma editor_sync_compilation
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT

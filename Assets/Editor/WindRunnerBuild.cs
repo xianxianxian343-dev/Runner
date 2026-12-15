@@ -102,6 +102,10 @@ public static class WindRunnerBuild
             Check(tip && (tip.localPosition - Vector3.forward * 40).sqrMagnitude < 1e-6f,
                   road.name + " 的拼接点须正对前方 40 米");
         }
+        // 留给回收缓冲和镜头的余量必须比实际雾距更长，防止改完段数后看见跑道刷新。
+        float minimumAhead = (track.activeTrackCount-1)*40-track.recycleBuffer;
+        Check(Only<RunnerCamera>(scene).GetComponent<Camera>().farClipPlane >= minimumAhead,
+              "远裁切面应在可用视距以外");
         var city = Only<WindCity>(scene);
         Check(city.landscape && !ShaderUtil.ShaderHasError(city.landscape) && city.palette.Length > 0, "跑道材质");
         var spawner = Only<TrackContentGenerator>(scene);

@@ -10,6 +10,22 @@ Shader "Mondstadt/WindCity"
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+        // 让三个通道的 UnityPerMaterial 常量布局完全一致。复用其他着色器的通道
+        // 会令编辑器首次编译时短暂借用相邻材质的颜色和表面编号。
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            half4 _BaseColor;
+            float _Kind;
+        CBUFFER_END
+        struct Input
+        {
+            float3 p : POSITION;
+            float3 n : NORMAL;
+            UNITY_VERTEX_INPUT_INSTANCE_ID
+        };
+        ENDHLSL
         Pass
         {
             Name "SunlitCity"
@@ -19,22 +35,12 @@ Shader "Mondstadt/WindCity"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
+            // 首屏可见的整片街道和植被等编辑器编完当前变体再绘制。
+            #pragma editor_sync_compilation
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "CiderLake.hlsl"
-            CBUFFER_START(UnityPerMaterial)
-            half4 _BaseColor;
-            float _Kind;
-            CBUFFER_END
-            struct Input
-            {
-                float3 p : POSITION;
-                float3 n : NORMAL;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-            };
             struct Output
             {
                 float4 clip : SV_POSITION;
@@ -159,12 +165,61 @@ Shader "Mondstadt/WindCity"
                 if(k==7 || k==9) col=lerp(col,pigment*half3(1.11,1.06,.85),.75);
                 if(k==3) col*=half3(1.05,.96,1.04);
                 if(k==4) col+=half3(.012,.029,.011);
-                return half4(MixFog(col,i.fog),1);
+                return half4(RoadAir(col,p,i.fog),1);
             }
             ENDHLSL
         }
-        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
-        UsePass "Universal Render Pipeline/Lit/DepthOnly"
-        UsePass "Universal Render Pipeline/Lit/DepthNormals"
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #pragma vertex Shadow
+            #pragma fragment Mask
+            float3 _LightPosition;
+            float3 _LightDirection;
+            float4 Shadow(Input v) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(v);
+                float3 p=TransformObjectToWorld(v.p);
+                float3 n=TransformObjectToWorldNormal(v.n);
+                #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                    float3 l=normalize(_LightPosition-p);
+                #else
+                    float3 l=_LightDirection;
+                #endif
+                float4 clip=TransformWorldToHClip(ApplyShadowBias(p,n,l));
+                #if UNITY_REVERSED_Z
+                    clip.z=min(clip.z,UNITY_NEAR_CLIP_VALUE*clip.w);
+                #else
+                    clip.z=max(clip.z,UNITY_NEAR_CLIP_VALUE*clip.w);
+                #endif
+                return clip;
+            }
+            half4 Mask() : SV_Target { return 0; }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma multi_compile_instancing
+            #pragma vertex Depth
+            #pragma fragment Mask
+            float4 Depth(Input v) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(v);
+                return TransformObjectToHClip(v.p);
+            }
+            half4 Mask() : SV_Target { return 0; }
+            ENDHLSL
+        }
     }
 }

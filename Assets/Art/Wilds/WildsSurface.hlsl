@@ -5,6 +5,9 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
+#define WIND_SHARED_SKY
+#include "../Presentation/CiderLake.hlsl"
+
 // 与 WildShapes.cs 中的 Finish 同步。以顶点通道区分材质，整座遗迹共享一套渲染状态。
 #define STONE 0
 #define CLIFF 1
@@ -139,6 +142,6 @@ half3 Atmosphere(half3 rgb, float3 p, half fog)
     // 在近中景间只给一点蓝色空气感，远端交给场景本身的雾距过渡。
     half3 sceneRGB=SRGBToLinear(saturate(rgb));
     half aerial=.085*smoothstep(19,78,distance(p,_WorldSpaceCameraPos));
-    return MixFog(lerp(sceneRGB,unity_FogColor.rgb,aerial),fog);
+    return RoadAir(lerp(sceneRGB,unity_FogColor.rgb,aerial),p,fog);
 }
 #endif
