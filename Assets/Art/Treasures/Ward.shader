@@ -36,7 +36,9 @@ Shader "Mondstadt/Ward"
                 float lattice = (1 - smoothstep(.017,.044,d)) * (1-smoothstep(.67,1.87,abs(v.y)));
                 float band = 1 - smoothstep(.004,.12,abs(i.uv.y-frac(_Time.y*.52)));
                 float pulse = .92 + .08 * sin(5*_Time.y);
-                half alpha = (.042 + rim*.96 + band*.067 + lattice*(.106 + _Burst*.64)) * (1-_Burst) * pulse;
+                // 护盾正面只留细微流光，边缘仍清楚标出保护范围。
+                float gleam=lerp(.45,1.,smoothstep(.03,.36,rim));
+                half alpha = (.017 + rim*.98 + band*.053*gleam + lattice*(.09*gleam + _Burst*.64)) * (1-_Burst) * pulse;
                 half3 base = lerp(half3(.018,.54,1),half3(.66,1,1),saturate(2*rim+_Burst));
                 return half4(base,alpha);
             }
