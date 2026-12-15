@@ -1,0 +1,22 @@
+# 湖畔观景台
+
+主页的城镇、草坡、积云和湖面共用一台透视相机。模型在 Blender 内生成，Unity 播放时不需要 Blender。
+
+## 重建
+
+在工程根目录执行以下 PowerShell 命令。修改 Blender 安装路径后，使用一个新的输出目录。脚本会检查独立后台环境，避免清空当前打开的文件。
+
+```powershell
+& 'D:\Blender 5.3\blender.exe' --background --factory-startup --python-exit-code 1 --python Tools/Vista/vista.py -- "$PWD\Temp\Windrise"
+```
+
+- 在 Blender 打开 `Temp/Windrise/Windrise_Lakeside.blend` 查看完整布景、预览相机和风车转轴。工作台预览读取顶点色。波纹、飞燕、风动和柔光在 Unity 内计算。
+- 将 `Dawn.fbx` 覆盖到 `Assets/Art/Lakeside`，保留项目里的 `.meta`。导入器保留法线与顶点色，禁用材质导入、动画和切线。
+- 在 Unity 编辑模式执行「工具 / 风起蒙德 / 重建湖畔观景台」，检查控制台模型分组，再执行「校验资源和场景」。场景引用 `Overlook.prefab`，重建时保留原 GUID。
+
+## 美术与运行时约定
+
+- `forms.py` 定义几何、顶点色、受光预计算及 UV。颜色的透明度通道保存天空可见度，第一组 UV 的横坐标是表面类型，纵坐标是风动或拍翼权重。模型不使用贴图坐标展开，导入时不要自动生成替代 UV。
+- `island.py`、`roofs.py` 和 `belfry.py` 搭建城墙、桥、民居、尖顶与风车。`pasture.py` 制作近景枝叶和草花，`skies.py` 生成山丘和积云。调整风车轴向时，同步更新 `vista.py` 和 `LakesideBuilder.cs` 的方位参数。
+- 水面以世界高度 0 为基准。水下只映射可见的岸上网格，和岸上共用模型数据。三组帆叶的姿态由同一时钟驱动。URP 相机颜色纹理同时用于柔光和湖面取样，衣装在湖面之后绘制。
+- 主页的光心在画面横向 73.4% 处，`WardrobeTurntable` 负责人物构图，`LakesideStage` 负责镜头平移和宽屏补偿。调整取景时同时复核两套衣装的近景、旋转和全身视图。
