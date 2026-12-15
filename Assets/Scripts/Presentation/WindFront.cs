@@ -27,10 +27,10 @@ public sealed class WindFront
         // 左侧略压亮度，给中景的风车和右侧人物留出无色遮挡的空间。
         var vignette = Stretch(Box(root,"Lettering shade",0,0,1,1));
         vignette.SetAsFirstSibling();
-        Wash(vignette,WindWash.From.Left,new Color32(8,34,54,175),.48f,.18f);
-        Wash(vignette,WindWash.From.Bottom,new Color32(12,35,56,163),.21f);
+        Wash(vignette,WindWash.From.Left,new Color32(8,43,64,221),.491f,.406f);
+        Wash(vignette,WindWash.From.Bottom,new Color32(9,30,54,201),.214f,.06f);
 
-        identity = Box(root,"Title",0,0,666,802,.213f,.5f);
+        identity = Box(root,"Title",0,0,666,802,.203f,.5f);
         crest = Print(identity,WindPrint.Crest,0,307,196,94);
         Print(identity,WindPrint.Wordmark,0,165,612,173);
         Print(identity,WindPrint.City,0,52,258,26);
@@ -65,7 +65,7 @@ public sealed class WindFront
         pips = new Image[wardrobe.outfits.Length];
         for (int i=0;i<pips.Length;i++)
             pips[i] = Print(selector,WindPrint.Gem,(i-(pips.Length-1)*.5f)*35,-57,25,25);
-        footer = Box(root,"Rotate",0,52,720,68,.213f,0);
+        footer = Box(root,"Rotate",0,52,720,68,.203f,0);
         BuildTips();
     }
 
@@ -132,7 +132,7 @@ public sealed class WindFront
 
     public void Frame(float aspect)
     {
-        identity.localScale = Vector3.one*Mathf.Clamp(aspect/1.62f,.48f,1);
+        identity.localScale = Vector3.one*Mathf.Clamp(aspect/1.62f,.48f,.96f);
         selector.localScale = Vector3.one*Mathf.Clamp(aspect/1.39f,.5f,1);
         top.localScale = Vector3.one*Mathf.Clamp(aspect/1.78f,.6f,1);
         footer.localScale = Vector3.one*Mathf.Clamp(aspect/1.78f,.5f,1);

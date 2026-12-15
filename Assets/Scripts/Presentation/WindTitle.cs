@@ -8,7 +8,7 @@ public sealed class WindTitle : MonoBehaviour
 {
     public Canvas canvas;
     public Camera stage;
-    public Transform painting;
+    public LakesideStage lookout;
     public TravelerWardrobe wardrobe;
     public Font font;
 
@@ -42,6 +42,7 @@ public sealed class WindTitle : MonoBehaviour
         region.rectTransform.anchorMax = new Vector2(.98f,.98f);
         region.raycastTarget = true;
         turntable = region.gameObject.AddComponent<WardrobeTurntable>();
+        lookout.Prepare(stage);
         turntable.Initialize(stage,wardrobe);
 
         front = new WindFront(ui,root,wardrobe,settings,login,loader,StartRun,()=>guide.Open(),FootX);
@@ -55,6 +56,7 @@ public sealed class WindTitle : MonoBehaviour
     private void ShowOutfit()
     {
         front.ShowOutfit();
+        lookout.Focus(wardrobe.Current,wardrobe.Index);
         elapsed = 0;
         wardrobe.Current.transform.localRotation = Quaternion.identity;
         wardrobe.Current.Sample(TravelerMotion.Showcase,0,0,0);
@@ -72,9 +74,6 @@ public sealed class WindTitle : MonoBehaviour
     {
         float aspect = lastAspect = stage.aspect;
         turntable.FrameLens();
-        float height = 14f * Mathf.Tan(stage.fieldOfView*Mathf.Deg2Rad*.5f);
-        painting.position = stage.ViewportToWorldPoint(new Vector3(.5f,.5f,7));
-        painting.localScale = new Vector3(height * aspect * 1.001f,height * 1.001f,1);
         front.Frame(aspect);
     }
 
@@ -87,6 +86,7 @@ public sealed class WindTitle : MonoBehaviour
         var suit = wardrobe.Current;
         suit.Sample(TravelerMotion.Showcase, elapsed / suit.clips[(int)TravelerMotion.Showcase].length,
                     Time.unscaledDeltaTime);
+        lookout.Pan(stage,Time.unscaledDeltaTime);
         turntable.Tick();
         for(int i=0;i<particles.childCount;i++)
         {
