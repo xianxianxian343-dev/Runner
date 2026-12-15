@@ -156,7 +156,8 @@ public static class WindRunnerBuild
                   view.sunlight.GetComponent<MeshFilter>().sharedMesh && view.footing && view.wisp &&
                   !ShaderUtil.ShaderHasError(view.footing.shader) && !ShaderUtil.ShaderHasError(view.wisp.shader) &&
                   view.rotors.Length == 3 && view.rotors.All(p => p.node && p.reflection) &&
-                  view.swallows.Length == 5 && view.clouds.Length == 3, "湖畔观景台、风车、倒影和燕群");
+                  view.swallows.Length == 5 && view.clouds.Length == 3 && view.boats.Length == 2 &&
+                  view.boats.All(p => p.node && p.reflection), "湖畔观景台、风车、倒影和燕群");
             Check(view.GetComponentsInChildren<MeshRenderer>().All(r => r.sharedMaterial &&
                   r.sharedMaterial.shader && !ShaderUtil.ShaderHasError(r.sharedMaterial.shader)) &&
                   !ShaderUtil.ShaderHasError(view.atmosphere.shader), "湖面与城镇着色器");

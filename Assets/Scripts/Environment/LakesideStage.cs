@@ -40,6 +40,7 @@ public sealed class LakesideStage : MonoBehaviour
     public MovingPiece[] rotors;
     public MovingPiece[] swallows;
     public MovingPiece[] clouds;
+    public MovingPiece[] boats;
 
     private float elapsed;
     private float turn;
@@ -100,6 +101,15 @@ public sealed class LakesideStage : MonoBehaviour
         camera.transform.SetPositionAndRotation(eye,
             Quaternion.Euler(.10f*Mathf.Sin(t*.37f),yaw - 1.42f - .35f*eye.x,0));
         foreach (var rotor in rotors) rotor.Spin(t*rotor.speed);
+        for (int i=0; i<boats.Length; ++i)
+        {
+            var boat = boats[i];
+            float a = t*boat.speed+i*2.7f;
+            // 原点在水线。倒影的父节点已反转 Y，只需共享同一段波浪位移。
+            var wave = new Vector3(.73f*Mathf.Sin(a*.21f),.086f*Mathf.Sin(a),.22f*Mathf.Cos(.41f*a));
+            boat.node.localPosition = boat.reflection.localPosition = boat.origin + wave;
+            boat.Spin(3.72f*Mathf.Sin(a+.81f));
+        }
         for (int i=0; i<clouds.Length; ++i)
         {
             var item = clouds[i];

@@ -131,6 +131,72 @@ def shore():
         thicket(plants,V(pt),2.68,True)
         tree(plants,pt,R.uniform(4.49,6.21),False,True)
 
+    # 宽屏能看到桥尾背后的高岸。分两层石台、庄园、垂藤和浅水礁石打散平整的悬崖。
+    # 使用独立随机状态，不影响旧城、云层和近景花田。
+    previous=R.getstate()
+    R.seed(872)
+    ledge(land,(60,114,0),16.72,21.31,5.81,roughness=.065)
+    ledge(land,(51,111,0),12.31,12.07,4.21,roughness=.061)
+    for i in range(42):
+        x=39+i*1.067+R.uniform(-.6,.6)
+        d=92.61+.0128*(x-67)**2 + R.uniform(-1.09,1.53)
+        size=R.uniform(.67,2.93)
+        p=V((x,d,-.39))
+        rocks.ball(p,(1.38*size,size,1.52*size),'a6aba2',RIDGE,7,4,.17,0,0,'608273')
+        if i%2==0:thicket(plants,p+Z*size*1.02,size*.88, i%4==0)
+        if i%3==0:
+            height=R.uniform(4.36,7.68)
+            p2=V((x,d+4.83,height))
+            rocks.ball(p2-Z*height*.56,(2.84,4.32,height*.77),'b7b396',RIDGE,7,4,.16,0,0,'7c9784')
+            thicket(plants,p2,2.12,False)
+            tree(plants,p2,R.uniform(3.4,7.71),i%2==0,True,i%11==0)
+    for i in range(34):
+        x=48.1+i*.91
+        d=107.35+.036*(x-64)**2+R.uniform(-1.1,4.92)
+        tree(plants,(x,d,14.02),R.uniform(3.47,9.21),i%3==1,False,i%9==0)
+        if i%3==0:
+            thicket(plants,V((x,d-5.13,12.61)),R.uniform(1.91,3.72),i%2==0)
+    for i in range(20):
+        x=-82.71+1.79*i
+        d=52.13+R.uniform(-.96,3.18)
+        if x< -64:
+            thicket(plants,V((x,d,5.94)),R.uniform(1.37,2.56),i%2==1)
+            tree(plants,(x,d,6.26),R.uniform(3.81,7.36),False,i%2==0,i%5==0)
+    for x,d,h,yaw in ((54,118,14.56,19),(64,113,14.47,-17),(70,119,14.51,-33)):
+        dwelling(land,(x,d,h),yaw,6.74,6.66,2,True,False)
+    bastion(land,71,113.21,14.21,2.17,12.78,True,True)
+    R.setstate(previous)
+    skiff('Lark',(-15.65,47.71,.05),-12,.74)
+    skiff('Mallow',(33,82,.02),24,.86)
+
+
+def skiff(label,pos,yaw,size):
+    """小帆船的局部原点放在吃水线上，挂在湖面视差范围内。"""
+    boat=Form('Skiff_'+label,'03 · 湖岸',pivot=pos,sun=False)
+    with boat.at(pos,yaw,size):
+        for s in (-1,1):
+            for i in range(8):
+                def hull(j,wide,high):
+                    f=j*.25-1
+                    return V((f*2.75,s*wide*(.23+.77*(1-f*f)),high+.44*f*f))
+                low,high=hull(i,.42,-.31),hull(i,.86,.47)
+                low2,high2=hull(i+1,.42,-.31),hull(i+1,.86,.47)
+                boat.panel([low,low2,high2,high],['613c33','71422c','ac5b30','7a5036'],OAK)
+                boat.beam(high,high2,.104,IVORY,OAK)
+                boat.panel([high,high2,high2-Y*s*.865,high-Y*s*.865],TAN,OAK)
+        boat.tube((0,0,.28),(0,0,5.49),.103,BROWN,OAK,.061,7)
+        boat.beam((-2.07,0,.92),(1.55,0,.92),.082,WOOD,OAK)
+        for s in (-1,1):
+            for i in range(6):
+                def canvas(u,v):
+                    t=u/6
+                    return V((s*(.084+v*(.79+t*1.47)*(1-.68*t*t)),.21*sin(v*pi)-.49*sin(t*pi),
+                              1.08+t*(3.78 if s==1 else 3.24)-.25*v-.56*v*t))
+                for j in range(3):
+                    boat.panel([canvas(i,j/3),canvas(i,(j+1)/3),canvas(i+1,(j+1)/3),canvas(i+1,j/3)],
+                               '26adaa' if i==1 or i==5 else 'fff7ce',SILK,[.23,.68,.71,.29])
+        boat.panel([(0,0,5.39),(-1.26,.06,5.29),(-.13,0,4.95)],'fe8b4e',SILK,[0,1,.1])
+
 
 def thicket(m,point,r,pink=False):
     low,sprout,tip=R.choice(CANOPIES)

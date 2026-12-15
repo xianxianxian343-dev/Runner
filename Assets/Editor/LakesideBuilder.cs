@@ -71,6 +71,7 @@ public static class LakesideBuilder
             scene.sunlight.receiveShadows = false;
             var turbines = new List<LakesideStage.MovingPiece>();
             var birds = new List<LakesideStage.MovingPiece>();
+            var boats = new List<LakesideStage.MovingPiece>();
             var clouds = new List<LakesideStage.MovingPiece>();
 
             // 两个父级共用城镇网格。镜像只做一次垂直反转，共享枢轴与旋转。
@@ -102,6 +103,12 @@ public static class LakesideBuilder
                     part.speed = large ? 12 : orchard ? 18 : 15;
                     turbines.Add(part);
                 }
+                if (name.StartsWith("Skiff_"))
+                {
+                    part.axis = Vector3.forward;
+                    part.speed = boats.Count==0 ? 1.23f : 1.05f;
+                    boats.Add(part);
+                }
                 if (name.StartsWith("Swift_"))
                 {
                     part.axis = Vector3.forward;
@@ -116,9 +123,10 @@ public static class LakesideBuilder
             }
             scene.swallows = birds.ToArray();
             scene.clouds = clouds.ToArray();
+            scene.boats = boats.ToArray();
             scene.rotors = turbines.ToArray();
-            if (birds.Count!=5 || clouds.Count!=3 || turbines.Count!=3 || !town.Find("Lake"))
-                throw new InvalidDataException("检查 FBX 中的风车、湖面、燕群和积云名称");
+            if (birds.Count!=5 || boats.Count!=2 || clouds.Count!=3 || turbines.Count!=3 || !town.Find("Lake"))
+                throw new InvalidDataException("检查 FBX 中的风车、湖面、船只、燕群和积云名称");
             PrefabUtility.SaveAsPrefabAsset(root,PrefabPath,out bool ok);
             if (!ok) throw new IOException(PrefabPath);
             Debug.Log($"风起蒙德 · 观景台已重建，{town.childCount} 个模型，{below.childCount} 个镜像");
