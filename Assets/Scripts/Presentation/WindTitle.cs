@@ -15,14 +15,12 @@ public sealed class WindTitle : MonoBehaviour
     private SceneLoadManager loader;
     private LoginManager login;
     private SettingsManager settings;
-    private RectTransform root, identity, selector, particles;
-    private WindMark[] pips;
-    private Text outfitName;
+    private RectTransform root, particles;
+    private WindFront front;
     private float elapsed, lastAspect;
     private WardrobeTurntable turntable;
     private WindUI ui;
     private FieldGuide guide;
-    private Font calligraphy;
     private const float FootX = .734f;
 
     private void Start()
@@ -46,13 +44,7 @@ public sealed class WindTitle : MonoBehaviour
         turntable = region.gameObject.AddComponent<WardrobeTurntable>();
         turntable.Initialize(stage,wardrobe);
 
-        BuildTitle();
-        BuildSelector();
-        var top = Box(root,"Options",-168,-70,260,78,1,1);
-        Icon(top,"LocalLogin",-94,0,73,Shape.User,login.OpenLoginPanel);
-        Icon(top,"Settings",0,0,73,Shape.Gear,settings.OpenSettingsPanel);
-        Icon(top,"Exit",94,0,73,Shape.Leave,loader.OnQuitGameClicked);
-        ui.Action(top,"Help","玩法指南",-246,0,186,69,()=>guide.Open(),false,28);
+        front = new WindFront(ui,root,wardrobe,settings,login,loader,StartRun,()=>guide.Open(),FootX);
         guide = new FieldGuide(ui,root,StartRun);
         WindDialogs.Style(ui, settings, login, loader);
         wardrobe.Changed += ShowOutfit;
@@ -60,66 +52,13 @@ public sealed class WindTitle : MonoBehaviour
         FrameStage();
     }
 
-    private void BuildTitle()
-    {
-        identity = Box(root,"Title",0,12,680,670,.218f,.5f);
-        // 装饰字优先选用本机楷体，缺少中文系统字体时仍有工程内的黑体可用。
-        calligraphy = Font.CreateDynamicFontFromOSFont(new[] {"KaiTi","STKaiti","Kaiti SC","SimSun"},136);
-        var name = ui.Label(identity,"风起蒙德",0,132,695,210,149,Cream,true);
-        if(calligraphy && calligraphy.HasCharacter('蒙')) name.font = calligraphy;
-        name.fontStyle = FontStyle.Bold;
-        name.rectTransform.localEulerAngles = new Vector3(0,0,3.25f);
-        ui.Label(identity,"M O N D S T A D T",0,11,500,48,32,Cream,true);
-        for(int s=-1;s<=1;s+=2)
-        {
-            Mark(identity,Shape.Panel,s*207,12,91,2,Edge);
-            Mark(identity,Shape.Diamond,s*258,12,10,10,Gold);
-            var wing=Mark(identity,Shape.Wing,s*55,283,85,85,Gold);
-            wing.rectTransform.localScale = new Vector3(-s,1,1);
-        }
-        Mark(identity,Shape.Star,0,281,62,92,Cream);
-        Mark(identity,Shape.Diamond,0,337,10,14,Gold);
-        int best = PlayerPrefs.GetInt(SettingsManager.HIGH_SCORE_KEY,0);
-        var records = Box(identity,"Record",0,-96,460,56);
-        int metres = PlayerPrefs.GetInt(GameManager.BestDistanceKey,0);
-        Mark(records,Shape.Crown,-190,0,38,38,Gold);
-        ui.Label(records,"最佳  " + best + " 星币 · " + metres + " m",34,0,438,54,31,Cream,true);
-        Mark(identity,Shape.Panel,0,-210,482,111,Alpha(Ink,.52f));
-        ui.Action(identity,"StartRun","开 始 跑 酷",0,-203,482,111,StartRun,true,42);
-        ui.Label(identity,"空格键出发",0,-309,420,46,26,Cream,true);
-    }
-
-    private void BuildSelector()
-    {
-        selector = Box(root,"SelectOutfit",0,86,560,133,FootX,0);
-        var plate = Panel(selector,"Wardrobe",0,5,388,81,Glass);
-        outfitName = ui.Label(plate.transform,"",0,0,365,78,35,Cream);
-        Click(plate,()=>wardrobe.Cycle(1));
-        for(int s=-1;s<=1;s+=2)
-        {
-            int direction = s;
-            var b = Icon(selector,s<0 ? "Previous" : "Next",s*247,5,80,Shape.Arrow,()=>wardrobe.Cycle(direction));
-            if (s<0) b.transform.localScale = new Vector3(-1,1,1);
-        }
-        pips = new WindMark[wardrobe.outfits.Length];
-        for(int i=0;i<pips.Length;i++)
-            pips[i] = Mark(selector,Shape.Diamond,(i-(pips.Length-1)*.5f)*29,-55,15,15,Cream);
-        var hint = Box(root,"Rotate",0,48,520,72,.217f,0);
-        ui.Label(hint,"Q / E 换装  ·  拖动旋转  ·  双击远近",0,0,490,60,25,Cream,true);
-    }
-
     private void ShowOutfit()
     {
-        outfitName.text = "荧 · " + wardrobe.Current.displayName;
+        front.ShowOutfit();
         elapsed = 0;
         wardrobe.Current.transform.localRotation = Quaternion.identity;
         wardrobe.Current.Sample(TravelerMotion.Showcase,0,0,0);
         turntable.Reveal();
-        for(int i=0;i<pips.Length;i++)
-        {
-            pips[i].color = i == wardrobe.Index ? Gold : Glass;
-            pips[i].rectTransform.localScale = Vector3.one * (i == wardrobe.Index ? 1.22f : .88f);
-        }
     }
 
     private void StartRun()
@@ -136,14 +75,14 @@ public sealed class WindTitle : MonoBehaviour
         float height = 14f * Mathf.Tan(stage.fieldOfView*Mathf.Deg2Rad*.5f);
         painting.position = stage.ViewportToWorldPoint(new Vector3(.5f,.5f,7));
         painting.localScale = new Vector3(height * aspect * 1.001f,height * 1.001f,1);
-        identity.localScale = Vector3.one * Mathf.Clamp(aspect / 1.655f,.60f,1);
-        selector.localScale = Vector3.one * Mathf.Clamp(aspect / 1.19f,.65f,1);
+        front.Frame(aspect);
     }
 
     private void Update()
     {
         if (!Mathf.Approximately(lastAspect,stage.aspect)) FrameStage();
         float t = Time.unscaledTime;
+        front.Tick(t);
         elapsed += Time.unscaledDeltaTime;
         var suit = wardrobe.Current;
         suit.Sample(TravelerMotion.Showcase, elapsed / suit.clips[(int)TravelerMotion.Showcase].length,
@@ -188,6 +127,5 @@ public sealed class WindTitle : MonoBehaviour
     private void OnDestroy()
     {
         if(wardrobe) wardrobe.Changed -= ShowOutfit;
-        if(calligraphy) Destroy(calligraphy);
     }
 }
