@@ -135,18 +135,8 @@ def studio(models,destination):
         sh.color_type='VERTEX'
         sh.show_object_outline=False
         sh.show_backface_culling=False
-    sc.frame_end=1800
-    for o in models:
-        if o.name not in SAILS:continue
-        yaw,speed=SAILS[o.name]
-        axis=V((sin(radians(yaw)),-cos(radians(yaw)),0))
-        o.rotation_mode='QUATERNION'
-        # 用小角度重复取样，避免绕行一周后 Blender 选择更短的插值路径。
-        for i in range(121):
-            from mathutils import Quaternion
-            o.rotation_quaternion=Quaternion(axis,radians(speed*i*.5))
-            o.keyframe_insert('rotation_quaternion', frame=1+i*15)
-    sc.frame_set(1)
+    from overlook_motion import animate
+    animate(sc,cam,models,SAILS)
     bpy.ops.object.select_all(action='DESELECT')
     bpy.context.view_layer.objects.active=bpy.data.objects['Mill_Dawn']
     status=bpy.ops.wm.save_as_mainfile(filepath=str(Path(destination)/'Windrise_Lakeside.blend'),

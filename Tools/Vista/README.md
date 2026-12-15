@@ -10,7 +10,7 @@
 & 'D:\Blender 5.3\blender.exe' --background --factory-startup --python-exit-code 1 --python Tools/Vista/vista.py -- "$PWD\Temp\Windrise"
 ```
 
-- 在 Blender 打开 `Temp/Windrise/Windrise_Lakeside.blend` 查看32 组场景网格、预览相机和风车转轴。工作台预览读取顶点色。波纹、飞燕、风动和柔光在 Unity 内计算。
+- 在 Blender 打开 `Temp/Windrise/Windrise_Lakeside.blend` 查看32 组场景网格、预览相机和风车转轴。工作台预览读取顶点色。按空格查看 60 秒的镜头运动、三架风车、积云、帆船与飞燕。波纹、倒影、草叶风动和后期柔光由 Unity 实时绘制。
 - 将 `Dawn.fbx` 覆盖到 `Assets/Art/Lakeside`，保留项目里的 `.meta`。导入器保留法线与顶点色，禁用材质导入、动画和切线。
 - 在 Unity 编辑模式执行「工具 / 风起蒙德 / 重建湖畔观景台」，检查控制台模型分组，再执行「校验资源和场景」。场景引用 `Overlook.prefab`，重建时保留原 GUID。
 
@@ -18,5 +18,6 @@
 
 - `forms.py` 定义几何、顶点色、受光预计算及 UV。颜色的透明度通道保存天空可见度，第一组 UV 的横坐标是表面类型，纵坐标是风动或拍翼权重。模型不使用贴图坐标展开，导入时不要自动生成替代 UV。
 - `island.py`、`roofs.py` 和 `belfry.py` 搭建城墙、桥、民居、尖顶与风车。`pasture.py` 制作近景枝叶和草花，`skies.py` 生成山丘和积云。调整风车轴向时，同步更新 `vista.py` 和 `LakesideBuilder.cs` 的方位参数。
+- `overlook_motion.py` 在 FBX 导出完成后为镜头、远景物体和燕子形态键生成曲线。燕子的拍翼和收翼由模型已有的 UV 权重决定。形态键只在 Blender 中预览，游戏由顶点程序驱动，不重复叠加动画。
 - 水面以世界高度 0 为基准。水下只映射可见的岸上网格，和岸上共用模型数据。三组帆叶和两艘帆船分别用本地枢轴旋转。船的原点落在水线，倒影在镜面节点下共用船身的姿态及位移。URP 相机颜色纹理同时用于柔光和湖面取样，衣装在湖面之后绘制。
 - 主页的光心在画面横向 73.4% 处，`WardrobeTurntable` 负责人物构图，`LakesideStage` 负责镜头平移和宽屏补偿。调整取景时同时复核两套衣装的近景、旋转和全身视图。
