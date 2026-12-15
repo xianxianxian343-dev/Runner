@@ -210,13 +210,13 @@ def thicket(m,point,r,pink=False):
         for j in range(7):
             pos=c+circle(j*1.64,.85*b)+Z*b*R.uniform(-.4,.56)
             up=V((R.uniform(-.77,.77),-.1,R.uniform(.31,.86)))*b*.47
-            side=V((up.z,0,-up.x))*.47
+            side=V((up.z,b*.063*sin(i*4+j*.75),-up.x))*.47
             m.panel([pos-up,pos+side,pos+up,pos-side],
                     [sprout,color,tip,color],LEAF,[.1,.17,.26,.16])
             if pink and j%3==0:
                 col=R.choice(('f4658b','ffe1c7','ff9eb6','ee91c5'))
                 m.ball(c+V((R.uniform(-.4,.77),-.92,R.uniform(-.26,.68)))*b,
-                       .25*b,col,FLOWER,4,2)
+                       .25*b,col,FLOWER,4,2,slope=32*sin(i+j*.75+c.x*2.3))
 
 
 def vine(m,p,length,purple):
@@ -249,13 +249,14 @@ def neighborhood():
     roofs=Form('Houses_Hill')
     for tier in range(4):
         for i in range(9 if tier<3 else 11):
-            x=-86+8.48*i+R.uniform(-.63,.63)
-            y=79+tier*15.48+R.uniform(-3.45,4.6)
+            x=-88+8.95*i+R.uniform(-.63,.63)
+            y=78+tier*15.48+R.uniform(-3.45,4.6)
             if tier==0 and x>-52:continue
             if tier>1 and x>-42:continue
             if tier==1 and x>-27:continue
             z=6.28 if tier==0 else (9.88 if tier==1 else (13.96 if x<-49 else 10.12))
-            dwelling(roofs,(x,y,z-.35),R.uniform(-33,91),R.uniform(5.5,7.42),6.78,
+            # 顺坡布置相邻宅基，错开远景每家檐口和窗台的高度。
+            dwelling(roofs,(x,y,z-.319+.216*sin(i*1.62+tier*.71)),R.uniform(-33,91),R.uniform(5.5,7.42),6.78,
                      R.choice((2,2,3)),False,(i+tier)%7==0)
     for i in range(6):
         x=38+(i%3)*10.75

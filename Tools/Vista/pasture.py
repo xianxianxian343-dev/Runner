@@ -21,14 +21,19 @@ def foliage(m,foot,tip,side,width,root,bright,amount=.7,vein=False):
     left,right=p-side*width,p+side*width
     back=p+up*width*.34
     tail=.39*width*side
-    m.patch([foot,left-d*.13,right-d*.13,back,p+d*.23-tail,p+d*.23+tail,tip],
-            [(0,3,1),(0,2,3),(1,3,4),(2,5,3),(3,6,4),(3,5,6)],
-            [root,root,blend(root,bright,.53),blend(root,bright,.39),bright,bright,bright],LEAF,
-            [.12*amount,.39*amount,.39*amount,.53*amount,.63*amount,.63*amount,amount])
+    # 叶脉嵌在叶片分界中，风动时与两侧共享顶点，不再需要一张悬在面上的薄片。
+    vein_width=.036*width if vein else 0
+    right_edge=7 if vein else 3
+    points=[foot,left-d*.13,right-d*.13,back-side*vein_width,p+d*.23-tail,p+d*.23+tail,tip]
+    faces=[(0,3,1),(0,2,right_edge),(1,3,4),(2,5,right_edge),(3,6,4),(right_edge,5,6)]
+    colors=[root,root,blend(root,bright,.53),blend(root,bright,.39),bright,bright,bright]
+    weights=[.12,.39,.39,.53,.63,.63,1]
     if vein:
-        m.panel([foot+.002*up,back+side*.038*width+up*.002,tip+.002*up,
-                 back-side*.032*width+up*.002],tint(bright,1.11),LEAF,
-                [.12*amount,.52*amount,amount,.52*amount])
+        points.append(back+side*vein_width)
+        faces.extend(((0,7,3),(3,7,6)))
+        colors.append(tint(bright,1.09))
+        weights.append(.53)
+    m.patch(points,faces,colors,LEAF,[w*amount for w in weights])
 
 
 def blade(m,pos,h,slope,shade,pigment):
@@ -50,7 +55,7 @@ def aster(m,p,h,tone,orange=False):
     m.tube(p,top,.007,'83aa38',GRASS,.004,4,False,[0]*4+[w]*4)
     for i in range(3):
         q=p.lerp(top,.2*i+.09)
-        dir=circle(i*2.44,.28*h)
+        dir=circle(i*2.44+.71*sin(p.x*15+p.y*8),.28*h)
         foliage(m,q,q+dir+Z*h*.22,dir.cross(Z).normalized(),h*.076,'478746','9ac832',w)
     r=h*R.uniform(.152,.258)
     a=V((R.uniform(-.62,.44),R.uniform(-1,-.48),R.uniform(.44,.78))).normalized()
@@ -163,7 +168,7 @@ def arbor():
                     close=1 if s==1 else .82
                     time=a+R.uniform(-2.32,.56)
                     h=R.uniform(.16,.31)*close
-                    tip=root+V((cos(time),.62*s,sin(time)))*h
+                    tip=root+V((cos(time),(.59+.165*cos(time*4+root.x*3+i))*s,sin(time)))*h
                     side=V((-sin(time),R.uniform(-.17,.31),cos(time))).normalized()
                     b=R.random()+.18*(root.x+2.1)
                     lower=blend('155450','8eae2d',b)

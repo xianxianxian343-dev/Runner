@@ -95,7 +95,7 @@ def cathedral(point=(-28.8,126,12.65),yaw=-7,scale=.93):
     return m
 
 
-def archway(m,rise,r,wide,deep,stone=ROCK,detail=True):
+def archway(m,rise,r,wide,deep,stone=ROCK,detail=True,continuous=False):
     """长方形拱跨的洞口与内壁按同一圈采样，镜头可从任一面看穿拱门。"""
     steps=18
     for i in range(steps):
@@ -112,9 +112,11 @@ def archway(m,rise,r,wide,deep,stone=ROCK,detail=True):
         m.panel([p-Y*deep*.5,q-Y*deep*.5,q+Y*deep*.5,p+Y*deep*.5],'b69e8f',BRICK)
     for s in (-1,1):
         m.box((s*(r+wide*.5),0,(top-.9)*.5),(wide,deep,top+.9),stone,BRICK)
+        # 连拱的外沿在桥身处统一收口，避免两道石箍重合。
+        if continuous:continue
         m.box((s*(r+wide*.5),0,rise-.09),(wide+.36,deep+.54,.36),IVORY,BRICK)
         m.box((s*(r+wide*.5),0,-.17),(wide+.57,deep+.65,1.72),ROCK,BRICK)
-    m.box((0,0,top+.13),(2*(r+wide),deep+.51,.34),IVORY,BRICK)
+    if not continuous:m.box((0,0,top+.13),(2*(r+wide),deep+.51,.34),IVORY,BRICK)
 
 
 def bastion(m,x,y,z,r,h,roof,flags=False):
@@ -158,12 +160,24 @@ def ramparts():
                         a.box(((k-2)*1.52,-.95,6.89),(.76,.68,.88),IVORY,BRICK)
                     if j%2==1: bastion(a,s*2.6,0,.15,1.81,7.46,True)
     with a.at((-10.5,87,0),30):
-        for j in range(6):
+        # 一整块桥面跨过六个拱，桥墩共用完整的基石与压顶。
+        spans=6
+        length=11.94*spans
+        center=11.94*(spans-1)*.5
+        a.box((center,0,6.82),(length,4.52,.34),IVORY,BRICK)
+        for s in (-1,1):
+            a.box((center,2*s,7.59),(length,.38,1.23),WALL,BRICK)
+            a.box((center,2*s,8.17),(length+.07,.56,.14),IVORY)
+        for j in range(spans+1):
+            x=11.94*(j-.5)
+            if j==0:x+=.585
+            if j==spans:x-=.585
+            width=1.17 if j in (0,spans) else 2.34
+            a.box((x,0,1.21),(width+.36,4.55,.36),IVORY,BRICK)
+            a.box((x,0,-.17),(width+.57,4.66,1.72),ROCK,BRICK)
+        for j in range(spans):
             with a.at((j*11.94,0,0)):
-                archway(a,1.3,4.8,1.17,4.01,CREAM,False)
-                for s in (-1,1):
-                    a.box((0,2*s,7.59),(11.93,.38,1.13),WALL,BRICK)
-                    a.box((0,2*s,8.17),(11.99,.56,.14),IVORY)
+                archway(a,1.3,4.8,1.17,4.01,CREAM,False,True)
                 a.box((-5.94,-2.07,7.82),(.85,.93,1.82),IVORY,BRICK)
                 a.ball((-5.94,-2.09,9.04),.36,TAN,GOLD)
                 if j%3==1:peak(a,-5.94,-2.09,9.16,3.12,1.11,True)

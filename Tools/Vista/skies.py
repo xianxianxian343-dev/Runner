@@ -168,7 +168,8 @@ def ridge():
                     faces.extend(((a-rows-1,a-1,a),(a-rows-1,a,a-rows)))
                 if j==0 and k>1:
                     for sprout in range(3):
-                        pos=p+V((R.uniform(-2.2,2.2),-.91,0))
+                        # 前后错开同簇远树，防止远景三角片在同一深度争色。
+                        pos=p+V((R.uniform(-2.2,2.2),-.91-.73*sprout,0))
                         h0=R.uniform(1.4,3.41)
                         tone=R.choice(('298975','52974f','46974f','256b60'))
                         grove.panel([pos-X*h0*.32-Z,pos+X*h0*.32-Z,pos+Z*h0],tone,RIDGE)

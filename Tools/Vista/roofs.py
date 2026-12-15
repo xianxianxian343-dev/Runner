@@ -71,7 +71,7 @@ def peak(m,x,y,z,h,scale=1,flag=False):
 
 
 def cornice(m,w,d,z,wall,raised):
-    m.box((0,0,z),(w+.22,d+.22,.17),wall,OAK)
+    m.box((0,0,z),(w+.28,d+.28,.17),wall,OAK)
     if raised:
         m.box((0,0,z-.14),(w+.11,d+.11,.105),TAN,OAK)
 
@@ -81,10 +81,10 @@ def window(m,x,y,z,wide,high,show,trim,shutters=True):
     m.box((x,y-.018,z),(wide+.16,.11,high+.13),trim,OAK)
     glass=R.choice(('659cc2','467396','487094','5a84a2','34638b','f7c76f'))
     m.box((x,y-.08,z),(wide,.058,high),glass,GLASS)
-    m.box((x,y-.125,z-high*.53),(wide+.31,.23,.115),WOOD,OAK)
+    m.box((x,y-.125,z-high*.53),(wide+.264,.23,.115),WOOD,OAK)
     if not show:return
-    m.box((x,y-.124,z),(.075,.058,high),IVORY)
-    m.box((x,y-.13,z+high*.12),(wide,.063,.078),IVORY)
+    m.box((x,y-.124,z),(.075,.058,high+.045),IVORY)
+    m.box((x,y-.13,z+high*.12),(wide+.044,.063,.078),IVORY)
     m.box((x,y-.09,z+high*.54),(wide+.24,.21,.09),trim,OAK)
     if shutters:
         paint=R.choice(('6c896d','518583','a84e40','306c7a'))
@@ -107,9 +107,9 @@ def pitched(m,w,d,z,h,wall,trim,roof,detail,side=False):
     b=d/2
     for s in (-1,1):
         m.panel([(-a,s*b,z),(a,s*b,z),(0,s*b,z+h-.14)],wall,PLASTER)
-        m.box((s*(a+.34),0,z-.018),(.16,d+.92,.24),trim,OAK)
+        m.box((s*(a+.34),0,z-.018),(.16,d+.98,.24),trim,OAK)
         for j in (-1,1):
-            m.beam((s*(a+.41),j*(b+.39),z-.07),(0,j*(b+.39),z+h),.19,trim,OAK)
+            m.beam((s*(a+.41),j*(b+.365),z-.138),(0,j*(b+.365),z+h-.078),.19,trim,OAK)
         m.panel([(s*(a+.41),-b-.46,z+.06),(s*(a+.41),b+.46,z+.06),
                  (0,b+.46,z+h+.14),(0,-b-.46,z+h+.14)],tint(roof,(.84,1.07)[s>0]),TILE)
         m.beam((s*(a+.45),-b-.475,z+.04),(0,-b-.475,z+h+.12),.119,CLAY if roof!=NAVY else '7287a9',TILE)
@@ -120,7 +120,7 @@ def pitched(m,w,d,z,h,wall,trim,roof,detail,side=False):
         m.box((0,-b-.052,z+.5*h),(.15,.14,h-.25),trim,OAK)
         m.box((0,-b-.06,z+.41*h),(w*.55,.14,.142),trim,OAK)
         for s in (-1,1):
-            m.beam((s*a*.7,-b-.06,z+.02),(0,-b-.06,z+.53*h),.138,trim,OAK)
+            m.beam((s*a*.7,-b-.086,z+.02),(0,-b-.086,z+.53*h),.138,trim,OAK)
     if detail and h>2.3:
         arch(m,(0,-b-.17,z+.32),1.12,1.74,.14,trim)
 
@@ -137,7 +137,7 @@ def dwelling(m,loc,yaw,w=5.6,d=6.3,floors=2,detail=True,slate=False):
         m.box((0,0,.23),(w+.23,d+.23,1.15),ROCK,BRICK)
         for s in (-1,1):
             for j in (-1,1):
-                m.box((s*w*.5,j*d*.5,top*.5),(.22,.22,top),trim,OAK)
+                m.box((s*w*.5,j*d*.5,top*.5),(.22,.22,top-.043),trim,OAK)
         for level in range(floors):
             z=step*level
             cornice(m,w,d,z+step-.04,trim,detail)
@@ -162,7 +162,7 @@ def dwelling(m,loc,yaw,w=5.6,d=6.3,floors=2,detail=True,slate=False):
             x,y,z=chimney
             m.box(chimney,(.76,.85,h*.93),ROCK,BRICK)
             for dz,col in ((0,trim),(.22,CREAM)):
-                m.box((x,y,z+h*.44+dz),(.92,.98,.20),col)
+                m.box((x,y,z+h*.465+dz),(.92,.98,.20),col)
         if detail:
             # 小老虎窗朝着可见的坡面。
             for side in (-1,1):
@@ -175,12 +175,12 @@ def dwelling(m,loc,yaw,w=5.6,d=6.3,floors=2,detail=True,slate=False):
 def rails(m,x1,x2,y,z,splits,paint=BROWN):
     m.beam((x1,y,z+.12),(x2,y,z+.12),.11,paint,OAK)
     m.beam((x1,y,z+.9),(x2,y,z+.9),.11,paint,OAK)
-    for i in range(splits+1):
+    # 圆形阳台相邻的两段共用一根立柱，末端由下一段补上。
+    for i in range(splits):
         x=x1+(x2-x1)*i/splits
         m.box((x,y,z+.54),(.115,.12,1.025),paint,OAK)
-        if i<splits:
-            m.beam((x,y,z+.2),(x+(x2-x1)*.5/splits,y,z+.84),.075,paint,OAK)
-            m.beam((x+(x2-x1)/splits,y,z+.2),(x+(x2-x1)*.5/splits,y,z+.84),.075,paint,OAK)
+        m.beam((x,y,z+.2),(x+(x2-x1)*.5/splits,y,z+.84),.075,paint,OAK)
+        m.beam((x+(x2-x1)/splits,y,z+.2),(x+(x2-x1)*.5/splits,y,z+.84),.075,paint,OAK)
 
 
 def mill(loc,yaw=16,scale=1.0,name='Dawn',detail=True):
