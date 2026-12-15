@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 以真实时间响应指针，暂停期间仍有悬停高光与按压反馈。
-/// 按钮自身控制缩放，布局和转向使用各自的父子节点。
+/// 图案缩放时反向补偿射线边界，按下后的边缘仍然能接到抬手。
 /// </summary>
 [RequireComponent(typeof(Button))]
 public sealed class WindButton : MonoBehaviour,
@@ -14,6 +14,7 @@ public sealed class WindButton : MonoBehaviour,
     private float scale = 1;
     private bool over, down;
     private Button control;
+    private Graphic surface;
     private Image gleam;
     private float started = -10;
 
@@ -21,6 +22,7 @@ public sealed class WindButton : MonoBehaviour,
     {
         home = transform.localScale;
         control = GetComponent<Button>();
+        surface = control.targetGraphic;
     }
 
     // 只为宽按钮添加沿镶边滑过的高光，圆形控件仅反馈按压力度。
@@ -36,6 +38,7 @@ public sealed class WindButton : MonoBehaviour,
         scale = 1;
         started = -10;
         transform.localScale = home;
+        if (surface) surface.raycastPadding = Vector4.zero;
         if (gleam) gleam.gameObject.SetActive(false);
     }
 
@@ -65,6 +68,10 @@ public sealed class WindButton : MonoBehaviour,
         {
             scale = Mathf.MoveTowards(scale,target,Time.unscaledDeltaTime*.84f);
             transform.localScale = home*scale;
+            // UGUI 的射线内边距使用本地单位。以悬停时的最大面积覆盖整个点击过程。
+            Rect area = surface.rectTransform.rect;
+            float delta = 1 - 1.04f/scale;
+            surface.raycastPadding = new Vector4(-area.xMin,-area.yMin,area.xMax,area.yMax)*delta;
         }
         if (!gleam) return;
         float u = (Time.unscaledTime-started)/.61f;
