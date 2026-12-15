@@ -73,7 +73,7 @@ public sealed class WindHud
     private readonly CanvasGroup flash, arrival;
     private readonly PlayerControlScript player;
     private readonly WindBlessings effects;
-    private readonly RectTransform scoreGroup, toast, location;
+    private readonly RectTransform scoreGroup, toast, location, bottom;
     private readonly bool touch;
     private int metres = -1;
     private float fadeAt = -10, pickupTime = -10, arrivedAt = -10;
@@ -112,7 +112,7 @@ public sealed class WindHud
         shield = new Status(ui,scoreGroup,WindPrint.Shield,"晶风护盾",Blue);
         twins = new Status(ui,scoreGroup,WindPrint.Twins,"双倍星辉",Lilac);
 
-        var bottom = Box(root,"Tip",0,61,575,78,.5f,0);
+        bottom = Box(root,"Tip",0,61,575,78,.5f,0);
         guidePlate = Print(bottom,WindPrint.Notice,0,0,503,66);
         guidePlate.name = "Guide";
         guide = ui.Label(guidePlate.transform,"",0,1,427,62,28,Cream,true);
@@ -219,7 +219,17 @@ public sealed class WindHud
         if (alpha>0)
             location.anchoredPosition = new Vector2(0,-69+15*(1-appear)+8*(1-remaining));
         if (notice>0) toast.anchoredPosition = new Vector2(0,-79-69*remaining);
-        float scale = Mathf.Clamp(root.rect.width/1710,.62f,1);
+        // 小窗口里让教学提示稍向左靠，留出展翼按钮的位置，避免覆盖角色的脚。
+        float width = root.rect.width;
+        if (width > 0)
+        {
+            float size = Mathf.Clamp((width-412)/503,.58f,1);
+            float x = Mathf.Min(0,width*.5f-382-252*size);
+            var hintPosition = width < 700 ? new Vector2(0,216) : new Vector2(x,61);
+            if (bottom.anchoredPosition != hintPosition) bottom.anchoredPosition = hintPosition;
+            if (!Mathf.Approximately(bottom.localScale.x,size)) bottom.localScale = Vector3.one*size;
+        }
+        float scale = Mathf.Clamp(width/1710,.62f,1);
         if (Mathf.Approximately(scoreGroup.localScale.x,scale)) return;
         scoreGroup.localScale = Vector3.one*scale;
         toast.localScale = location.localScale = Vector3.one*Mathf.Max(.71f,scale);
