@@ -305,6 +305,45 @@ emblem("Gem",`<path d="M0 -29L24 0L0 29L-24 0Z" fill="url(#gilt)" stroke="#88662
   <path d="M0 -21L17 0L0 21L-17 0Z" fill="url(#moss)"/> <path d="M0 -21V0L17 0Z M0 0V21L-17 0Z" fill="#4ac5b8"/>`+star(0,0,9,"#fff8e0",1.68));
 
 
+
+// 对局专用。记分饰带以金币为装订点；增益只保留织锦的收边，避开路中央。
+const scoreEdge = `<path fill="url(#enamel)" fill-opacity=".91"
+ d="M43 8H278 Q286 20 302 19 L334 48 L302 77 Q286 76 278 88H43 Q5 84 5 48 Q5 12 43 8Z"/>
+ <path fill="none" stroke="url(#gilt)" stroke-width="2" opacity=".94"
+ d="M43 8H278Q286 20 302 19L334 48L302 77Q286 76 278 88H43"/>
+ <path fill="none" stroke="#ffeece" opacity=".32"
+ d="M46 13H276Q283 23 300 24L327 48L300 72Q283 73 276 83H46"/>
+ <path fill="#f0cd8e" opacity=".52"
+ d="M248 13L290 29L304 28L311 39L297 33L269 29L288 29L248 13 M248 83L290 67L304 68L311 57L297 63L269 67L288 67Z"/>
+ <circle cx="49" cy="48" r="44" fill="url(#enamel)" stroke="url(#gilt)" stroke-width="2.4"/>
+ <circle cx="49" cy="48" r="39" fill="none" stroke="#b59e7a" stroke-width="1.4"/>
+ <path fill="url(#gilt)" d="M67 1Q82 2 95 15L106 19L91 20L100 32Q91 26 87 27Q82 10 67 1Z M67 95Q82 94 95 81L106 77L91 76L100 64Q91 70 87 69Q82 86 67 95Z"/>`;
+add("ScoreSash",340,98,scoreEdge+star(310,48,9,"url(#porcelain)")+
+    spark(320,48,3,"#ffe3a2")+spark(300,48,3,"#ffe3a2"),[112,0,97,0]);
+add("BlessingBar",244,76,
+    `<defs>${tint("blessing",[[0,"1f3852",.72],[38,"0e273e",.91],[81,"10233d",.87],[100,"122a43",.09]],true)}</defs>
+    <path fill="url(#blessing)" d="M26 8H220L242 31L235 41L239 44L214 68H26Z"/>
+    <path fill="#f9db9c" opacity=".63" d="M26 7H197L223 9L193 10H26Z"/>
+    <path fill="#ffe3ad" d="M210 57L221 41L229 37L225 44Z M213 14L216 23L230 33Z"/>`+
+    star(232,36,6,"url(#gilt)"),[42,0,72,0]);
+add("FlightTag",240,94,
+    `<path fill="url(#enamel)" fill-opacity=".9" d="M3 47 L19 38 Q34 35 44 11H234 V83H44Q34 59 19 56Z"/>
+    <path fill="none" stroke="url(#gilt)" stroke-width="2.3" d="M234 11H44Q34 35 19 38L3 47L19 56Q34 59 44 83H234"/>
+    <path fill="none" stroke="#ffe7bd" stroke-width="1.2" opacity=".52" d="M232 16H47 Q37 34 28 38 M232 78H47Q37 60 28 56"/>
+    <path fill="#ffe7bd" opacity=".7" d="M36 14L26 32L11 36Z M36 80L26 62L11 58Z"/>`+
+    star(28,47,11,"url(#gilt)")+spark(13,47,3,"#fff2cb"),[56,0,18,0]);
+add("Mist",218,94,
+    `<defs><radialGradient id="mist" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#0b233f" stop-opacity=".82"/>
+    <stop offset=".54" stop-color="#112940" stop-opacity=".64"/>
+    <stop offset="1" stop-color="#0d2539" stop-opacity="0"/></radialGradient></defs>
+    <rect width="218" height="94" fill="url(#mist)"/>`);
+add("Notice",282,68,
+    `<defs>${tint("notice",[[0,"324c62",0],[12,"12283f",.86],[50,"102944",.94],[87,"142a47",.88],[100,"283f4f",0]],true)}</defs>
+    <path fill="url(#notice)" d="M0 0H282L264 34L282 68H0L18 34Z"/>
+    <path fill="url(#gilt)" opacity=".65" d="M12 3L49 1H233L270 3L233 4H49Z M12 65L49 67H233L270 65L233 64H49Z"/>`+
+     mirrored(star(110,0,7,"url(#gilt)",1.28)+spark(120,0,3,"#ffeece"),141,34),[49,0,49,0]);
+
 // 以 1080 高度为设计基准，4K 仍能用到完整像素。每个图块四周留出透明安全区，
 // 避免降采样时光晕溢到相邻图案中。每次新增图块同时生成 UGUI 的切片参数。
 async function bake() {

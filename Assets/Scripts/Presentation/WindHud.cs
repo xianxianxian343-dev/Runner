@@ -3,45 +3,55 @@ using UnityEngine.UI;
 using Shape = WindMark.Shape;
 using static WindUI;
 
-/// <summary>跑动界面。只刷新变化的整数和计时条，提示动画统一以游戏时间为准。</summary>
+/// <summary>
+/// 跑动时将数值、祝福与展翼压在画面边缘。所有计时取游戏时间，暂停时一并冻结。
+/// </summary>
 public sealed class WindHud
 {
-    private static readonly Color Blue = new Color32(143,218,255,255);
-    private static readonly Color Lilac = new Color32(244,178,255,255);
+    private static readonly Color Blue = new Color32(149,224,255,255);
+    private static readonly Color Lilac = new Color32(245,189,255,255);
 
     private sealed class Status
     {
-        public RectTransform root;
-        public WindMark meter;
-        public Text amount;
-        public int lastSecond = -1;
+        private readonly RectTransform root;
+        private readonly WindMark meter;
+        private readonly Text amount;
+        private int lastSecond = -1;
         private bool active;
+        private float appeared;
 
-        public Status(WindUI ui,Transform parent,Shape glyph,string name,Color color)
+        public Status(WindUI ui,Transform parent,WindPrint glyph,string name,Color color)
         {
-            root = Panel(parent,name,0,0,311,73,Alpha(Glass,.92f),36,false).rectTransform;
-            Mark(root,glyph,-115,0,44,44,color);
-            ui.Label(root,name,-10,7,150,42,28,Cream);
-            amount = ui.Label(root,"",93,7,92,42,27,color);
-            Mark(root,Shape.Panel,23,-18,215,5,Alpha(Cream,.23f));
-            meter = Mark(root,Shape.Panel,23,-18,215,5,color);
+            root = Box(parent,name,0,0,365,74);
+            Print(root,WindPrint.BlessingBar,-1,0,316,76);
+            Print(root,WindPrint.Jewel,-122,0,68,68);
+            Print(root,glyph,-122,0,43,43,color);
+            ui.Label(root,name,-22,8,123,44,26,Cream,true);
+            amount = ui.Label(root,"",90,8,80,44,25,color,true);
+            var baseLine = Mark(root,Shape.Panel,21,-18,202,5,Alpha(Cream,.26f));
+            meter = Mark(baseLine.transform,Shape.Panel,0,0,202,5,color);
             meter.rectTransform.pivot = new Vector2(0,.5f);
-            meter.rectTransform.anchoredPosition = new Vector2(-84,-18);
+            meter.rectTransform.anchoredPosition = new Vector2(-101,0);
             root.gameObject.SetActive(false);
         }
 
-        public void Show(ref int row, float seconds, float max)
+        public void Show(ref int row,float seconds,float max)
         {
             bool visible = seconds > 0;
-            if(visible != active) root.gameObject.SetActive(active = visible);
-            if(!visible) return;
-            var pos = new Vector2(-56,-100-row++*84);
-            if(root.anchoredPosition != pos) root.anchoredPosition = pos;
-            int t = Mathf.CeilToInt(seconds);
-            if (t != lastSecond)
+            if (visible!=active)
             {
-                amount.text = max <= 0 ? "1次" : t + "s";
-                lastSecond = t;
+                root.gameObject.SetActive(active=visible);
+                appeared = Time.time;
+            }
+            if (!visible) return;
+            float t = Mathf.SmoothStep(0,1,(Time.time-appeared)/.22f);
+            var pos = new Vector2(178-(1-t)*30,-173-row++*80);
+            if (root.anchoredPosition != pos) root.anchoredPosition = pos;
+            int count = Mathf.CeilToInt(seconds);
+            if (count != lastSecond)
+            {
+                amount.text = max <= 0 ? "1 次" : count + " 秒";
+                lastSecond = count;
             }
             float ratio = max > 0 ? Mathf.Clamp01(seconds/max) : 1;
             meter.rectTransform.localScale = new Vector3(ratio,1,1);
@@ -50,23 +60,25 @@ public sealed class WindHud
 
     public readonly Text coins;
     public readonly RectTransform root;
-    private readonly Text distance, guide, notification;
-    private readonly WindMark guidePlate;
-    private readonly WindMark coinMark;
-    private readonly Status feather,shield,twins;
+    private readonly Text distance, guide, notification, region;
+    private readonly Image guidePlate, coinMark;
+    private readonly Status feather, shield, twins;
     private readonly RunnerGlide glider;
     private readonly FlightGauge flightGauge;
-    private readonly CanvasGroup flash;
+    private readonly CanvasGroup flash, arrival;
     private readonly PlayerControlScript player;
     private readonly WindBlessings effects;
+    private readonly RectTransform scoreGroup, toast, location;
+    private readonly bool touch;
     private int metres = -1;
-    private float fadeAt = -10, pickupTime = -10;
+    private float fadeAt = -10, pickupTime = -10, arrivedAt = -10;
     private string hint;
 
     public WindHud(Transform parent,WindUI ui,PlayerControlScript traveler)
     {
         player = traveler;
         effects = player.GetComponent<WindBlessings>();
+        touch = Input.touchSupported && Application.isMobilePlatform;
         root = Stretch(Box(parent,"Wind HUD",0,0,1,1));
         root.SetAsFirstSibling();
         glider = player.GetComponent<RunnerGlide>();
@@ -77,33 +89,49 @@ public sealed class WindHud
             glider.Launched += OnLaunch;
         }
 
-        var top = Box(root,"Run",278,-81,464,89,0,1);
-        Panel(top,"Score",0,0,437,86,Glass);
-        coinMark = Mark(top,Shape.Coin,-164,0,52,52,Gold);
-        coins = ui.Label(top,"0",-72,1,132,68,43,Gold);
+        scoreGroup = Box(root,"Run",0,0,0,0,0,1);
+        var score = Print(scoreGroup,WindPrint.ScoreSash,285,-75,531,98);
+        score.name = "Score";
+        coinMark = Print(scoreGroup,WindPrint.Coin,69,-74,69,69);
+        coins = Fit(ui.Label(scoreGroup,"0",175,-73,118,60,38,Gold,true),20);
         coins.fontStyle = FontStyle.Bold;
-        Mark(top,Shape.Diamond,4,0,9,12,Edge);
-        distance = ui.Label(top,"0 m",110,1,185,64,39,Cream);
-        var right = Box(root,"Controls",-82,-81,92,92,1,1);
-        Icon(right,"Pause",0,0,86,Shape.Pause,()=>GameManager.Instance.PauseGame());
+        coins.alignByGeometry = true;
+        Print(scoreGroup,WindPrint.Fleur,246,-75,11,18,Rim);
+        Print(scoreGroup,WindPrint.Compass,282,-75,47,47,Cream);
+        distance = Fit(ui.Label(scoreGroup,"0 m",390,-74,161,62,35,Cream,true),20);
+        distance.alignByGeometry = true;
+        var right = Box(root,"Controls",-81,-75,96,96,1,1);
+        Badge(right,"Pause",0,0,91,WindPrint.Pause,()=>GameManager.Instance.PauseGame());
 
-        feather = new Status(ui,top,Shape.Wing,"引风之羽",Jade);
-        shield = new Status(ui,top,Shape.Shield,"晶风护盾",Blue);
-        twins = new Status(ui,top,Shape.Twin,"双倍星辉",Lilac);
+        feather = new Status(ui,scoreGroup,WindPrint.Feather,"引风之羽",Jade);
+        shield = new Status(ui,scoreGroup,WindPrint.Shield,"晶风护盾",Blue);
+        twins = new Status(ui,scoreGroup,WindPrint.Twins,"双倍星辉",Lilac);
 
-        var bottom = Box(root,"Tip",0,54,620,76,.5f,0);
-        guidePlate = Panel(bottom,"Guide",0,0,546,70,Alpha(Glass,.91f),-1,false);
-        guide = ui.Label(guidePlate.transform,"",0,1,510,64,30,Cream);
-        Mark(guidePlate.transform,Shape.Diamond,-244,0,10,10,Gold);
-        Mark(guidePlate.transform,Shape.Diamond,244,0,10,10,Gold);
-        var head = Box(root,"Notifications",0,-82,526,78,.54f,1);
-        flash = head.gameObject.AddComponent<CanvasGroup>();
+        var bottom = Box(root,"Tip",0,61,575,78,.5f,0);
+        guidePlate = Print(bottom,WindPrint.Notice,0,0,503,66);
+        guidePlate.name = "Guide";
+        guide = ui.Label(guidePlate.transform,"",0,1,427,62,28,Cream,true);
+        guide.alignByGeometry = true;
+        guidePlate.gameObject.SetActive(false);
+        toast = Box(root,"Notifications",0,-81,510,76,.5f,1);
+        flash = toast.gameObject.AddComponent<CanvasGroup>();
         flash.blocksRaycasts = false;
         flash.alpha = 0;
-        var plate = Panel(head,"Status",0,0,447,66,Alpha(Glass,.945f),-1,false);
-        notification = ui.Label(plate.transform,"",0,0,421,62,31,Cream);
+        var plate = Print(toast,WindPrint.Notice,0,0,491,67);
+        plate.name = "Status";
+        notification = ui.Label(plate.transform,"",0,1,409,62,28,Cream,true);
+        notification.alignByGeometry = true;
 
-        if(effects)
+        location = Box(root,"Region",0,-66,428,96,.5f,1);
+        arrival = location.gameObject.AddComponent<CanvasGroup>();
+        arrival.blocksRaycasts = false;
+        arrival.alpha = 0;
+        Print(location,WindPrint.Mist,0,4,488,113);
+        region = ui.Title(location,"",0,7,355,75,41,Cream,true);
+        Print(location,WindPrint.Rule,0,-24,337,27,Gold);
+        Print(location,WindPrint.Fleur,0,-24,17,21,Cream);
+
+        if (effects)
         {
             effects.Picked += OnPickup;
             effects.Shattered += OnBreak;
@@ -112,12 +140,12 @@ public sealed class WindHud
 
     public void Dispose()
     {
-        if(effects)
+        if (effects)
         {
             effects.Picked -= OnPickup;
             effects.Shattered -= OnBreak;
         }
-        if(glider)
+        if (glider)
         {
             glider.Charged -= OnReady;
             glider.Launched -= OnLaunch;
@@ -130,44 +158,69 @@ public sealed class WindHud
         pickupTime = Time.time;
     }
 
+    /// <summary>同一个区域的连续路段不重复报幕。切换区域时重新计时。</summary>
+    public void EnterRegion(string name)
+    {
+        if (string.IsNullOrEmpty(name) || region.text == name) return;
+        region.text = name;
+        arrivedAt = Time.time;
+    }
+
     public void Tick()
     {
-        if(!root.gameObject.activeSelf) return;
+        if (!root.gameObject.activeSelf) return;
         flightGauge?.Tick();
         int current = Mathf.FloorToInt(player.Distance);
-        if(metres!=current)
+        if (metres!=current)
         {
             metres = current;
             distance.text = metres + " m";
-            // 只在开局出现，提示不拦截触控，允许直接换道绕过。
-            bool touch = Input.touchSupported && Application.isMobilePlatform;
+            // 仅在开局显示，不拦截触控。
             string line = metres < 8 ? (touch ? "左右滑动    切换车道" : "A / D    左右换道") :
                           metres < 19 ? (touch ? "上滑    跳过矮栏" : "空格    跳过矮栏") :
                           metres < 31 ? (touch ? "下滑    翻滚穿过低门" : "S    翻滚穿过低门") :
                           metres < 42 ? (touch ? "空中下滑    速降翻滚" : "空中按 S    速降翻滚") :
                           metres < 55 ? (touch ? "集满星币    点击右下角展翼" : "集满星币    按 F 展翼") : null;
-            if(glider && glider.Flying) line = null;
-            if(hint!=line)
+            if (glider && glider.Flying) line = null;
+            if (hint!=line)
             {
                 guidePlate.gameObject.SetActive(line!=null);
                 guide.text = hint = line;
             }
         }
-        if(effects)
+        if (effects)
         {
             int row=0;
             shield.Show(ref row,effects.Shielded?1:0,0);
             feather.Show(ref row,effects.WindRemaining,effects.windSeconds);
             twins.Show(ref row,effects.TwinRemaining,effects.twinSeconds);
         }
-        coinMark.rectTransform.localScale = Vector3.one * (1 + .19f*Mathf.Clamp01(1-(Time.time-pickupTime)*6));
-        float alpha = Mathf.Clamp01((fadeAt-Time.time)*3.3f);
-        if(flash.alpha!=alpha) flash.alpha = alpha;
+        coinMark.rectTransform.localScale = Vector3.one*(1+.16f*Mathf.Clamp01(1-(Time.time-pickupTime)*6));
+        TickCaptions();
+    }
+
+    private void TickCaptions()
+    {
+        // 祝福提示与地名可能同一帧出现。分行显示，并在地名淡出时平滑回到首行。
+        float elapsed = Time.time-arrivedAt;
+        float appear = Mathf.SmoothStep(0,1,elapsed/.28f);
+        float remaining = Mathf.SmoothStep(0,1,(2.1f-elapsed)/.51f);
+        float alpha = appear*remaining;
+        float notice = Mathf.Clamp01((fadeAt-Time.time)*3.3f);
+        if (flash.alpha != notice) flash.alpha = notice;
+        if (arrival.alpha != alpha) arrival.alpha = alpha;
+        if (alpha>0)
+            location.anchoredPosition = new Vector2(0,-69+15*(1-appear)+8*(1-remaining));
+        if (notice>0) toast.anchoredPosition = new Vector2(0,-79-69*remaining);
+        float scale = Mathf.Clamp(root.rect.width/1710,.62f,1);
+        if (Mathf.Approximately(scoreGroup.localScale.x,scale)) return;
+        scoreGroup.localScale = Vector3.one*scale;
+        toast.localScale = location.localScale = Vector3.one*Mathf.Max(.71f,scale);
     }
 
     private void OnPickup(TreasureKind kind)
     {
-        switch(kind)
+        switch (kind)
         {
             case TreasureKind.WindFeather: Announce("风羽  ·  自动吸取星币",Jade); break;
             case TreasureKind.CrystalWard: Announce("晶盾  ·  抵挡一次碰撞",Blue); break;
@@ -175,14 +228,15 @@ public sealed class WindHud
         }
     }
 
-    private void OnReady() => Announce("晨风翼就绪  ·  按 F 起飞",Gold);
-    private void OnLaunch() => Announce("乘风滑翔  ·  S 提前速降",Jade);
+    private void OnReady() => Announce(touch ? "晨风翼就绪  ·  点击展翼" : "晨风翼就绪  ·  按 F 起飞",Gold);
+    private void OnLaunch() => Announce(touch ? "乘风滑翔  ·  下滑速降" : "乘风滑翔  ·  S 提前速降",Jade);
     private void OnBreak() => Announce("护盾破裂  ·  短暂保护",Blue);
 
-    private void Announce(string value, Color color)
+    private void Announce(string value,Color color)
     {
         notification.text = value;
         notification.color = color;
-        fadeAt = Time.time + 1.46f;
+        fadeAt = Time.time+1.46f;
     }
 }
+

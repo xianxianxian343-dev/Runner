@@ -39,6 +39,9 @@ public sealed class UIManager : MonoBehaviour
         else if (coinText) coinText.text = count.ToString();
     }
 
+    // 跑道回收由 TrackManager 管理。只在玩家实际进入新区时调用，避免预载提前报幕。
+    public void EnterRegion(string name) => hud?.EnterRegion(name);
+
     public void ShowGameOverUI()
     {
         hud?.root.gameObject.SetActive(false);

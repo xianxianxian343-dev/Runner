@@ -46,7 +46,12 @@ public enum WindPrint
     Feather,
     Glide,
     Coin,
-    Gem
+    Gem,
+    ScoreSash,
+    BlessingBar,
+    FlightTag,
+    Mist,
+    Notice
 }
 
 public static class WindAtlas
@@ -66,48 +71,53 @@ public static class WindAtlas
     private static readonly Sheet[] Data =
     {
         new Sheet(4,4,674,190), // Wordmark
-        new Sheet(232,400,208,100), // Crest
-        new Sheet(4,676,336,34), // City
+        new Sheet(232,420,208,100), // Crest
+        new Sheet(240,736,336,34), // City
         new Sheet(232,202,350,104,122,0,122,0), // Depart
-        new Sheet(448,492,240,80,47,0,47,0), // Action
-        new Sheet(696,492,240,80,47,0,47,0), // Confirm
+        new Sheet(230,528,240,80,47,0,47,0), // Action
+        new Sheet(478,578,240,80,47,0,47,0), // Confirm
         new Sheet(4,202,220,220,87,87,87,87), // Paper
-        new Sheet(648,316,168,168,70,70,70,70), // Insert
-        new Sheet(460,862,58,52,13,13,13,13), // Key
-        new Sheet(4,430,112,68,16,16,16,16), // InsetField
-        new Sheet(272,508,86,148), // Ribbon
-        new Sheet(232,314,408,78,80,0,80,0), // Silk
-        new Sheet(4,600,260,68,50,0,50,0), // RibbonGlow
-        new Sheet(448,400,160,72,54,0,54,0), // Shade
-        new Sheet(4,508,228,84,28,0,116,0), // Stream
-        new Sheet(4,860,94,94), // Floret
-        new Sheet(4,756,96,96), // Jewel
-        new Sheet(824,316,148,148), // Halo
+        new Sheet(580,402,168,168,70,70,70,70), // Insert
+        new Sheet(292,960,58,52,13,13,13,13), // Key
+        new Sheet(358,616,112,68,16,16,16,16), // InsetField
+        new Sheet(912,504,86,148), // Ribbon
+        new Sheet(580,316,408,78,80,0,80,0), // Silk
+        new Sheet(4,828,260,68,50,0,50,0), // RibbonGlow
+        new Sheet(4,532,160,72,54,0,54,0), // Shade
+        new Sheet(4,736,228,84,28,0,116,0), // Stream
+        new Sheet(256,616,94,94), // Floret
+        new Sheet(448,420,96,96), // Jewel
+        new Sheet(756,504,148,148), // Halo
         new Sheet(590,202,84,84), // Sunbeam
-        new Sheet(998,4,20,26), // Fleur
-        new Sheet(4,718,312,30), // Rule
-        new Sheet(4,962,160,30), // Fold
+        new Sheet(552,420,20,26), // Fleur
+        new Sheet(240,778,312,30), // Rule
+        new Sheet(358,692,160,30), // Fold
         new Sheet(686,4,304,304), // Chart
-        new Sheet(124,430,64,64), // Back
-        new Sheet(366,508,64,64), // Close
-        new Sheet(944,472,64,64), // Pause
-        new Sheet(944,544,64,64), // Gear
-        new Sheet(106,860,64,64), // Guide
-        new Sheet(172,932,64,64), // Profile
-        new Sheet(108,756,64,64), // Quit
-        new Sheet(178,828,64,64), // Mouse
-        new Sheet(180,756,64,64), // Wheel
-        new Sheet(244,900,64,64), // Crown
-        new Sheet(250,828,64,64), // Compass
-        new Sheet(252,756,64,64), // Player
-        new Sheet(316,900,64,64), // Music
-        new Sheet(322,828,64,64), // Lock
-        new Sheet(324,718,64,64), // Shield
-        new Sheet(366,616,64,64), // Twins
-        new Sheet(388,900,64,64), // Feather
-        new Sheet(394,790,64,64), // Glide
-        new Sheet(396,688,64,64), // Coin
-        new Sheet(438,616,64,64), // Gem
+        new Sheet(4,904,64,64), // Back
+        new Sheet(76,904,64,64), // Close
+        new Sheet(148,904,64,64), // Pause
+        new Sheet(220,904,64,64), // Gear
+        new Sheet(272,816,64,64), // Guide
+        new Sheet(292,888,64,64), // Profile
+        new Sheet(344,816,64,64), // Quit
+        new Sheet(364,888,64,64), // Mouse
+        new Sheet(416,816,64,64), // Wheel
+        new Sheet(436,888,64,64), // Crown
+        new Sheet(488,816,64,64), // Compass
+        new Sheet(508,888,64,64), // Player
+        new Sheet(560,778,64,64), // Music
+        new Sheet(632,666,64,64), // Lock
+        new Sheet(580,850,64,64), // Shield
+        new Sheet(580,922,64,64), // Twins
+        new Sheet(632,738,64,64), // Feather
+        new Sheet(652,810,64,64), // Glide
+        new Sheet(704,736,64,64), // Coin
+        new Sheet(652,882,64,64), // Gem
+        new Sheet(232,314,340,98,112,0,97,0), // ScoreSash
+        new Sheet(4,616,244,76,42,0,72,0), // BlessingBar
+        new Sheet(756,402,240,94,56,0,18,0), // FlightTag
+        new Sheet(4,430,218,94), // Mist
+        new Sheet(726,660,282,68,49,0,49,0), // Notice
     };
     private static readonly Sprite[] Frames = new Sprite[Data.Length];
     private static Texture2D texture;

@@ -3,28 +3,37 @@ using UnityEngine.UI;
 using Shape = WindMark.Shape;
 using static WindUI;
 
-/// <summary>飞行准备度与剩余时间共用一个按键，既可点击也可按 F。</summary>
+/// <summary>右下角的羽翼罗盘。拾取时蓄能，起飞后同一圈刻度改为剩余时间。</summary>
 public sealed class FlightGauge
 {
     private readonly RunnerGlide glider;
     private readonly Text name, value;
-    private readonly WindMark dial, frame, feather;
+    private readonly Image feather, radiance;
+    private readonly WindMark dial;
+    private readonly RectTransform dialRoot;
     private int lastCharge = -1;
-    private bool flying;
+    private bool flying, ready;
     private int second;
+    private readonly bool touch;
 
     public FlightGauge(WindUI ui,RectTransform root,RunnerGlide ability)
     {
         glider = ability;
-        var corner = Box(root,"Glide",-194,95,300,98,1,0);
-        frame = Panel(corner,"Launch",0,0,288,95,Glass);
+        touch = Input.touchSupported && Application.isMobilePlatform;
+        var corner = Box(root,"Glide",-198,106,333,149,1,0);
+        var frame = Mark(corner,Shape.Panel,0,0,314,141,Color.clear,0);
+        frame.name = "Launch";
         Click(frame,glider.Request);
-        var icon = Mark(frame.transform,Shape.Panel,-92,0,74,74,Ink);
-        Mark(icon.transform,Shape.Border,0,0,74,74,Alpha(Cream,.2f),-1,5);
-        dial = Mark(icon.transform,Shape.Trail,0,0,74,74,Jade,-1,5);
-        feather = Mark(icon.transform,Shape.Wing,0,0,45,45,Cream);
-        name = ui.Label(frame.transform,"晨风翼",36,18,188,41,30,Cream);
-        value = ui.Label(frame.transform,"",36,-19,175,36,24,Jade);
+        Print(frame.transform,WindPrint.FlightTag,-48,1,241,94);
+        dialRoot = Box(frame.transform,"Dawn compass",90,0,150,150);
+        radiance = Print(dialRoot,WindPrint.Sunbeam,0,0,198,198);
+        Print(dialRoot,WindPrint.Halo,0,0,145,145);
+        dial = Mark(dialRoot,Shape.Trail,0,0,110,110,Jade,-1,7);
+        feather = Print(dialRoot,WindPrint.Glide,0,0,72,72,Cream);
+        name = ui.Label(frame.transform,"晨风翼",-46,18,174,43,29,Cream,true);
+        name.alignByGeometry = true;
+        value = ui.Label(frame.transform,"",-46,-16,179,42,23,Jade,true);
+        value.alignByGeometry = true;
     }
 
     public void Tick()
@@ -35,23 +44,25 @@ public sealed class FlightGauge
             dial.fill = Mathf.Clamp01(ratio);
             dial.SetVerticesDirty();
         }
-        if (glider.Flying!=flying || lastCharge!=glider.Charge)
+        if (glider.Flying!=flying || lastCharge!=glider.Charge || glider.Ready!=ready)
         {
             flying = glider.Flying;
             lastCharge = glider.Charge;
             second = -1;
-            bool ready = glider.Ready;
-            frame.color = ready ? new Color32(16,103,102,245) : Glass;
-            feather.color = ready ? Gold : Cream;
-            name.text = flying ? "滑翔中" : ready ? "F  展翼" : "晨风翼";
+            ready = glider.Ready;
+            radiance.gameObject.SetActive(ready);
+            feather.color = ready ? Gold : flying ? Jade : Cream;
+            dial.color = ready ? Gold : Jade;
+            name.text = flying ? "滑翔中" : ready ? (touch ? "点击展翼" : "F  展翼") : "晨风翼";
             value.text = ready ? "准备就绪" : lastCharge + " / " + glider.cost;
         }
         if (flying && second != Mathf.CeilToInt(glider.Remaining))
         {
             second = Mathf.CeilToInt(glider.Remaining);
-            value.text = second + "s  ·  速降";
+            value.text = second + (touch ? " 秒  ·  速降" : " 秒  ·  S 速降");
         }
-        float pulse = glider.Ready ? 1.025f + .025f*Mathf.Sin(Time.time*5) : 1;
-        frame.rectTransform.localScale = Vector3.one*pulse;
+        float pulse = ready ? 1.025f + .025f*Mathf.Sin(Time.time*5) : 1;
+        dialRoot.localScale = Vector3.one*pulse;
     }
 }
+
