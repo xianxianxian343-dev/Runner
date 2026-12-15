@@ -43,7 +43,9 @@ public sealed class TreasurePickup : MonoBehaviour
 
     private void Update()
     {
-        if (GameManager.Instance && GameManager.Instance.isGameOver) return;
+        // 暂停指令可能在本帧早于吸币到达。先冻结飞行进度，防止物件已经隐藏、计分却被拒绝。
+        var game = GameManager.Instance;
+        if (game && (game.isPaused || game.isGameOver)) return;
         float phase = Time.time * 3.5f + transform.position.z * .42f;
         if (collector) Fly();
         else art.localPosition = Vector3.up * ((IsCoin ? .054f : .11f) * Mathf.Sin(phase));
