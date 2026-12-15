@@ -66,6 +66,8 @@ half3 DistantHills(float3 ray,half3 waterColor)
 
 half3 RoadAir(half3 pigment, float3 world, half fog)
 {
+    // 所有平台和雾变体都先给出近景色，线性雾只在远处追加山脊过渡。
+    half3 result = MixFog(pigment,fog);
     #if defined(FOG_LINEAR)
         float3 offset = world-_WorldSpaceCameraPos;
         // 镜头俯仰会让塔尖比塔底更靠近相机。使用跑道方向上的进度让整座塔同时融入地平线。
@@ -74,10 +76,10 @@ half3 RoadAir(half3 pigment, float3 world, half fog)
         {
             half3 horizon=DistantHills(normalize(offset),half3(.037h,.462h,.638h));
             half weight=1-smoothstep(0,.42h,clarity);
-            return lerp(MixFog(pigment,fog),lerp(horizon,pigment,clarity),weight);
+            result = lerp(result,lerp(horizon,pigment,clarity),weight);
         }
     #endif
-    return MixFog(pigment,fog);
+    return result;
 }
 #undef SKY_AT
 #endif
