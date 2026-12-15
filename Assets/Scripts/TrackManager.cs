@@ -1,193 +1,152 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 跑道无限循环管理器：
-/// 负责维护 5 段蒙德跑道的循环拼接与回收，并协同 TrackContentGenerator
-/// 在每段跑道激活时动态生成全新障碍与金币、在回收时干净归还对象池。
+/// 每轮依次经过城镇、低语森林、风龙废墟。每个预制体只创建一次，动态内容单独归还对象池。
 /// </summary>
-public class TrackManager : MonoBehaviour
+public sealed class TrackManager : MonoBehaviour
 {
-    [Header("核心引用")]
-    [Tooltip("玩家角色（用来判断跑到了哪一段）")]
+    public enum District { City, Forest, Ruins }
+    private static readonly string[] RegionNames = { "蒙德城", "低语森林", "风龙废墟" };
+
+    [Header("路线与生成器")]
     public Transform player;
-
-    [Tooltip("放入 5 段跑道预制体（第 0 号务必放新手安全段 Track_01）")]
+    [Tooltip("依次放入城镇、森林、废墟。第一段为开局商业街。")]
     public GameObject[] trackPrefabs;
-
-    [Tooltip("动态障碍物与金币对象池生成器（留空时自动从同物体 GetComponent 获取）")]
     public TrackContentGenerator contentGenerator;
+    [Min(1)] public int forestStart = 5;
+    [Min(2)] public int ruinsStart = 9;
 
-    [Header("无限循环参数")]
-    [Min(2)] public int activeTrackCount = 3; // 同时显示在场景里的跑道段数（推荐 3 段）
-    public float recycleBuffer = 12f;         // 玩家跑过终点多远后才回收（防止背后摄像机看到跑道突然消失）
+    [Header("视距与回收")]
+    [Min(2)] public int activeTrackCount = 7;
+    [Tooltip("离开上一段后保留一段距离，让跟拍镜头通过。")]
+    [Min(0)] public float recycleBuffer = 12f;
 
-    // 用来打包记录每一段跑道实例的信息，以及本轮动态借出的障碍/金币清单
-    private class TrackUnit
+    private sealed class TrackUnit
     {
-        public GameObject gameObject;
+        public GameObject road;
         public Transform endPoint;
-        public readonly List<TrackContentGenerator.SpawnedItem> spawnedItems = new List<TrackContentGenerator.SpawnedItem>(32);
+        public District area;
+        public readonly List<TrackContentGenerator.SpawnedItem> contents = new List<TrackContentGenerator.SpawnedItem>(52);
     }
 
-    // 正在场上的跑道（队列：先进先出，队头永远是最老、最靠后的那一段）
-    private readonly Queue<TrackUnit> activeTracks = new Queue<TrackUnit>();
+    private readonly Queue<TrackUnit> live = new Queue<TrackUnit>(8);
+    private readonly List<TrackUnit> itinerary = new List<TrackUnit>(13);
+    private int next;
+    private int capacity;
+    private float nextCrossing = float.NegativeInfinity;
+    private Vector3 front;
 
-    // 在后台隐藏待机的跑道（列表：方便按索引随机抽取）
-    private readonly List<TrackUnit> standbyTracks = new List<TrackUnit>();
-
-    // 记录当前最前方那段跑道的终点，下一段就精准贴在这里
-    private Transform currentFrontEndPoint;
-
-    /// <summary>当前在场跑道总数（只读，便于调试与测试）。</summary>
-    public int ActiveTrackUnits => activeTracks.Count;
+    public int ActiveTrackUnits => live.Count;
+    public District CurrentRegion { get; private set; }
 
     private void Start()
     {
         var city = GetComponent<WindCity>();
-        if (contentGenerator == null)
+        if (!contentGenerator) contentGenerator = GetComponent<TrackContentGenerator>();
+        if (!player || trackPrefabs == null || trackPrefabs.Length == 0)
         {
-            contentGenerator = GetComponent<TrackContentGenerator>();
-        }
-
-        if (player == null || trackPrefabs == null || trackPrefabs.Length == 0)
-        {
-            Debug.LogError("TrackManager：请先在 Inspector 中拖入 Player 和 5 段跑道预制体！");
+            Debug.LogError("跑道管理器需要角色与跑道预制体",this);
             return;
         }
 
-        if (contentGenerator == null)
+        // 预制体顺序确定区域归属。道路与其装饰一起移动，不反复生成景观。
+        for (int i=0; i<trackPrefabs.Length; i++)
         {
-            Debug.LogWarning("TrackManager：未找到 TrackContentGenerator，将仅铺设空跑道。");
-        }
-
-        // 1. 开局先把所有跑道预制体各生成 1 份，并缓存它们的 EndPoint
-        List<TrackUnit> allTracks = new List<TrackUnit>();
-        for (int i = 0; i < trackPrefabs.Length; i++)
-        {
-            if (trackPrefabs[i] == null) continue;
-
-            GameObject obj = Instantiate(trackPrefabs[i], Vector3.zero, Quaternion.identity, transform);
+            var source = trackPrefabs[i];
+            if (!source || !source.transform.Find("EndPoint"))
+            {
+                Debug.LogError($"第 {i+1} 段缺少预制体或 EndPoint",this);
+                continue;
+            }
+            var obj = Instantiate(source, Vector3.zero, Quaternion.identity, transform);
             if (city) city.Dress(obj);
-            obj.SetActive(false); // 先全部隐藏
-
-            TrackUnit unit = BuildTrackUnit(obj);
-            allTracks.Add(unit);
+            obj.SetActive(false);
+            itinerary.Add(new TrackUnit
+            {
+                road = obj,
+                endPoint = obj.transform.Find("EndPoint"),
+                area = i<forestStart ? District.City : i<ruinsStart ? District.Forest : District.Ruins
+            });
         }
+        if (itinerary.Count == 0) return;
+        capacity = Mathf.Clamp(activeTrackCount,1,itinerary.Count);
+        ArrangeLap(true);
+        for (int i=0; i<capacity; i++) LayTrack(i==0);
+        FollowPlayer();
+    }
 
-        if (allTracks.Count == 0) return;
-
-        // 2. 固定把第 0 段（Track_01_CommercialStreet）摆在起点 (0, 0, 0)，保证开局前 15 米安全
-        TrackUnit firstTrack = allTracks[0];
-        ActivateTrackAt(firstTrack, Vector3.zero, isFirstTrack: true);
-
-        // 3. 其余 4 段全部先放进待机池
-        for (int i = 1; i < allTracks.Count; i++)
+    private void ArrangeLap(bool firstLap)
+    {
+        // 每轮每段只走一次。林口、风起地古树与废墟首尾固定，城内和区域中段洗牌。
+        // 任意一个路段在两轮间最少间隔 N-(分组长度-1) 段。自定义短路线空间
+        // 不足时保持该组顺序，避免将玩家脚下的路段提前调往远端。
+        next = 0;
+        int begin = 0;
+        while (begin < itinerary.Count)
         {
-            standbyTracks.Add(allTracks[i]);
+            var district = itinerary[begin].area;
+            int end = begin+1;
+            while (end < itinerary.Count && itinerary[end].area == district) end++;
+            bool urban = district == District.City;
+            int left = begin + (urban && !firstLap ? 0 : 1);
+            int right = end - (urban ? 0 : 1);
+            if (itinerary.Count-(end-begin-1) >= capacity)
+            {
+                for (int i=right-1; i>left; --i)
+                {
+                    int j = Random.Range(left,i+1);
+                    var swap = itinerary[j];
+                    itinerary[j] = itinerary[i];
+                    itinerary[i] = swap;
+                }
+            }
+            begin = end;
         }
+    }
 
-        // 4. 从待机池再随机抽 2 段拼到前方（凑齐“3 段在场 + 2 段待机”）
-        int needMore = Mathf.Min(activeTrackCount - 1, standbyTracks.Count);
-        for (int i = 0; i < needMore; i++)
+    private void LayTrack(bool entry)
+    {
+        if (next == itinerary.Count) ArrangeLap(false);
+        var unit = itinerary[next++];
+        unit.road.transform.SetPositionAndRotation(front,Quaternion.identity);
+        unit.road.SetActive(true);
+        if (contentGenerator) contentGenerator.PopulateTrack(unit.road.transform,unit.contents,entry);
+        live.Enqueue(unit);
+        front = unit.endPoint.position;
+    }
+
+    private void FollowPlayer()
+    {
+        // 通知按角色脚下的分界点触发，与提前铺路和相机的回收缓冲均无关。
+        float z = player.position.z;
+        if (z < nextCrossing) return;
+        foreach (var unit in live)
         {
-            SpawnRandomFromStandby();
+            float end = unit.endPoint.position.z;
+            if (z >= end) continue;
+            if (float.IsNegativeInfinity(nextCrossing) || CurrentRegion != unit.area)
+            {
+                CurrentRegion = unit.area;
+                if (UIManager.Instance) UIManager.Instance.EnterRegion(RegionNames[(int)CurrentRegion]);
+            }
+            nextCrossing = end;
+            break;
         }
     }
 
     private void Update()
     {
-        // 游戏结束或暂停时不再检测回收
-        if (GameManager.Instance != null && (GameManager.Instance.isGameOver || GameManager.Instance.isPaused))
+        var match = GameManager.Instance;
+        if ((match && (match.isPaused || match.isGameOver)) || live.Count == 0 || !player) return;
+        // 先归还上一段的星币和机关，让远端的新段能立即复用它们。
+        if (player.position.z > live.Peek().endPoint.position.z + recycleBuffer)
         {
-            return;
+            var old = live.Dequeue();
+            if (contentGenerator) contentGenerator.ClearTrack(old.contents);
+            old.road.SetActive(false);
+            LayTrack(false);
         }
-
-        if (activeTracks.Count == 0 || player == null) return;
-
-        // 查看队头（最靠后）的那段跑道
-        TrackUnit oldestTrack = activeTracks.Peek();
-
-        // 当玩家已经跑过最老跑道的 EndPoint，并且多跑出了 recycleBuffer（12米）后，执行回收与拼接
-        if (player.position.z > oldestTrack.endPoint.position.z + recycleBuffer)
-        {
-            RecycleOldestTrack();
-        }
-    }
-
-    // 打包缓存一段跑道的 EndPoint
-    private TrackUnit BuildTrackUnit(GameObject trackObj)
-    {
-        TrackUnit unit = new TrackUnit();
-        unit.gameObject = trackObj;
-
-        // 寻找预制体里的 EndPoint
-        Transform ep = trackObj.transform.Find("EndPoint");
-        if (ep == null)
-        {
-            // 防呆兜底：万一某段漏建了 EndPoint，代码自动在 (0, 0, 40) 补一个
-            GameObject fallback = new GameObject("EndPoint");
-            fallback.transform.SetParent(trackObj.transform);
-            fallback.transform.localPosition = new Vector3(0f, 0f, 40f);
-            ep = fallback.transform;
-            Debug.LogWarning(trackObj.name + " 缺少 EndPoint，已自动在 (0, 0, 40) 补建。");
-        }
-        unit.endPoint = ep;
-
-        return unit;
-    }
-
-    // 把指定跑道挪到目标坐标、激活显示，并由生成器动态铺设本轮障碍与金币
-    private void ActivateTrackAt(TrackUnit unit, Vector3 spawnPosition, bool isFirstTrack)
-    {
-        unit.gameObject.transform.position = spawnPosition;
-        unit.gameObject.transform.rotation = Quaternion.identity;
-        unit.gameObject.SetActive(true);
-
-        if (contentGenerator != null)
-        {
-            contentGenerator.PopulateTrack(unit.gameObject.transform, unit.spawnedItems, isFirstTrack);
-        }
-
-        activeTracks.Enqueue(unit);            // 入队（排到在场队列的最末尾）
-        currentFrontEndPoint = unit.endPoint;  // 更新最前方的拼接点
-    }
-
-    // 从待机池随机抽一段拼到当前最前方
-    private void SpawnRandomFromStandby()
-    {
-        if (standbyTracks.Count == 0) return;
-
-        int randomIndex = Random.Range(0, standbyTracks.Count);
-        TrackUnit chosen = standbyTracks[randomIndex];
-        standbyTracks.RemoveAt(randomIndex); // 从待机池移出
-
-        ActivateTrackAt(chosen, currentFrontEndPoint.position, isFirstTrack: false);
-    }
-
-    // 回收最老的跑道（先归还全部动态障碍物与金币到对象池），并在前方补上新的一段
-    private void RecycleOldestTrack()
-    {
-        TrackUnit oldest = activeTracks.Dequeue(); // 队头出队
-
-        if (contentGenerator != null)
-        {
-            contentGenerator.ClearTrack(oldest.spawnedItems);
-        }
-
-        oldest.gameObject.SetActive(false); // 隐藏退场
-
-        if (standbyTracks.Count > 0)
-        {
-            // 先从原来的待机池抽新段，再把刚退场的塞回去（保证刚跑完的路段至少休息一轮）
-            SpawnRandomFromStandby();
-            standbyTracks.Add(oldest);
-        }
-        else
-        {
-            // 兜底：如果只配了刚好等于 activeTrackCount 的段数，直接循环复用刚退场的那段
-            standbyTracks.Add(oldest);
-            SpawnRandomFromStandby();
-        }
+        FollowPlayer();
     }
 }

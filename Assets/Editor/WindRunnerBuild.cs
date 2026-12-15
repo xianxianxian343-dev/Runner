@@ -86,8 +86,22 @@ public static class WindRunnerBuild
         var wings = glide.wingPrefab;
         Check(wings && wings.left && wings.right && wings.left != wings.right, "左右翼骨");
         var track = Only<TrackManager>(scene);
-        Check(track.player == pilot.transform && track.trackPrefabs.Length >= 5 &&
-              track.trackPrefabs.All(t => t && t.transform.Find("EndPoint")), "跑道与拼接点");
+        var roads = track.trackPrefabs;
+        Check(track.player == pilot.transform && roads.Length == 13 &&
+              track.activeTrackCount == 7 && roads.Distinct().Count() == roads.Length &&
+              track.forestStart == 5 && track.ruinsStart == 9, "三地十三段跑道与在场数量");
+        for (int i=0; i<roads.Length; i++)
+        {
+            var road = roads[i];
+            Check(road && road.name.StartsWith($"Track_{i+1:D2}_") && road.transform.Find("Obstacles")
+                  && road.transform.Find("Coins"), $"第 {i+1} 段名称、机关与星币锚点");
+            Check(road.GetComponentsInChildren<BoxCollider>(true).Count(box => !box.isTrigger &&
+                      box.gameObject.layer == LayerMask.NameToLayer("Ground")) == 1,
+                  road.name + " 需要一段连续的地面碰撞");
+            var tip = road.transform.Find("EndPoint");
+            Check(tip && (tip.localPosition - Vector3.forward * 40).sqrMagnitude < 1e-6f,
+                  road.name + " 的拼接点须正对前方 40 米");
+        }
         var city = Only<WindCity>(scene);
         Check(city.landscape && !ShaderUtil.ShaderHasError(city.landscape) && city.palette.Length > 0, "跑道材质");
         var spawner = Only<TrackContentGenerator>(scene);

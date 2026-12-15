@@ -1432,8 +1432,18 @@ MonoBehaviour:
   - {fileID: 2821196721047950766, guid: f26fe42f5b9e65843ab336d25ffbdb4f, type: 3}
   - {fileID: 6709579361780113875, guid: 98608dc13d28ea04fbced05bc10fd061, type: 3}
   - {fileID: 2689958329270256107, guid: 702a1b1dca1cd2d44b8b40e760e15f20, type: 3}
+  - {fileID: 1217177196882565911, guid: 0a4112c26b268af48a53bc3340d1a137, type: 3}
+  - {fileID: 6924853962131455937, guid: bc48c19e164f32b4dae119985b546dcf, type: 3}
+  - {fileID: 4009800406210573044, guid: 3e1d3067ffa655c4bbece5b0fcc75c05, type: 3}
+  - {fileID: 3356574120499208309, guid: 4f44a04d0b37cde45ad63c0c07d7afee, type: 3}
+  - {fileID: 8504454549709761200, guid: 57997b2a17aa3254cb916d5098661957, type: 3}
+  - {fileID: 3121363954624039997, guid: 9ae1e60a3ec9acb4a82b737ea97c6a97, type: 3}
+  - {fileID: 6136412318451284748, guid: a52fbe25b5f91d7449bcc75c278c5ccd, type: 3}
+  - {fileID: 3802036816548985615, guid: 3793a2e5fc3d166418c09131401dc470, type: 3}
   contentGenerator: {fileID: 929486862}
-  activeTrackCount: 3
+  forestStart: 5
+  ruinsStart: 9
+  activeTrackCount: 7
   recycleBuffer: 12
 --- !u!114 &929486862
 MonoBehaviour:
