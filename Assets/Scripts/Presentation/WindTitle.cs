@@ -69,6 +69,12 @@ public sealed class WindTitle : MonoBehaviour
         wardrobe.LockSelection();
         if (AudioManager.Instance) AudioManager.Instance.FadeTitle();
         loader.OnStartGameClicked();
+        // 加载页为不透明的独立画布，收起三维舞台与菜单，避免在它下方继续渲染城镇、水面和星芒。
+        root.gameObject.SetActive(false);
+        lookout.gameObject.SetActive(false);
+        wardrobe.Current.gameObject.SetActive(false);
+        stage.clearFlags = CameraClearFlags.SolidColor;
+        stage.backgroundColor = Ink;
     }
 
     private void FrameStage()
@@ -80,6 +86,8 @@ public sealed class WindTitle : MonoBehaviour
 
     private void Update()
     {
+        // 加载面板已覆盖整个主页，进度、音量和星盘分别有自己的更新逻辑。
+        if (loader.loadingPanel.activeSelf) return;
         if (!Mathf.Approximately(lastAspect,stage.aspect)) FrameStage();
         float t = Time.unscaledTime;
         front.Tick(t);
@@ -99,7 +107,6 @@ public sealed class WindTitle : MonoBehaviour
             p.localEulerAngles = new Vector3(0,0,24+Mathf.Cos(a)*31);
             p.localScale = Vector3.one*(.67f+.32f*Mathf.Cos(a*.8f));
         }
-        if(loader.loadingPanel.activeSelf) return;
         if (guide.screen.activeSelf)
         {
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.H)) guide.Close();
