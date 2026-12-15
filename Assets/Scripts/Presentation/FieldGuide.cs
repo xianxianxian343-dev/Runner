@@ -29,7 +29,7 @@ public sealed class FieldGuide
         ActionRow(left,37,"空格 / W","跳跃，越过矮栏");
         ActionRow(left,-36,"S","下滑翻滚，穿过低门");
         ActionRow(left,-109,"空中按 S","快速下降，落地翻滚");
-        ActionRow(left,-182,"Tab / Esc","切换衣装 / 暂停");
+        ActionRow(left,-182,"Esc / R","暂停 / 暂停后重开");
 
         var right = Box(card,"Blessings",299,0,564,458);
         ui.Label(right,"风的祝福",0,189,430,57,36,Gold);

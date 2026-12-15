@@ -59,7 +59,6 @@ public sealed class WindHud
     private readonly CanvasGroup flash;
     private readonly PlayerControlScript player;
     private readonly WindBlessings effects;
-    private readonly TravelerWardrobe wardrobe;
     private int metres = -1;
     private float fadeAt = -10, pickupTime = -10;
     private string hint;
@@ -68,7 +67,6 @@ public sealed class WindHud
     {
         player = traveler;
         effects = player.GetComponent<WindBlessings>();
-        wardrobe = player.GetComponent<TravelerWardrobe>();
         root = Stretch(Box(parent,"Wind HUD",0,0,1,1));
         root.SetAsFirstSibling();
         glider = player.GetComponent<RunnerGlide>();
@@ -110,7 +108,6 @@ public sealed class WindHud
             effects.Picked += OnPickup;
             effects.Shattered += OnBreak;
         }
-        if(wardrobe) wardrobe.Changed += OnOutfit;
     }
 
     public void Dispose()
@@ -120,7 +117,6 @@ public sealed class WindHud
             effects.Picked -= OnPickup;
             effects.Shattered -= OnBreak;
         }
-        if(wardrobe) wardrobe.Changed -= OnOutfit;
         if(glider)
         {
             glider.Charged -= OnReady;
@@ -149,7 +145,7 @@ public sealed class WindHud
                           metres < 19 ? (touch ? "上滑    跳过矮栏" : "空格    跳过矮栏") :
                           metres < 31 ? (touch ? "下滑    翻滚穿过低门" : "S    翻滚穿过低门") :
                           metres < 42 ? (touch ? "空中下滑    速降翻滚" : "空中按 S    速降翻滚") :
-                          metres < 55 ? (touch ? "暂停后可切换衣装" : "Tab    切换衣装") : null;
+                          metres < 55 ? (touch ? "集满星币    点击右下角展翼" : "集满星币    按 F 展翼") : null;
             if(glider && glider.Flying) line = null;
             if(hint!=line)
             {
@@ -182,7 +178,6 @@ public sealed class WindHud
     private void OnReady() => Announce("晨风翼就绪  ·  按 F 起飞",Gold);
     private void OnLaunch() => Announce("乘风滑翔  ·  S 提前速降",Jade);
     private void OnBreak() => Announce("护盾破裂  ·  短暂保护",Blue);
-    private void OnOutfit() => Announce("荧  ·  "+wardrobe.Current.displayName,Gold);
 
     private void Announce(string value, Color color)
     {

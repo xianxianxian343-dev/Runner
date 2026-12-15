@@ -57,7 +57,6 @@ public sealed class UIManager : MonoBehaviour
     private void OnDestroy()
     {
         hud?.Dispose();
-        panels?.Dispose();
         if (Instance == this) Instance = null;
     }
 }

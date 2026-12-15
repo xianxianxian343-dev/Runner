@@ -119,7 +119,9 @@ public sealed class WindTitle : MonoBehaviour
 
     private void StartRun()
     {
-        if (!loader.loadingPanel.activeSelf) loader.OnStartGameClicked();
+        if (loader.loadingPanel.activeSelf || wardrobe.Locked) return;
+        wardrobe.LockSelection();
+        loader.OnStartGameClicked();
     }
 
     private void FrameStage()

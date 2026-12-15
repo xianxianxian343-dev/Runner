@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-/// <summary>预览与跑道共用衣装选择。同一套衣装最多生成一次，切换只替换可见的子节点。</summary>
+/// <summary>仅主页可以选衣装。载入跑道时从存档读取一次，包括暂停与结算在内的整局都使用同一角色。</summary>
 [DisallowMultipleComponent]
 public sealed class TravelerWardrobe : MonoBehaviour
 {
@@ -16,17 +16,27 @@ public sealed class TravelerWardrobe : MonoBehaviour
     private TravelerModel[] instances;
     private PlayerControlScript runner;
 
+    public bool Locked { get; private set; }
+
+    // 出发按钮响应时即锁定，避免异步载入期间的第二次点击改写选择。
+    public void LockSelection() => Locked = true;
+
     private void Awake()
     {
         runner = GetComponent<PlayerControlScript>();
         instances = new TravelerModel[outfits.Length];
-        if (runner) instances[0] = runner.traveler;
+        if (runner)
+        {
+            instances[0] = runner.traveler;
+            LockSelection();
+        }
         int saved = PlayerPrefs.GetInt(Preference, 0);
         Equip(saved >= 0 && saved < outfits.Length ? saved : 0);
     }
 
     public void Cycle(int direction)
     {
+        if (Locked) return;
         Equip((Index + direction % outfits.Length + outfits.Length) % outfits.Length);
         PlayerPrefs.SetInt(Preference, Index);
         PlayerPrefs.Save();
@@ -50,11 +60,5 @@ public sealed class TravelerWardrobe : MonoBehaviour
         Index = index;
         if (runner) runner.traveler = Current;
         Changed?.Invoke();
-    }
-
-    private void Update()
-    {
-        if (runner && GameManager.Instance && !GameManager.Instance.isGameOver &&
-            Input.GetKeyDown(KeyCode.Tab)) Cycle(1);
     }
 }

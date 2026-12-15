@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 跑道坐标和腾空运动由固定物理帧统一推进，渲染帧负责读输入与混合荧的原地动作。
-/// 不让动作根节点推动角色，换装也不会修改碰撞、进度或车道。
+/// 角色的位移由物理驱动，骨骼负责视觉姿态。
 /// </summary>
 [RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
 public sealed class PlayerControlScript : MonoBehaviour

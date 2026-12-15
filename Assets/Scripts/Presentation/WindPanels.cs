@@ -3,7 +3,7 @@ using UnityEngine.UI;
 using Shape = WindMark.Shape;
 using static WindUI;
 
-/// <summary>暂停与结算用同一张旅行纪念卡。换装预览只更新肖像，跑道由暂停状态锁定。</summary>
+/// <summary>暂停与结算共用本局衣装的只读肖像。</summary>
 public sealed class WindPanels
 {
     public readonly GameObject view;
@@ -11,7 +11,7 @@ public sealed class WindPanels
     private readonly TravelerWardrobe wardrobe;
     private readonly WindPortrait portrait;
     private readonly Text title,outfit,score,length,record,footer,message,primaryText;
-    private readonly Button primary,swap,again;
+    private readonly Button primary,again;
     private readonly Graphic home;
     private readonly CanvasGroup fade;
     private float appeared;
@@ -41,8 +41,6 @@ public sealed class WindPanels
         var identity = Panel(left,"Outfit",0,-290,500,104,Alpha(Ink,.96f),16,false);
         outfit = ui.Label(identity.transform,"",0,0,394,74,34,Cream);
         wardrobe = runner.GetComponent<TravelerWardrobe>();
-        swap = Icon(identity.transform,"ChangeOutfit",191,0,68,Shape.Arrow,()=>wardrobe.Cycle(1));
-        wardrobe.Changed += Dress;
 
         var info = Box(card,"Journey",264,0,597,690);
         title = ui.Label(info,"",0,270,550,92,59,Cream);
@@ -77,12 +75,10 @@ public sealed class WindPanels
         score.text = game.Coins.ToString();
         length.text = game.Metres + " m";
         record.text = "最高星币 " + game.BestCoins + "     最远距离 " + game.BestMetres + " m";
-        message.text = result ? (game.NewRecord ? "刷新个人纪录" : "风还在吹，再试一次吧") : "Tab  切换衣装";
+        message.text = result ? (game.NewRecord ? "刷新个人纪录" : "风还在吹，再试一次吧") : "返回主页可更换衣装";
         primaryText.text = result ? "再跑一局" : "继续跑酷";
         footer.text = result ? "R  快速重开" : "Esc  继续    ·    R  重开";
         again.gameObject.SetActive(!result);
-        swap.gameObject.SetActive(!result);
-        outfit.rectTransform.anchoredPosition = new Vector2(result ? 0 : -24,0);
         home.rectTransform.anchoredPosition = new Vector2(result ? 0 : 131,-219);
         appeared = Time.unscaledTime;
         view.SetActive(true);
@@ -111,8 +107,4 @@ public sealed class WindPanels
         else GameManager.Instance.ResumeGame();
     }
 
-    public void Dispose()
-    {
-        if (wardrobe) wardrobe.Changed -= Dress;
-    }
 }
