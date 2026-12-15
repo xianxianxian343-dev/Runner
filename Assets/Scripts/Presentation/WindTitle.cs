@@ -18,6 +18,7 @@ public sealed class WindTitle : MonoBehaviour
     private RectTransform root, particles;
     private WindFront front;
     private float elapsed, lastAspect;
+    private bool pageOpen;
     private WardrobeTurntable turntable;
     private WindUI ui;
     private FieldGuide guide;
@@ -67,7 +68,6 @@ public sealed class WindTitle : MonoBehaviour
     {
         if (loader.loadingPanel.activeSelf || wardrobe.Locked) return;
         wardrobe.LockSelection();
-        if (AudioManager.Instance) AudioManager.Instance.FadeTitle();
         loader.OnStartGameClicked();
         // 加载页为不透明的独立画布，收起三维舞台与菜单，避免在它下方继续渲染城镇、水面和星芒。
         root.gameObject.SetActive(false);
@@ -130,6 +130,16 @@ public sealed class WindTitle : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.Q)) wardrobe.Cycle(-1);
         else if(Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Tab)) wardrobe.Cycle(1);
         if(Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) StartRun();
+    }
+
+    private void LateUpdate()
+    {
+        // 统一在键盘和鼠标响应后判断弹页状态，从指南直接出发时只响出发声。
+        if (loader.loadingPanel.activeSelf) return;
+        bool shown = guide.screen.activeSelf || settings.settingsPanel.activeSelf || login.loginPanel.activeSelf;
+        if (pageOpen == shown) return;
+        pageOpen = shown;
+        if (AudioManager.Instance) AudioManager.Instance.TurnPage(shown);
     }
 
     private void OnDestroy()

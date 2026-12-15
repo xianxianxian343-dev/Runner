@@ -23,6 +23,8 @@ public class SceneLoadManager : MonoBehaviour
 
     private IEnumerator LoadSceneAsyncCoroutine(string sceneName)
     {
+        var sound = AudioManager.Instance;
+        if (sound) sound.BeginDeparture();
         // 开始后台异步加载场景
         AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
 
@@ -43,6 +45,7 @@ public class SceneLoadManager : MonoBehaviour
 
             // 更新 UI 滑块和百分比文字
             progressBar.value = displayProgress;
+            if (sound) sound.DepartureProgress(displayProgress);
             progressText.text = "加载中... " + Mathf.RoundToInt(displayProgress * 100f) + "%";
 
             yield return null; // 等待下一帧继续循环

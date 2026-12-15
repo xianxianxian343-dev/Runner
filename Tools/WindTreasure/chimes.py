@@ -54,6 +54,34 @@ def save(folder,name,sound,peak):
         out.writeframes(np.rint(sound*32767).astype('<i2').tobytes())
 
 
+def folios(folder):
+    # 翻页和合页只在弹窗状态改变时响一次。两层短促纸响分别对应手指和书脊。
+    for opening in (True, False):
+        t = timeline(.34 if opening else .28)
+        noise = rng.normal(0, 1, len(t))
+
+        def rub(width):
+            kernel = np.hanning(width)
+            return np.convolve(noise, kernel/kernel.sum(), mode='same')
+
+        paper = rub(10) - rub(53)
+        rustle = np.zeros_like(t)
+        for start, length, level in ((.001, .063, .46), (.07, .132, .23), (.162, .038, .21)):
+            f = np.clip((t - start)/length, 0, 1)
+            rustle += level*paper*np.sin(f*math.pi)**1.4
+        first, last = (784, 1174.66) if opening else (987.77, 659.26)
+        cue = bell(t, first, .024, .067, .27) + bell(t, last, .079, .072, .18)
+        save(folder, 'PageOpen' if opening else 'PageClose', rustle + cue, .39)
+
+    # 用一次较宽的风声连接加载页和起跑，四声上行音的余韵留在淡出区。
+    t = timeline(1.24)
+    cue = breeze(t, 1.54, 440, .72)*4.6 + breeze(t, 3.9, 329.63, .6)*2.1
+    for start, pitch, weight in ((.02, 392, .32), (.125, 587.33, .27),
+                                 (.26, 783.99, .25), (.48, 1174.66, .165)):
+        cue += bell(t, pitch, start, .265, weight)
+    save(folder, 'Depart', cue, .54)
+
+
 def build(folder):
     folder = Path(folder)
     folder.mkdir(parents=True,exist_ok=True)
@@ -72,6 +100,7 @@ def build(folder):
     save(folder,'Soar',breeze(t,3.2,420)*3.8 + chords(1.56,[349.23,523.25,698.46,880,1046.5,1396.91],.098,.25)*.18,.63)
     save(folder,'Arrive',chords(1.36,[783.99,659.26,523.25,392,523.25],.137,.29),.59)
     save(folder,'Silk',chords(.4,[987.77,1480],.068,.087),.34)
+    folios(folder)
 
 
 if __name__ == '__main__':

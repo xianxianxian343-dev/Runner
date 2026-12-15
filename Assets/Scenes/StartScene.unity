@@ -3013,6 +3013,9 @@ MonoBehaviour:
   tumble: {fileID: 0}
   soar: {fileID: 0}
   silk: {fileID: 8300000, guid: 8fd17b4dca3c1a24086218a146437d86, type: 3}
+  pageOpen: {fileID: 8300000, guid: 7a2b46d8607149f5b648035c26c2e068, type: 3}
+  pageClose: {fileID: 8300000, guid: df4faf87e15342b79bc64890f20450a6, type: 3}
+  depart: {fileID: 8300000, guid: 302430dc67ac45a1917f74b7ba6f77ac, type: 3}
   arrive: {fileID: 0}
   feather: {fileID: 0}
   shield: {fileID: 0}

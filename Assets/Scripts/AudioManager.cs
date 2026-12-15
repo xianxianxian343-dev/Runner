@@ -13,6 +13,10 @@ public sealed class AudioManager : MonoBehaviour
     [Header("道具")]
     public AudioClip feather, shield, twins, shatter;
 
+    [Header("手记与出发")]
+    public AudioClip pageOpen, pageClose, depart;
+    private AudioSource paper;
+    private float titleVolume;
     private float lastCoin = -1;
     private TravelerWardrobe wardrobe;
     private WindBlessings effects;
@@ -24,6 +28,10 @@ public sealed class AudioManager : MonoBehaviour
     {
         Instance = this;
         ambience = GetComponent<WindSoundscape>();
+        // 暂停时保留动作音效原播放位置。翻页使用单独通道，音量仍经过全局音量设置。
+        paper = gameObject.AddComponent<AudioSource>();
+        paper.playOnAwake = false;
+        paper.spatialBlend = 0;
         AudioListener.volume = PlayerPrefs.GetFloat(SettingsManager.VOLUME_KEY,1);
     }
 
@@ -70,22 +78,29 @@ public sealed class AudioManager : MonoBehaviour
         }
     }
 
-    public void FadeTitle()
+    public void TurnPage(bool opening) => InterfaceCue(opening ? pageOpen : pageClose, .21f);
+
+    private void InterfaceCue(AudioClip clip, float volume)
     {
-        if (ambience) ambience.FadeAway();
-        if (BGM) StartCoroutine(LeaveTitle());
+        if (!clip) return;
+        // 连续开合时只保留最后一次反馈，避免叠出一串过响的铃声。
+        paper.clip = clip;
+        paper.volume = volume;
+        paper.Play();
     }
 
-    private System.Collections.IEnumerator LeaveTitle()
+    public void BeginDeparture()
     {
-        // 主页异步加载时逐步让出音乐，避免在切换场景那一帧生硬地截断。
-        float initial = BGM.volume;
-        for (float t=0; t<1; t+=Time.unscaledDeltaTime*1.2f)
-        {
-            BGM.volume = initial * (1-Mathf.SmoothStep(0,1,t));
-            yield return null;
-        }
-        BGM.volume = 0;
+        titleVolume = BGM ? BGM.volume : 0;
+        if (ambience) ambience.FadeAway();
+        InterfaceCue(depart,.29f);
+    }
+
+    public void DepartureProgress(float progress)
+    {
+        // 让乐声跟着进度条淡出。读盘慢或等待激活时，音乐也能保持到行程接近就绪。
+        float t = Mathf.InverseLerp(.04f,.94f,progress);
+        if (BGM) BGM.volume = titleVolume * (1-Mathf.SmoothStep(0,1,t));
     }
 
     public void Finish()
@@ -97,6 +112,8 @@ public sealed class AudioManager : MonoBehaviour
 
     public void SetPaused(bool state)
     {
+        if (paused == state) return;
+        TurnPage(state);
         paused = state;
         if (ambience) ambience.SetPaused(state);
         if (state)

@@ -38,6 +38,7 @@ public static class WindRunnerBuild
             Check(audio.BGM && audio.BGM.clip && audio.ad && audio.silk, scene.name + " 配乐与换装音效");
             var air = Only<WindSoundscape>(scene);
             bool home = path == Home;
+            Check(audio.pageOpen && audio.pageClose && (!home || audio.depart), scene.name + " 手记与出发提示音");
             Check(air.gameObject == audio.gameObject && (home ? !air.route : air.route == Only<TrackManager>(scene)) &&
                   air.layers.Length == (home ? 1 : 3) && air.layers.All(layer => layer.clip &&
                   layer.clip.channels == 2 && layer.clip.frequency == 48000 && layer.gain > 0 &&

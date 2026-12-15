@@ -1367,6 +1367,9 @@ MonoBehaviour:
   tumble: {fileID: 8300000, guid: af9e1655fa613734cb715a4ef2646777, type: 3}
   soar: {fileID: 8300000, guid: de6ac58bd07e1884298f30c896f17bb5, type: 3}
   silk: {fileID: 8300000, guid: 8fd17b4dca3c1a24086218a146437d86, type: 3}
+  pageOpen: {fileID: 8300000, guid: 7a2b46d8607149f5b648035c26c2e068, type: 3}
+  pageClose: {fileID: 8300000, guid: df4faf87e15342b79bc64890f20450a6, type: 3}
+  depart: {fileID: 0}
   arrive: {fileID: 8300000, guid: 8c78403648a5e2449adb8990a42aa2d4, type: 3}
   feather: {fileID: 8300000, guid: 724594623a9be684185858e11dfaac60, type: 3}
   shield: {fileID: 8300000, guid: 9d2348795661e2449896760962e075d1, type: 3}
