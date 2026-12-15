@@ -1427,11 +1427,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 921149554}
   trackPrefabs:
-  - {fileID: 3195278833811514181, guid: 2240e123cb55aba4ba9721c895135d00, type: 3}
-  - {fileID: 8372644515081924414, guid: ff64016c41839d14c8d6bfec2ad7fb82, type: 3}
-  - {fileID: 2821196721047950766, guid: f26fe42f5b9e65843ab336d25ffbdb4f, type: 3}
-  - {fileID: 6709579361780113875, guid: 98608dc13d28ea04fbced05bc10fd061, type: 3}
-  - {fileID: 2689958329270256107, guid: 702a1b1dca1cd2d44b8b40e760e15f20, type: 3}
+  - {fileID: -124454817785068017, guid: fa19a8b5507f736458f8c6ba63aa8acb, type: 3}
+  - {fileID: -5596565575241369081, guid: 88ebd549721055446b8a7be1ee6bd236, type: 3}
+  - {fileID: -5491729400865074089, guid: 8998dfd21b49a8b49a4218ff64bd532d, type: 3}
+  - {fileID: 2089824453358313487, guid: d4fc2d7f622915b41be1d61e0aafeb37, type: 3}
+  - {fileID: 5166980605647220494, guid: 8074462fe5e50864a93808f2eb4f5cf9, type: 3}
   - {fileID: 1217177196882565911, guid: 0a4112c26b268af48a53bc3340d1a137, type: 3}
   - {fileID: 6924853962131455937, guid: bc48c19e164f32b4dae119985b546dcf, type: 3}
   - {fileID: 4009800406210573044, guid: 3e1d3067ffa655c4bbece5b0fcc75c05, type: 3}

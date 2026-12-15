@@ -43,6 +43,7 @@ public sealed class WindCity : MonoBehaviour
 
     public void Dress(GameObject root)
     {
+        if (root.TryGetComponent<StreetBatch>(out var batch)) batch.Paint(swatches,landscape);
         root.GetComponentsInChildren(true,renderers);
         foreach (var body in renderers)
         {

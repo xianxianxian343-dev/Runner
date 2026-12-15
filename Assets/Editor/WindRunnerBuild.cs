@@ -98,6 +98,13 @@ public static class WindRunnerBuild
             Check(road.GetComponentsInChildren<BoxCollider>(true).Count(box => !box.isTrigger &&
                       box.gameObject.layer == LayerMask.NameToLayer("Ground")) == 1,
                   road.name + " 需要一段连续的地面碰撞");
+            if (i < track.forestStart)
+            {
+                var batch = road.GetComponent<StreetBatch>();
+                Check(batch && batch.bodies.Length > 0 && batch.bodies.All(b => b && b.GetComponent<MeshFilter>().sharedMesh)
+                      && batch.sources.All(key => track.GetComponent<WindCity>().palette.Any(p => p.source == key)),
+                      road.name+" 的街景合批和材质索引");
+            }
             var tip = road.transform.Find("EndPoint");
             Check(tip && (tip.localPosition - Vector3.forward * 40).sqrMagnitude < 1e-6f,
                   road.name + " 的拼接点须正对前方 40 米");

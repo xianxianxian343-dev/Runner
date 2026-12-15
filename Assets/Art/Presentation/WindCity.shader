@@ -5,6 +5,7 @@ Shader "Mondstadt/WindCity"
         [MainColor] _BaseColor ("基色", Color) = (1,1,1,1)
         [HideInInspector] _MainTex ("湖岸远景",2D) = "white" {}
         _Kind ("表面类型",Float) = 0
+        [HideInInspector] _Pigments ("街道调色板",2D) = "white" {}
         [HideInInspector] _Cull ("Cull",Float) = 2
     }
     SubShader
@@ -19,10 +20,13 @@ Shader "Mondstadt/WindCity"
             half4 _BaseColor;
             float _Kind;
         CBUFFER_END
+        TEXTURE2D(_Pigments);
+        SAMPLER(sampler_Pigments);
         struct Input
         {
             float3 p : POSITION;
             float3 n : NORMAL;
+            float2 lookup : TEXCOORD0;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
         ENDHLSL
@@ -47,6 +51,7 @@ Shader "Mondstadt/WindCity"
                 float3 world : TEXCOORD0;
                 half3 n : TEXCOORD1;
                 half fog : TEXCOORD2;
+                nointerpolation half4 pigment : TEXCOORD3;
             };
             Output Vert(Input v)
             {
@@ -56,6 +61,9 @@ Shader "Mondstadt/WindCity"
                 o.clip = TransformWorldToHClip(o.world);
                 o.n = TransformObjectToWorldNormal(v.n);
                 o.fog = ComputeFogFactor(o.clip.z);
+                // 旧城静态网格按三角面取色。独立转动的帆叶和玩法物体保持各自的材质。
+                o.pigment = _Kind < 0 ? SAMPLE_TEXTURE2D_LOD(_Pigments,sampler_Pigments,v.lookup,0)
+                                       : half4(_BaseColor.rgb,_Kind);
                 return o;
             }
 
@@ -108,10 +116,10 @@ Shader "Mondstadt/WindCity"
                 half ndl = dot(n,sun.direction);
                 half s = smoothstep(-.14,.12,ndl)*.76 + smoothstep(.42,.48,ndl)*.24;
                 // 明暗分阶，保留投影本身的软边。阴影偏蓝紫，阳光偏金色。
-                half3 pigment = _BaseColor.rgb;
+                half3 pigment = i.pigment.rgb;
                 float nearDetail=1-smoothstep(9,32,p.z-_WorldSpaceCameraPos.z);
                 float2 wall = float2(abs(n.x)>.68 ? p.z : p.x,p.y);
-                int k=(int)_Kind;
+                int k=(int)round(i.pigment.a);
                 if(k==1 && n.y>.66) pigment=road(p,pigment);
                 if(k==2 && abs(n.y)<.5)
                 {
