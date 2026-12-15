@@ -30,9 +30,9 @@ public sealed class FlightGauge
         Print(dialRoot,WindPrint.Halo,0,0,145,145);
         dial = Mark(dialRoot,Shape.Trail,0,0,110,110,Jade,-1,7);
         feather = Print(dialRoot,WindPrint.Glide,0,0,72,72,Cream);
-        name = ui.Label(frame.transform,"晨风翼",-46,18,174,43,29,Cream,true);
+        name = ui.Label(frame.transform,"晨风翼",-54,18,174,43,29,Cream,true);
         name.alignByGeometry = true;
-        value = ui.Label(frame.transform,"",-46,-16,179,42,23,Jade,true);
+        value = ui.Label(frame.transform,"",-55,-16,173,42,22,Jade,true);
         value.alignByGeometry = true;
     }
 

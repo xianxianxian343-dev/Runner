@@ -16,6 +16,7 @@ public sealed class WindHud
         private readonly RectTransform root;
         private readonly WindMark meter;
         private readonly Text amount;
+        private readonly CanvasGroup arrival;
         private int lastSecond = -1;
         private bool active;
         private float appeared;
@@ -23,6 +24,8 @@ public sealed class WindHud
         public Status(WindUI ui,Transform parent,WindPrint glyph,string name,Color color)
         {
             root = Box(parent,name,0,0,365,74);
+            arrival = root.gameObject.AddComponent<CanvasGroup>();
+            arrival.blocksRaycasts = false;
             Print(root,WindPrint.BlessingBar,-1,0,316,76);
             Print(root,WindPrint.Jewel,-122,0,68,68);
             Print(root,glyph,-122,0,43,43,color);
@@ -45,7 +48,9 @@ public sealed class WindHud
             }
             if (!visible) return;
             float t = Mathf.SmoothStep(0,1,(Time.time-appeared)/.22f);
-            var pos = new Vector2(178-(1-t)*30,-173-row++*80);
+            // 进入时保留屏幕安全边距，徽章从左缘内侧浮现。
+            if (!Mathf.Approximately(arrival.alpha,t)) arrival.alpha = t;
+            var pos = new Vector2(184-(1-t)*13,-173-row++*80);
             if (root.anchoredPosition != pos) root.anchoredPosition = pos;
             int count = Mathf.CeilToInt(seconds);
             if (count != lastSecond)
@@ -126,6 +131,8 @@ public sealed class WindHud
         arrival = location.gameObject.AddComponent<CanvasGroup>();
         arrival.blocksRaycasts = false;
         arrival.alpha = 0;
+        // 浅色云层和门楼晶体可能恰好位于标题背后，中心加一层较窄的墨色渐隐。
+        Print(location,WindPrint.Shade,0,6,357,80,Alpha(Color.white,.86f));
         Print(location,WindPrint.Mist,0,4,488,113);
         region = ui.Title(location,"",0,7,355,75,41,Cream,true);
         Print(location,WindPrint.Rule,0,-24,337,27,Gold);
@@ -202,7 +209,7 @@ public sealed class WindHud
     private void TickCaptions()
     {
         // 祝福提示与地名可能同一帧出现。分行显示，并在地名淡出时平滑回到首行。
-        float elapsed = Time.time-arrivedAt;
+        float elapsed = Time.time-arrivedAt-.17f;
         float appear = Mathf.SmoothStep(0,1,elapsed/.28f);
         float remaining = Mathf.SmoothStep(0,1,(2.1f-elapsed)/.51f);
         float alpha = appear*remaining;
