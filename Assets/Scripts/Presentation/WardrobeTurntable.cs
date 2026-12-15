@@ -98,10 +98,10 @@ public sealed class WardrobeTurntable : MonoBehaviour, IBeginDragHandler, IDragH
         // 从 Blender 中相应的展示镜头转换轴向。镜头对准上身，远景留出下方衣装名的位置。
         var target = gold ? new Vector3(-.14f,1.178f,.042f) : new Vector3(.059f,1.192f,.159f);
         var focus = Vector3.Lerp(target, new Vector3(0,.765f,0),distant);
-        float aspect = Mathf.Clamp(1.64f/lens.aspect,1,1.65f);
-        float distance = Mathf.Lerp(gold ? 1.068f : .91f,2.73f,distant);
+        float aspect = Mathf.Clamp(1.73f/lens.aspect,1,1.95f);
+        float distance = Mathf.Lerp(gold ? 1.09f : .91f,2.73f,distant);
         distance *= Mathf.Lerp(aspect,1,distant) + .13f*ease + .011f*Mathf.Sin(t*1.7f);
-        float height = Mathf.Lerp(-.024f,.054f,distant) * distance;
+        float height = Mathf.Lerp(-.02f,.036f,distant) * distance;
         Vector3 offset = new Vector3(0,height,distance) - local * focus;
         pivot.SetPositionAndRotation(lens.transform.TransformPoint(offset), lens.transform.rotation * local);
     }

@@ -55,7 +55,7 @@ def spread_fingers(rig, side, sign, pose, hand, style, flex):
     if style == 'summon':
         spread, folds = (20, 7, -10, -28), (54, 30, 50, 66)
     elif style == 'invite':
-        spread, folds = (6, -1, -8, -15), (42, 58, 72, 89)
+        spread, folds = (9, 2, -7, -17), (32, 44, 55, 69)
     else:
         spread, folds = (9, 1, -7, -16), (16, 19, 26, 40)
     direction, inward = hand @ V((1, 0, 0)), hand @ UP
@@ -134,9 +134,9 @@ def present(rig, t):
         head = position(rig, 'Head')
         reach(rig, -1, head+rig.head_q @ V((-.102+.043*push, -.161, .112+.012*push)),
               V((-1, -.28, -.22)), rig.head_q @ V((1, .115, .35)), rig.head_q @ V((-.05, 1, -.45)), 'fringe', flex, 29, 26)
-        reach(rig, 1, V((.292+.021*push, -.313-.06*push, 1.074+.036*push+.010*breath)),
-              V((.37, .08, -.34)), (.35, -.73, -.74+.09*push),
-              (-.69, -1, .46), 'invite', flex, -5, 10+4*push)
+        reach(rig, 1, V((.274+.016*push, -.313-.06*push, 1.097+.034*push+.010*breath)),
+              V((.37, .08, -.34)), (.35, -.58, -.98+.14*push),
+              (-.68, -1, .76), 'invite', flex, -5, 10+4*push)
     else:
         # 初生之星：转肩前探，手指呈扇形向画面伸展，另一只手拢住耳侧的花饰。
         rig.body_pose((-.014, -.01, -.033+.003*breath), 12+6*push+breath,
