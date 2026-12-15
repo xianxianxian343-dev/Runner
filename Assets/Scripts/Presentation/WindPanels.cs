@@ -71,13 +71,17 @@ public sealed class WindPanels
         home = ui.Action(info,"Home","返回主页",131,-222,238,79,()=>GameManager.Instance.ReturnToStartScene(),false,30);
 
         pausedTip = Box(info,"Pause Keys",0,-311,450,60);
-        ui.Key(pausedTip,"Esc",-130,0,74,43,22);
-        ui.Label(pausedTip,"继续",-53,2,96,46,24,Muted);
-        ui.Key(pausedTip,"R",55,0,49,43,22);
-        ui.Label(pausedTip,"重开",120,2,96,46,24,Muted);
-        finishedTip = Box(info,"Record Keys",0,-311,375,60);
-        ui.Key(finishedTip,"R",-61,0,49,43,22);
-        ui.Label(finishedTip,"快速重开",26,2,161,46,24,Muted);
+        ui.Key(pausedTip,"Esc",-182,0,72,43,22);
+        ui.Label(pausedTip,"继续",-105,2,78,46,24,Muted);
+        ui.Key(pausedTip,"R",-22,0,49,43,22);
+        ui.Label(pausedTip,"重开",43,2,78,46,24,Muted);
+        ui.Key(pausedTip,"H",117,0,49,43,22);
+        ui.Label(pausedTip,"主页",182,2,78,46,24,Muted);
+        finishedTip = Box(info,"Record Keys",0,-311,408,60);
+        ui.Key(finishedTip,"R",-130,0,49,43,22);
+        ui.Label(finishedTip,"重开",-65,2,88,46,24,Muted);
+        ui.Key(finishedTip,"Esc",45,0,76,43,22);
+        ui.Label(finishedTip,"返回主页",148,2,125,46,24,Muted);
         view.SetActive(false);
     }
 

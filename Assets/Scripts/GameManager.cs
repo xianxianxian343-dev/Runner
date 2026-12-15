@@ -38,6 +38,12 @@ public sealed class GameManager : MonoBehaviour
         if (isGameOver || isPaused)
         {
             if (Input.GetKeyDown(KeyCode.R)) { RestartGame(); return; }
+            // 结算、暂停都能直接回到衣装页。暂停时 Esc 仍然只负责继续。
+            if (Input.GetKeyDown(KeyCode.H) || (isGameOver && Input.GetKeyDown(KeyCode.Escape)))
+            {
+                ReturnToStartScene();
+                return;
+            }
         }
         if (!isGameOver && Input.GetKeyDown(KeyCode.Escape))
         {
