@@ -6,10 +6,14 @@ using UnityEngine.EventSystems;
 /// 旋转时围绕胸口取景，拉远后回到整套衣装的重心位置。
 /// </summary>
 public sealed class WardrobeTurntable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler,
-                                        IScrollHandler, IPointerClickHandler
+                                        IScrollHandler, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
 {
     private float angle, spin, targetZoom, zoom, zoomRate, showTime;
-    private bool dragging;
+    private const int NoPointer = int.MinValue;
+    private int pointer = NoPointer, tap = NoPointer;
+    private bool dragging, lastWasTouch;
+    private float downAt, lastTap = -1;
+    private Vector2 lastPoint;
     private Transform pivot;
     private Camera lens;
     private LakesideStage overlook;
@@ -31,8 +35,8 @@ public sealed class WardrobeTurntable : MonoBehaviour, IBeginDragHandler, IDragH
     public void Reveal()
     {
         // 主界面换装初始朝向不同。清掉上一次拖动的惯性，保留用户选择的远近。
-        dragging = false;
-        angle = spin = 0;
+        CancelGesture();
+        angle = 0;
         showTime = Time.unscaledTime;
         Pose();
     }
@@ -47,29 +51,84 @@ public sealed class WardrobeTurntable : MonoBehaviour, IBeginDragHandler, IDragH
         Pose();
     }
 
+    public void OnPointerDown(PointerEventData e)
+    {
+        if (e.button != PointerEventData.InputButton.Left) return;
+        // 仅跟随最先按下的指针。第二根手指落下也会取消本次双击候选。
+        if (pointer != NoPointer)
+        {
+            lastTap = -1;
+            tap = NoPointer;
+            return;
+        }
+        pointer = tap = e.pointerId;
+        downAt = Time.unscaledTime;
+    }
+
+    public void OnPointerUp(PointerEventData e)
+    {
+        if (pointer != e.pointerId) return;
+        if (!dragging) pointer = NoPointer;
+        if (Time.unscaledTime-downAt > .38f) tap = NoPointer;
+    }
+
     public void OnBeginDrag(PointerEventData e)
     {
+        if (pointer != e.pointerId || e.button != PointerEventData.InputButton.Left) return;
+        // UGUI 可能在同一节点先分派点击再结束拖动，开始旋转时即清掉点击。
+        lastTap = -1;
+        tap = NoPointer;
         dragging = true;
         spin = 0;
     }
 
     public void OnDrag(PointerEventData e)
     {
+        if (!dragging || pointer != e.pointerId) return;
         float delta = -e.delta.x * 385 / Mathf.Max(1,Screen.height);
         angle += delta;
         spin = Mathf.Clamp(delta / Mathf.Max(.01f,Time.unscaledDeltaTime), -255, 255);
     }
 
-    public void OnEndDrag(PointerEventData e) => dragging = false;
+    public void OnEndDrag(PointerEventData e)
+    {
+        if (pointer != e.pointerId) return;
+        pointer = NoPointer;
+        dragging = false;
+    }
+
     public void OnScroll(PointerEventData e) =>
         targetZoom = Mathf.Clamp01(targetZoom - e.scrollDelta.y*.22f);
     public void OnPointerClick(PointerEventData e)
     {
-        if (e.clickCount == 2 && e.button == PointerEventData.InputButton.Left)
+        if (tap != e.pointerId || dragging || e.button != PointerEventData.InputButton.Left) return;
+        tap = NoPointer;
+        // 触控抬手后 UGUI 会回收事件数据，下一次短按可能使用不同的手指编号。
+        // 仅沿用点击时间、输入类型和屏幕位置，避免依赖跨触摸的 clickCount。
+        bool touch = e.pointerId >= 0;
+        float now = Time.unscaledTime;
+        float radius = touch ? Mathf.Max(24,Screen.height*.052f) : Mathf.Max(12,Screen.height*.025f);
+        if (now-lastTap <= .34f && touch == lastWasTouch && (e.position-lastPoint).sqrMagnitude <= radius*radius)
+        {
             targetZoom = targetZoom > .5f ? 0 : 1;
+            lastTap = -1;
+            return;
+        }
+        lastTap = now;
+        lastPoint = e.position;
+        lastWasTouch = touch;
     }
 
-    private void OnDisable() { dragging = false; spin = 0; }
+    private void CancelGesture()
+    {
+        pointer = tap = NoPointer;
+        lastTap = -1;
+        dragging = false;
+        spin = 0;
+    }
+
+    private void OnApplicationFocus(bool focus) { if (!focus) CancelGesture(); }
+    private void OnDisable() => CancelGesture();
 
     public void Tick()
     {
