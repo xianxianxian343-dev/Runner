@@ -18,10 +18,12 @@ public sealed class AudioManager : MonoBehaviour
     private WindBlessings effects;
     private RunnerGlide glider;
     private bool paused;
+    private WindSoundscape ambience;
 
     private void Awake()
     {
         Instance = this;
+        ambience = GetComponent<WindSoundscape>();
         AudioListener.volume = PlayerPrefs.GetFloat(SettingsManager.VOLUME_KEY,1);
     }
 
@@ -68,8 +70,27 @@ public sealed class AudioManager : MonoBehaviour
         }
     }
 
+    public void FadeTitle()
+    {
+        if (ambience) ambience.FadeAway();
+        if (BGM) StartCoroutine(LeaveTitle());
+    }
+
+    private System.Collections.IEnumerator LeaveTitle()
+    {
+        // 主页异步加载时逐步让出音乐，避免在切换场景那一帧生硬地截断。
+        float initial = BGM.volume;
+        for (float t=0; t<1; t+=Time.unscaledDeltaTime*1.2f)
+        {
+            BGM.volume = initial * (1-Mathf.SmoothStep(0,1,t));
+            yield return null;
+        }
+        BGM.volume = 0;
+    }
+
     public void Finish()
     {
+        if (ambience) ambience.Finish();
         if (BGM) BGM.volume *= .42f;
         Play(arrive,.45f);
     }
@@ -77,6 +98,7 @@ public sealed class AudioManager : MonoBehaviour
     public void SetPaused(bool state)
     {
         paused = state;
+        if (ambience) ambience.SetPaused(state);
         if (state)
         {
             if (BGM) BGM.Pause();

@@ -1324,6 +1324,7 @@ GameObject:
   - component: {fileID: 929486861}
   - component: {fileID: 929486862}
   - component: {fileID: 929486863}
+  - component: {fileID: 929486864}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -1633,6 +1634,27 @@ MonoBehaviour:
   - source: Mat_Water_Jet
     pigment: {r: 0.73333335, g: 0.9647059, b: 1, a: 1}
     finish: 9
+--- !u!114 &929486864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 929486855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30045f64e0e0d6e49993e9b2c7b0ae4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  route: {fileID: 929486861}
+  layers:
+  - clip: {fileID: 8300000, guid: eecbf327001a1c84184d25e12a79c293, type: 3}
+    gain: 0.07
+  - clip: {fileID: 8300000, guid: c54663fee78d49d4099e42365ba6c396, type: 3}
+    gain: 0.08
+  - clip: {fileID: 8300000, guid: 8d278ee0d25a7334daa318cc2466b306, type: 3}
+    gain: 0.082
+  radius: 9
 --- !u!1 &935720605
 GameObject:
   m_ObjectHideFlags: 0

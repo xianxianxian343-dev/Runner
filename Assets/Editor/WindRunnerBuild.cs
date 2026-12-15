@@ -36,6 +36,14 @@ public static class WindRunnerBuild
         {
             var audio = Only<AudioManager>(scene);
             Check(audio.BGM && audio.BGM.clip && audio.ad && audio.silk, scene.name + " 配乐与换装音效");
+            var air = Only<WindSoundscape>(scene);
+            bool home = path == Home;
+            Check(air.gameObject == audio.gameObject && (home ? !air.route : air.route == Only<TrackManager>(scene)) &&
+                  air.layers.Length == (home ? 1 : 3) && air.layers.All(layer => layer.clip &&
+                  layer.clip.channels == 2 && layer.clip.frequency == 48000 && layer.gain > 0 &&
+                  layer.clip.loadType == AudioClipLoadType.CompressedInMemory) &&
+                  air.layers.Select(l => l.clip.name).SequenceEqual(home ? new[] {"Lake"} :
+                  new[] {"City","Forest","Ruins"}),scene.name + " 独立声场与区域顺序");
             verify(scene);
         }
         finally

@@ -120,6 +120,36 @@ public sealed class TrackManager : MonoBehaviour
         front = unit.endPoint.position;
     }
 
+    /// <summary>读取角色前后各一段距离内的地区。地名仍在角色真正越界时切换。</summary>
+    public void Surroundings(float radius, out District before, out District after, out float blend)
+    {
+        before = after = CurrentRegion;
+        blend = 0;
+        if (!player || live.Count == 0) return;
+        // 回收缓冲保证相机和身后的地区仍在场。半径小于半段，范围内至多有一道边界。
+        float span = Mathf.Min(radius,recycleBuffer);
+        if (span <= 0) return;
+        float z = player.position.z;
+        float boundary = 0;
+        bool found = false;
+        foreach (var unit in live)
+        {
+            float end = unit.endPoint.position.z;
+            if (end <= z-span) continue;
+            if (!found)
+            {
+                found = true;
+                before = after = unit.area;
+                boundary = end;
+                if (end >= z+span) return;
+                continue;
+            }
+            after = unit.area;
+            if (before != after) blend = Mathf.InverseLerp(boundary-span,boundary+span,z);
+            return;
+        }
+    }
+
     private void FollowPlayer()
     {
         // 通知按角色脚下的分界点触发，与提前铺路和相机的回收缓冲均无关。

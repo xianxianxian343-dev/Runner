@@ -67,6 +67,7 @@ public sealed class WindTitle : MonoBehaviour
     {
         if (loader.loadingPanel.activeSelf || wardrobe.Locked) return;
         wardrobe.LockSelection();
+        if (AudioManager.Instance) AudioManager.Instance.FadeTitle();
         loader.OnStartGameClicked();
     }
 
