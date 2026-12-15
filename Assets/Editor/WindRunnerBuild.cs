@@ -78,8 +78,59 @@ public static class WindRunnerBuild
     {
         string tag = kind == TreasureKind.StarCoin ? "Coin" : "Item";
         Check(pickup && pickup.kind == kind && pickup.art && pickup.CompareTag(tag) &&
-              pickup.TryGetComponent<BoxCollider>(out var box) && box.isTrigger &&
+              pickup.TryGetComponent<BoxCollider>(out var box) && box.enabled && box.isTrigger &&
               pickup.art.GetComponentInChildren<MeshFilter>(true), kind + " 拾取范围、标签与显示网格");
+    }
+
+    private static void CheckGround(GameObject road, PlayerControlScript pilot)
+    {
+        var floors = road.GetComponentsInChildren<BoxCollider>(true)
+            .Where(c => !c.isTrigger && c.gameObject.layer == LayerMask.NameToLayer("Ground")).ToArray();
+        Check(floors.Length == 1 && floors[0].enabled,road.name + " 需要一段启用的地面碰撞");
+        var floor = floors[0];
+        for (var t=floor.transform; t && t!=road.transform; t=t.parent)
+            Check(t.gameObject.activeSelf,road.name + " 的路面节点被关闭");
+        Check((pilot.groundLayer.value & (1 << floor.gameObject.layer)) != 0, "玩家的落地层不包含路面");
+
+        // 预制体未放入物理世界，直接把路面的四个采样角变换至碰撞盒空间。
+        // 盒子是凸体。四角和表面高度都满足约束，换道途中也会有连续的支撑。
+        var root = road.transform;
+        var local = root.worldToLocalMatrix * floor.transform.localToWorldMatrix;
+        var half = floor.size * .5f;
+        Vector3 top = local.MultiplyPoint3x4(floor.center + Vector3.up*half.y);
+        Vector3 normal = local.MultiplyVector(Vector3.up).normalized;
+        Check(Mathf.Abs(top.y)<.025f && Vector3.Dot(normal,Vector3.up)>.99999f,
+              road.name + " 路面需要水平，顶面高度误差不得超过 2.5 厘米");
+        var inverse = local.inverse;
+        for (int i=0; i<4; i++)
+        {
+            float x = ((i&1)==0 ? -1 : 1)*(pilot.laneWidth+.25f);
+            float z = (i&2)==0 ? .003f : 39.997f;
+            Vector3 delta = inverse.MultiplyPoint3x4(new Vector3(x,top.y,z))-floor.center;
+            Check(Mathf.Abs(delta.x)<=half.x && Mathf.Abs(delta.z)<=half.z,road.name + " 未覆盖三道全长");
+        }
+    }
+
+    private static void CheckHorizon(Scene scene, TrackManager track)
+    {
+        // 取本场景的雾参数。编辑器可能正打开主页，检查完仍保留原活动场景。
+        var original = SceneManager.GetActiveScene();
+        try
+        {
+            if (scene != original) Check(SceneManager.SetActiveScene(scene),"无法读取跑道场景的远景设置");
+            var camera = Only<RunnerCamera>(scene);
+            float margin = (track.activeTrackCount-1)*40-track.recycleBuffer;
+            Check(track.recycleBuffer >= Mathf.Max(Only<WindSoundscape>(scene).radius, camera.distance+2.6f+1.34f),
+                  "回收缓冲需要覆盖相机后退和环境声过渡范围");
+            Check(camera.GetComponent<Camera>().farClipPlane >= margin && RenderSettings.fog &&
+                  RenderSettings.fogMode == FogMode.Linear && RenderSettings.fogEndDistance+5 <= margin &&
+                  RenderSettings.fogStartDistance < RenderSettings.fogEndDistance,
+                  "新段应在雾层远端之外铺设，远裁切面须覆盖可用视野");
+        }
+        finally
+        {
+            if (scene != original && original.IsValid() && original.isLoaded) SceneManager.SetActiveScene(original);
+        }
     }
 
     private static void CheckRoad(Scene scene, TravelerModel[] outfits)
@@ -103,9 +154,7 @@ public static class WindRunnerBuild
             var road = roads[i];
             Check(road && road.name.StartsWith($"Track_{i+1:D2}_") && road.transform.Find("Obstacles")
                   && road.transform.Find("Coins"), $"第 {i+1} 段名称、机关与星币锚点");
-            Check(road.GetComponentsInChildren<BoxCollider>(true).Count(box => !box.isTrigger &&
-                      box.gameObject.layer == LayerMask.NameToLayer("Ground")) == 1,
-                  road.name + " 需要一段连续的地面碰撞");
+            CheckGround(road,pilot);
             if (i < track.forestStart)
             {
                 var batch = road.GetComponent<StreetBatch>();
@@ -122,18 +171,15 @@ public static class WindRunnerBuild
                   && trim.GetComponentsInChildren<Collider>(true).Length == 0 &&
                   trim.GetComponentsInChildren<MeshRenderer>(true).Length == 3).All(ok => ok),
               "城内五段附加景物不应携带碰撞体");
-        // 留给回收缓冲和镜头的余量必须比实际雾距更长，防止改完段数后看见跑道刷新。
-        float minimumAhead = (track.activeTrackCount-1)*40-track.recycleBuffer;
-        Check(Only<RunnerCamera>(scene).GetComponent<Camera>().farClipPlane >= minimumAhead,
-              "远裁切面应在可用视距以外");
+        CheckHorizon(scene,track);
         var city = Only<WindCity>(scene);
         Check(city.landscape && !ShaderUtil.ShaderHasError(city.landscape) && city.palette.Length > 0, "跑道材质");
         var spawner = Only<TrackContentGenerator>(scene);
         Check(spawner.player == pilot.transform && Mathf.Approximately(spawner.laneWidth,pilot.laneWidth),
               "障碍生成器与玩家的车道对齐");
         Check(spawner.overheadBeamPrefab && spawner.woodenRampPrefab && spawner.movingCarriagePrefab &&
-              spawner.wideLowBarrierPrefab && spawner.lowObstacles.All(x => x) &&
-              spawner.tallObstacles.All(x => x), "低门、跳台、马车和路障");
+              spawner.wideLowBarrierPrefab && spawner.lowObstacles.Length > 0 && spawner.lowObstacles.All(x => x) &&
+              spawner.tallObstacles.Length > 0 && spawner.tallObstacles.All(x => x), "低门、跳台、马车和路障");
         CheckPickup(glide.starPrefab,TreasureKind.StarCoin);
         Check(spawner.coinPrefab == glide.starPrefab.gameObject, "地面与空中星币预制体");
         var extras = Enum.GetValues(typeof(TreasureKind)).Cast<TreasureKind>().Where(k => k != TreasureKind.StarCoin).ToArray();
@@ -164,7 +210,8 @@ public static class WindRunnerBuild
                   view.sunlight.GetComponent<MeshFilter>().sharedMesh && view.footing && view.wisp &&
                   !ShaderUtil.ShaderHasError(view.footing.shader) && !ShaderUtil.ShaderHasError(view.wisp.shader) &&
                   view.rotors.Length == 3 && view.rotors.All(p => p.node && p.reflection) &&
-                  view.swallows.Length == 5 && view.clouds.Length == 3 && view.boats.Length == 2 &&
+                  view.swallows.Length == 5 && view.swallows.All(p => p.node) &&
+                  view.clouds.Length == 3 && view.clouds.All(p => p.node) && view.boats.Length == 2 &&
                   view.boats.All(p => p.node && p.reflection), "湖畔观景台、风车、倒影和燕群");
             Check(view.GetComponentsInChildren<MeshRenderer>().All(r => r.sharedMaterial &&
                   r.sharedMaterial.shader && !ShaderUtil.ShaderHasError(r.sharedMaterial.shader)) &&
