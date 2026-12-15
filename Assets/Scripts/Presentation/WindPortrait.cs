@@ -5,6 +5,8 @@ using UnityEngine.UI;
 /// <summary>暂停和结算共用的小型肖像摄影棚。仅面板开启时有额外的渲染开销。</summary>
 public sealed class WindPortrait : MonoBehaviour
 {
+    // 仅肖像副本使用这一层，UI 相机不会采入赛道上随主镜头移动的粒子。
+    private const int PortraitLayer = 30;
     private Camera lens;
     private RenderTexture image;
     private TravelerModel actor;
@@ -21,9 +23,13 @@ public sealed class WindPortrait : MonoBehaviour
             Destroy(actor.gameObject);
         }
         actor = Instantiate(outfit,lens.transform,false);
-        actor.transform.localPosition = new Vector3(-.015f,-1.074f,3.4f);
+        actor.transform.localPosition = new Vector3(.019f,-1.186f,3.4f);
         actor.transform.localRotation = Quaternion.Euler(0,159,0);
-        actor.body.shadowCastingMode = ShadowCastingMode.Off;
+        foreach (var renderer in actor.GetComponentsInChildren<Renderer>(true))
+        {
+            renderer.gameObject.layer = PortraitLayer;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+        }
         actor.Sample(TravelerMotion.Idle,0,0,0);
     }
 
@@ -35,7 +41,8 @@ public sealed class WindPortrait : MonoBehaviour
         lens.clearFlags = CameraClearFlags.SolidColor;
         lens.backgroundColor = Color.clear;
         lens.orthographic = true;
-        lens.orthographicSize = .674f;
+        lens.orthographicSize = .535f;
+        lens.cullingMask = 1 << PortraitLayer;
         lens.nearClipPlane = .2f;
         lens.farClipPlane = 6;
         lens.allowHDR = false;
@@ -78,3 +85,4 @@ public sealed class WindPortrait : MonoBehaviour
         }
     }
 }
+

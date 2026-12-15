@@ -3,67 +3,81 @@ using UnityEngine.UI;
 using Shape = WindMark.Shape;
 using static WindUI;
 
-/// <summary>暂停与结算共用本局衣装的只读肖像。</summary>
+/// <summary>暂停与结算共用旅行手记及当前衣装的只读肖像，右页根据对局状态切换操作。</summary>
 public sealed class WindPanels
 {
     public readonly GameObject view;
-    private readonly RectTransform card;
     private readonly TravelerWardrobe wardrobe;
     private readonly WindPortrait portrait;
-    private readonly Text title,outfit,score,length,record,footer,message,primaryText;
-    private readonly Button primary,again;
-    private readonly Graphic home;
-    private readonly CanvasGroup fade;
-    private float appeared;
+    private readonly Text title,outfit,score,length,record,message,primaryText;
+    private readonly Button again,home;
+    private readonly RectTransform pausedTip,finishedTip;
+    private readonly Image recordSeal;
     private bool finished;
 
     public WindPanels(Transform canvas,WindUI ui,PlayerControlScript runner)
     {
-        var scrim = Scrim(canvas,"Traveler Summary",.61f);
+        wardrobe = runner.GetComponent<TravelerWardrobe>();
+        var scrim = Scrim(canvas,"Traveler Summary",.68f);
         view = scrim.gameObject;
-        card = Panel(scrim.transform,"Travel Card",0,0,1210,782,new Color32(23,44,65,251),35).rectTransform;
-        Mark(card,Shape.Border,0,0,1180,752,Alpha(Edge,.39f),22,1.6f);
-        fade = card.gameObject.AddComponent<CanvasGroup>();
-        var left = Box(card,"Traveler",-321,0,512,702);
-        Panel(left,"Backdrop",0,0,512,700,new Color32(31,88,108,255),22,false);
-        Mark(left,Shape.Panel,0,56,488,488,new Color32(71,153,162,255));
-        Mark(left,Shape.Border,0,56,466,466,Edge);
-        Mark(left,Shape.Diamond,0,62,451,533,Alpha(Jade,.24f));
-        for(int i=-1;i<=1;i+=2)
+        var card = Paper(scrim.transform,"Travel Card",1296,824);
+        var left = Box(card,"Traveler",-311,0,516,686);
+        var binding = Print(left,WindPrint.Insert,0,0,516,686);
+        binding.name = "Backdrop";
+        Print(left,WindPrint.Sunbeam,0,79,432,432,Alpha(Jade,.48f));
+        var ring = Print(left,WindPrint.Chart,0,78,466,466,Alpha(Gold,.51f));
+        ring.gameObject.AddComponent<WindCompass>().speed = 2.6f;
+        for (int i=0;i<16;i++)
         {
-            Mark(left,Shape.Star,i*173,186-i*68,34,52,Gold);
-            Mark(left,Shape.Star,i*201,134-i*68,15,26,Cream);
+            float x = (i%2==0 ? 1 : -1)*(115+(i*23)%108);
+            float y = Mathf.Repeat(i*.618f,1)*479-224;
+            float size = 7+(i%4)*4;
+            Print(left,WindPrint.Fleur,x,y,size,size*1.37f,i%3==0 ? Gold : Cream);
         }
-        var raw = Box(left,"Portrait",0,-4,506,674).gameObject.AddComponent<RawImage>();
+        var raw = Box(left,"Portrait",0,24,462,616).gameObject.AddComponent<RawImage>();
         raw.raycastTarget = false;
         portrait = raw.gameObject.AddComponent<WindPortrait>();
-        Mark(left,Shape.Border,0,0,514,702,Edge,22);
-        var identity = Panel(left,"Outfit",0,-290,500,104,Alpha(Ink,.96f),16,false);
-        outfit = ui.Label(identity.transform,"",0,0,394,74,34,Cream);
-        wardrobe = runner.GetComponent<TravelerWardrobe>();
+        var silk = Print(left,WindPrint.Silk,0,-275,494,85);
+        silk.name = "Outfit";
+        outfit = ui.Title(silk.transform,"",0,1,382,64,36,Cream,true);
 
-        var info = Box(card,"Journey",264,0,597,690);
-        title = ui.Label(info,"",0,270,550,92,59,Cream);
-        title.fontStyle = FontStyle.Bold;
+        var info = Box(card,"Journey",265,0,585,698);
         for (int s=-1;s<=1;s+=2)
         {
-            var wing=Mark(info,Shape.Wing,197*s,268,50,50,Gold);
-            wing.transform.localScale=new Vector3(-s,1,1);
+            var flour = Print(info,WindPrint.Fold,s*206,275,134,30,Rim);
+            flour.rectTransform.localScale = new Vector3(-s,1,1);
         }
-        Rule(info,205,500,Gold);
-        Mark(info,Shape.Coin,-198,126,47,47,Gold);
-        score = ui.Label(info,"",-92,126,165,66,52,Gold);
-        Mark(info,Shape.Diamond,0,128,10,14,Edge);
-        length = ui.Label(info,"",137,126,225,67,47,Cream);
-        record = ui.Label(info,"",0,52,570,55,27,Alpha(Cream,.79f));
-        message = ui.Label(info,"",0,-15,570,60,31,Jade);
+        title = ui.Title(info,"",0,275,403,83,55,Ink);
+        Rule(info,214,520,Rim);
 
-        primary = ui.Action(info,"Primary","",0,-113,502,92,MainAction,true,38);
+        // 分数与距离各有独立宽度；屏幕变窄时先整体缩放，再适配超长纪录。
+        Mark(info,Shape.Panel,0,121,1.5f,98,Rim,0);
+        Print(info,WindPrint.Coin,-178,156,46,46);
+        ui.Label(info,"星币",-113,158,99,51,28,Bronze);
+        Print(info,WindPrint.Compass,96,156,44,44,Green);
+        ui.Label(info,"距离",160,158,99,51,28,Green);
+        score = Fit(ui.Label(info,"",-136,87,246,78,52,Ink),24);
+        length = Fit(ui.Label(info,"",132,87,246,78,48,Ink),24);
+        score.alignByGeometry = length.alignByGeometry = true;
+        score.fontStyle = length.fontStyle = FontStyle.Bold;
+        record = Fit(ui.Label(info,"",0,16,559,55,26,Muted),18);
+        message = ui.Label(info,"",0,-37,570,57,29,Green);
+        message.alignByGeometry = true;
+        recordSeal = Print(info,WindPrint.Crown,-125,-38,41,41,Bronze);
+
+        var primary = ui.Action(info,"Primary","",0,-126,502,97,MainAction,true,38);
         primaryText = primary.GetComponentInChildren<Text>();
-        again = ui.Action(info,"Retry","重新开始",-131,-219,242,79,()=>GameManager.Instance.RestartGame(),false,30);
-        var exit = ui.Action(info,"Home","返回主页",131,-219,242,79,()=>GameManager.Instance.ReturnToStartScene(),false,30);
-        home = exit.targetGraphic;
-        footer = ui.Label(info,"",0,-310,580,55,25,Alpha(Cream,.82f));
+        again = ui.Action(info,"Retry","重新开始",-131,-222,238,79,()=>GameManager.Instance.RestartGame(),false,30);
+        home = ui.Action(info,"Home","返回主页",131,-222,238,79,()=>GameManager.Instance.ReturnToStartScene(),false,30);
+
+        pausedTip = Box(info,"Pause Keys",0,-311,450,60);
+        ui.Key(pausedTip,"Esc",-130,0,74,43,22);
+        ui.Label(pausedTip,"继续",-53,2,96,46,24,Muted);
+        ui.Key(pausedTip,"R",55,0,49,43,22);
+        ui.Label(pausedTip,"重开",120,2,96,46,24,Muted);
+        finishedTip = Box(info,"Record Keys",0,-311,375,60);
+        ui.Key(finishedTip,"R",-61,0,49,43,22);
+        ui.Label(finishedTip,"快速重开",26,2,161,46,24,Muted);
         view.SetActive(false);
     }
 
@@ -73,32 +87,22 @@ public sealed class WindPanels
         finished = result;
         title.text = result ? "旅途结算" : "旅途暂歇";
         score.text = game.Coins.ToString();
-        length.text = game.Metres + " m";
-        record.text = "最高星币 " + game.BestCoins + "     最远距离 " + game.BestMetres + " m";
-        message.text = result ? (game.NewRecord ? "刷新个人纪录" : "风还在吹，再试一次吧") : "返回主页可更换衣装";
+        length.text = game.Metres+" m";
+        record.text = "最高星币 "+game.BestCoins+"     最远距离 "+game.BestMetres+" m";
+        bool newBest = result && game.NewRecord;
+        recordSeal.gameObject.SetActive(newBest);
+        message.text = result ? (newBest ? "刷新个人纪录" : "风还在吹，再试一次吧") : "返回主页可更换衣装";
+        message.color = newBest ? Bronze : Green;
         primaryText.text = result ? "再跑一局" : "继续跑酷";
-        footer.text = result ? "R  快速重开" : "Esc  继续    ·    R  重开";
         again.gameObject.SetActive(!result);
-        home.rectTransform.anchoredPosition = new Vector2(result ? 0 : 131,-219);
-        appeared = Time.unscaledTime;
+        home.targetGraphic.rectTransform.anchoredPosition = new Vector2(result ? 0 : 131,-222);
+        home.targetGraphic.rectTransform.sizeDelta = new Vector2(result ? 312 : 238,79);
+        bool keyboard = !Input.touchSupported || !Application.isMobilePlatform;
+        pausedTip.gameObject.SetActive(keyboard && !result);
+        finishedTip.gameObject.SetActive(keyboard && result);
         view.SetActive(true);
-        Dress();
-        Animate();
-    }
-
-    private void Dress()
-    {
-        if (!view.activeSelf) return;
-        outfit.text = "荧 · " + wardrobe.Current.displayName;
+        outfit.text = "荧  ·  "+wardrobe.Current.displayName;
         portrait.Dress(wardrobe.outfits[wardrobe.Index]);
-    }
-
-    public void Animate()
-    {
-        if (!view.activeSelf) return;
-        float t = Mathf.SmoothStep(0,1,(Time.unscaledTime-appeared)/.19f);
-        fade.alpha = .35f + .65f*t;
-        card.localScale = Vector3.one * ((.94f+.06f*t) * Mathf.Min(1,((RectTransform)view.transform).rect.width/1270f));
     }
 
     private void MainAction()
@@ -106,5 +110,5 @@ public sealed class WindPanels
         if (finished) GameManager.Instance.RestartGame();
         else GameManager.Instance.ResumeGame();
     }
-
 }
+

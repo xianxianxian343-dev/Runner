@@ -46,7 +46,7 @@ public static class WindDialogs
         ui.Label(account,"仅供本机试玩，请勿输入常用密码。",0,-242,660,54,25,Muted);
 
         // 加载仍使用真实异步进度。星盘只随时间转动，不参与切场景与换装判断。
-        var loading = Frame(loader.loadingPanel,254);
+        var loading = Frame(loader.loadingPanel,255);
         Wash(loading,WindWash.From.Bottom,new Color32(31,110,119,131),.91f);
         Wash(loading,WindWash.From.Top,new Color32(56,79,117,146),.83f);
         for (int i=0;i<26;i++)

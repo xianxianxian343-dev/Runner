@@ -27,11 +27,7 @@ public sealed class UIManager : MonoBehaviour
         pausePanel.SetActive(false);
     }
 
-    private void LateUpdate()
-    {
-        hud?.Tick();
-        panels?.Animate();
-    }
+    private void LateUpdate() => hud?.Tick();
 
     public void UpdateCoinText(int count)
     {
