@@ -1,97 +1,231 @@
-"""双钟楼和湖畔城墙。实际镂空的桥拱在低机位也能透出对岸和水面。"""
+"""风车城的白石双钟楼、湖畔水门与长桥。右手坐标，窗与门朝向本地 -Y。"""
 from roofs import *
+
+# 白色石灰岩的亮边、背光面与深蓝玻璃分开调色。塔尖使用天然板岩的偏紫蓝灰。
+LIME='f6e8ce'
+MARBLE='fff4db'
+BAND='d7b783'
+REVEAL='926f58'
+SLATE='30466c'
+BLUE='24375c'
+COPPER='d89545'
+AQUA='4fb9be'
+
+
+def pointed(m,x,y,z,wide,high,edge,frame=LIME,pane=BLUE,split=False):
+    """尖拱玻璃由两道弧线相接。内芯、石框和分隔线分别前后错开，留下窗洞暗边。"""
+    r=wide*.5
+    shoulder=high-min(high*.48,wide*.84)
+    def path(w,tip):
+        pts=[V((x-w,y,z)),V((x+w,y,z))]
+        for k in range(13):
+            t=(k-6)/6
+            # 两侧根部垂直，尖顶两边保留坡角。
+            pts.append(V((x-w*sin(t*pi/2),y,z+shoulder+(tip-shoulder)*
+                          (.74*cos(t*pi/2)+.26*(1-abs(t))))))
+        return pts
+    outer=path(r,high)
+    inner=path(r-edge,high-edge*1.6)
+    inner[0].z+=edge
+    inner[1].z+=edge
+    # 拱顶、侧楣和洞口内壁连成石框，窗玻璃嵌入内框。最后一道内棱负责压暗边缘。
+    pts=[]
+    colors=[]
+    for pathpoints,depth,tone in ((outer,.167,ROCK),(outer,-.081,frame),
+                                  (inner,-.063,frame),(inner,.066,REVEAL)):
+        pts.extend(p+Y*depth for p in pathpoints)
+        colors.extend([tone]*15)
+    quads=[(i*15+k,i*15+(k+1)%15,15+i*15+(k+1)%15,15+i*15+k) for i in range(3) for k in range(15)]
+    m.patch(pts,quads,colors)
+    m.panel([p-Y*.013 for p in inner],pane,GLASS)
+    if split:
+        m.box((x,y-.11,z+shoulder*.58),(.085,.11,shoulder*1.14),BAND)
+        for s in (-1,1):
+            m.beam((x,y-.11,z+shoulder*.83),(x+s*r*.73,y-.11,z+shoulder*1.05),.084,CHALK)
+        m.box((x,y-.095,z+shoulder*.56),(wide-edge*2,.09,.075),BAND)
 
 
 def spire(m,x,y,z,r,h,big=False):
-    m.lathe((x,y,z),[(0,r),(h*.09,r*.93),(h*.38,r*.51),(h,.038)],'385885',TILE,8,pi/8)
-    m.trim((x,y,z+.11),r+.035,.27,IVORY,SOLID,8)
+    """八脊尖塔。低位铺一圈小山花，尖顶以细长铜锥收口。"""
+    shape=((0,r),(.076*h,r*.95),(.266*h,r*.56),(.735*h,r*.18),(h,.037))
+    m.lathe((x,y,z),shape,SLATE,TILE,8,pi/8)
+    m.trim((x,y,z+.016),r*1.074,.18 if big else .12,MARBLE,SOLID,8)
     if big:
+        m.trim((x,y,z+.78),r*.991,.18,COPPER,GOLD,8)
         for j in range(8):
             a=pi/8+j*pi/4
-            pts=[V((x,y,z))+circle(a,k*r+.03)+Z*h*t for k,t in ((.97,.02),(.52,.38),(0,1))]
-            for p,q in zip(pts,pts[1:]):
-                m.beam(p,q,.111,CREAM)
-        m.trim((x,y,z+h*.37),r*.53,.132,BRASS,GOLD,8)
-        peak(m,x,y,z+h-.06,1.71,.82)
+            edges=[V((x,y,z))+circle(a,radius+.013)+Z*height for height,radius in shape]
+            for p,q in zip(edges,edges[1:]):
+                m.beam(p,q,.091,BRASS,GOLD)
+            with m.at((x,y,z),j*45):
+                # 屋檐上的小尖窗打破纯色大坡面。
+                if j%2==0:
+                    top=V((0,-r*.47,h*.32))
+                    u,v=(V((s*.69,-r*.924,.87)) for s in (-1,1))
+                    m.panel([u,v,top],BAND)
+                    m.panel([u*.88-Y*.41+Z*.35,v*.88-Y*.41+Z*.35,top-Y*.28-Z*.09],BLUE)
+                    m.beam(u-Y*.21,top-Y*.36,.135,MARBLE)
+                    m.beam(v-Y*.21,top-Y*.36,.135,MARBLE)
+        m.trim((x,y,z+h*.27),r*.589,.105,BRASS,GOLD,8)
+        peak(m,x,y,z+h-.068,1.79,.84)
     else:
-        m.ball((x,y,z+h),.115,SUNNY,GOLD,5,2)
+        m.ball((x,y,z+h),.116,BRASS,GOLD,7,3)
+
+
+def bell(m):
+    """钟口的下翻唇边、钟舌与箍带，在镂空钟楼内也能从两侧看见。"""
+    m.beam((-1.36,0,18.57),(1.36,0,18.57),.19,DARK,OAK)
+    m.tube((0,0,17.94),(0,0,18.62),.115,BROWN,OAK,n=8)
+    m.lathe((0,0,16.93),[(0,.94),(.14,.94),(.29,.72),(.84,.55),(1.10,.48),(1.23,.17)],
+            COPPER,GOLD,16)
+    m.ball((0,0,16.82),.184,DARK,OAK,10,4)
+    for h,r in ((17.12,.92),(17.64,.62)):
+        m.trim((0,0,h),r,.079,SUNNY,GOLD)
 
 
 def belfry(m):
-    """带露台、尖窗、束柱和四个角塔的钟楼。"""
-    m.box((0,0,7.35),(4.04,4.25,16.88),CREAM,BRICK)
-    for h in (2.41,6.13,10.37,12.52,15.71):
-        m.box((0,0,h),(4.49,4.61,.25),IVORY,BRICK)
-        m.box((0,0,h+.18),(4.43,4.55,.126),TAN,BRICK)
+    """钟房底板以上四面敞开，短拱板沿圆弧填至檐下，四角束柱支撑尖顶。"""
+    m.box((0,0,7.51),(4.51,4.56,16.8),LIME,BRICK)
+    for height in (1.2,5.51,10.88,14.36,15.91,19.41):
+        m.box((0,0,height-.12),(4.71,4.76,.34),BAND)
+        m.box((0,0,height+.085),(4.92,4.94,.19),MARBLE)
+    for j in range(4):
+        with m.at((0,0,0),j*90):
+            for x in (-.709,.709):
+                if j!=2:
+                    pointed(m,x,-2.326,5.87,1.41,4.46,.128,ROCK,'306489',True)
+                    pointed(m,x,-2.326,11.18,1.31,2.98,.13,ROCK,'273d6d',True)
+            if j!=2:
+                pointed(m,0,-2.326,1.52,1.87,3.56,.15,ROCK,BLUE,True)
+            for k in range(-2,3):
+                x=k*.56
+                m.box((x,-2.32,15.06),(.385,.18,.59),BLUE,GLASS)
+                m.box((x,-2.37,14.718),(.44,.285,.124),MARBLE)
+            # 双柱与边带围出钟房。尖顶下的空隙用拱券封口，钟本身保留轮廓。
+            for s in (-1,1):
+                m.box((s*1.582,-2.04,17.66),(.57,.42,3.46),LIME,BRICK)
+                m.box((s*1.322,-2.326,17.03),(.239,.285,2.22),MARBLE)
+                m.box((s*1.321,-2.34,18.17),(.48,.38,.214),BAND)
+            for k in range(12):
+                a,b=(pi*i/12 for i in (k,k+1))
+                def arc(t):
+                    return V((1.21*cos(t),-2.187,18.16+.864*sin(t)))
+                p,q=arc(a),arc(b)
+                m.panel([p,p+Z*(19.27-p.z),q+Z*(19.27-q.z),q],LIME)
+                m.beam(p-Y*.172,q-Y*.172,.16,BAND)
+            with m.at((2.17,-2.07,0)):
+                m.box((0,0,7.94),(.76,.95,17.14),ROCK,BRICK)
+                m.box((.055,-.29,8.23),(.376,.718,17.46),MARBLE)
+                for level in (5.798,11.15,16.17,19.07):
+                    m.box((0,-.04,level),(.915,1.103,.25),MARBLE)
+                    m.box((0,-.03,level-.19),(.865,1.06,.121),BAND)
+                m.lathe((0,-.07,0),[(16.23,.42),(19.02,.398),(19.51,.474)],MARBLE,BRICK,8)
+                spire(m,0,-.07,19.49,.53,3.71)
+    bell(m)
+    m.lathe((0,0,19.49),[(0,2.41),(.40,2.56),(.73,2.56)],BAND,BRICK,8,pi/8)
+    spire(m,0,0,20.19,2.68,9.42,True)
+
+
+def rosette(m,x,y,z,r):
+    """十二瓣玫瑰窗。主放射线与小花瓣分组，前后层按石框、铅条、彩玻璃错开。"""
+    o=V((x,y,z))
+    m.tube(o,o+Y*.319,r+.09,BLUE,GLASS,n=48)
+    for j in range(48):
+        a,b=TAU*j/48,TAU*(j+1)/48
+        for radius,depth,wide,col in ((r+.18,.094,.294,BAND),(r-.016,.186,.148,MARBLE),
+                                     (r-.327,.154,.107,COPPER),(r*.245,.191,.132,CHALK)):
+            m.beam(o+ring(a,radius)-Y*depth,o+ring(b,radius)-Y*depth,wide,col)
+        if j%4:continue
+        t=a+pi/12
+        # 窗芯色块由下向上过渡。内圈的明亮叶片勾出风轮图案。
+        p=o-Y*.068
+        color=(AQUA,'527fbd','d89447','458eb4')[(j//4)%4]
+        shadow=('255771','244471','9f5256','2a4675')[(j//4)%4]
+        petal=[p+ring(t,.205*r),p+ring(t-.223,.607*r),p+ring(t-.169,.736*r),
+               p+ring(t,.856*r),p+ring(t+.169,.736*r),p+ring(t+.223,.607*r)]
+        m.patch(petal+[q+Y*.092 for q in petal],[(0,1,2,3,4,5)]+
+                [(k,k+6,(k+1)%6+6,(k+1)%6) for k in range(6)],
+                [GLINT,color,shadow,color,shadow,color]+[BLUE]*6,GLASS)
+        m.panel([p+ring(t,.26*r)-Y*.08,p+ring(t-.118,.55*r)-Y*.08,p+ring(t,.707*r)-Y*.08,
+                 p+ring(t+.118,.55*r)-Y*.08],[SUNNY,GLINT,CHALK,GLINT],GLASS)
+        u=o-Y*.214
+        joint=u+ring(a,.657*r)
+        m.beam(u+ring(a,.249*r),joint,.117,MARBLE)
+        for s in (-1,1):
+            m.beam(joint,u+ring(a+s*.258,.869*r),.101,MARBLE)
+        m.ball(o+ring(a,r-.187)-Y*.167,.112,SUNNY,GOLD,6,3)
+    m.ball(o-Y*.25,(.496,.211,.496),BRASS,GOLD,12,4)
+    m.tube(o-Y*.432,o-Y*.51,.235,IVORY,GOLD,n=8)
+
+
+def nave(m):
+    """前墙在 Y=-6.17。中殿屋架沿柱列向后延伸，绝不伸入正面的玫瑰窗。"""
+    depth0,depth1=-5.94,18.64
+    mid=(depth0+depth1)*.5
+    depth=depth1-depth0
+    a,h,apex=4.21,12.49,17.16
+    m.box((0,mid,6.01),(2*a,depth,12.96),LIME,BRICK)
+    m.box((0,8.31,3.42),(18.57,20.22,7.73),ROCK,BRICK)
+    m.box((0,6.95,.32),(22.13,27.51,1.76),BAND,BRICK)
+    # 屋顶只有两条长坡和一根正脊。端墙完全由山花封闭，山花正面没有木构檩条。
+    for s in (-1,1):
+        x=s*(a+.12)
+        m.panel([(x,depth0,h),(x,depth1,h),(0,depth1,apex),(0,depth0,apex)],
+                SLATE,TILE)
+        m.box((x,mid,h-.12),(.312,depth,.31),BAND)
+        m.panel([(s*a,-1.73,9.77),(s*a,18.37,9.77),(s*9.56,18.37,7.24),
+                 (s*9.56,-1.73,7.24)],SLATE,TILE)
+        for k in range(7):
+            y=-1.44+3.23*k
+            m.beam((x,y,h+.055),(0,y,apex+.055),.14,'8497af')
+            m.beam((s*4.18,y,11.8),(s*9.81,y,7.713),.386,MARBLE)
+            m.beam((s*4.18,y,10.48),(s*9.66,y,7.423),.272,BAND)
+            m.box((9.91*s,y,3.96),(1.36,1.16,8.67),LIME,BRICK)
+            m.box((9.91*s,y,8.37),(1.466,1.38,.24),MARBLE)
+            spire(m,9.91*s,y,8.41,.659,3.48)
+            if k<6:
+                with m.at((s*4.296,y+1.61,9.77),s*90):
+                    pointed(m,0,0,.12,1.7,2.44,.142,IVORY,BLUE,True)
+                with m.at((s*9.361,y+1.61,1.41),s*90):
+                    pointed(m,0,0,.12,1.87,5.345,.176,LIME,'4982a3',True)
+    m.panel([(a,depth1,h),(-a,depth1,h),(0,depth1,apex)],LIME,BRICK)
+    m.box((0,mid,apex+.08),(.28,depth+.15,.19),COPPER,GOLD)
+
+
+def facade(m):
+    y=-6.17
+    # 一整面山花从正门向上收尖，墙后才是屋架。正面保留完整的彩窗圆周。
+    m.box((0,y+.16,6.07),(8.49,.32,12.79),LIME,BRICK)
+    m.patch([V((x,yy,z))for yy in (y,y+.56)for x,z in ((-4.245,12.45),(4.245,12.45),(0,17.28))],
+            ((0,1,2),(5,4,3),(0,2,5,3),(2,1,4,5),(1,0,3,4)),LIME,BRICK)
+    for s in (-1,1):
+        m.beam((s*4.42,y-.18,12.27),(0,y-.18,17.42),.325,MARBLE)
+        m.beam((s*4.05,y-.24,12.16),(0,y-.24,16.82),.148,BAND)
+        x=s*3.83
+        m.box((x,y-.28,6.44),(.632,.816,13.17),LIME,BRICK)
+        m.box((x,y-.56,7.08),(.331,.613,11.84),MARBLE)
+        m.box((x,y-.35,12.96),(.834,.936,.363),BAND)
+        spire(m,x,y-.37,13.21,.455,2.52)
+        pointed(m,s*2.91,y-.056,1.18,1.3,4.92,.146,BAND,'345270',True)
+    for k in range(-2,3):
+        pointed(m,k*.644,y-.079,13.79,.514,2.211-.433*abs(k),.083,MARBLE,BLUE)
     for k in range(4):
-        with m.at((0,0,0),k*90):
-            for x in (-.7,.7):
-                arch(m,(x,-2.18,6.46),1.21,3.83,.149,ROCK,NAVY,True,1,.46)
-                arch(m,(x,-2.18,12.83),1.17,2.61,.125,IVORY,DEEP,True,1,.38)
-            if k!=2:
-                arch(m,(0,-2.18,2.81),1.62,3.05,.21,ROCK,'47768e',True,1,.55)
-            m.box((0,-2.2,11.54),(2.74,.23,.89),IVORY,BRICK)
-            for i in range(4):
-                m.box((i*.65-1,-2.36,11.54),(.33,.12,.48),STONE_BLUE,GLASS)
-            with m.at((1.86,-2.15,0)):
-                m.box((0,0,6.75),(.78,1.19,15.6),ROCK,BRICK)
-                m.box((0,-.39,6.92),(.42,.61,15.97),CHALK)
-                m.box((0,-.21,13.10),(.87,1.14,.43),IVORY)
-                m.lathe((0,0,0),[(13.14,.41),(16.33,.39),(16.68,.48)],CHALK,BRICK,6)
-                spire(m,0,0,16.62,.5,3.12)
-    m.lathe((0,0,15.81),[(0,2.43),(2.03,2.09),(2.20,2.47)],IVORY,BRICK,8,pi/8)
-    for j in range(8):
-        with m.at((0,0,0),45*j):
-            arch(m,(0,-2.14,16.04),1.03,1.62,.14,ROCK,DEEP,False,0,.2)
-    spire(m,0,0,17.98,2.46,8.45,True)
+        m.box((0,y-.651-k*.408,.874-k*.246),(5.616+k*.612,1.97,.3),MARBLE,BRICK)
+    pointed(m,0,y-.105,.925,4.66,6.32,.404,BAND,BLUE)
+    pointed(m,0,y-.289,.998,3.57,5.132,.238,LIME,'513436',True)
+    m.box((0,y-.705,7.154),(6.94,.637,.15),BAND)
+    m.box((0,y-.714,7.292),(7.12,.738,.168),MARBLE)
+    rosette(m,0,y-.254,10.62,2.794)
+    peak(m,0,y,17.34,1.97,1.12)
 
 
-STONE_BLUE='6086a2'
-
-
-def cathedral(point=(-28.8,126,12.65),yaw=-7,scale=.93):
+def cathedral(point=(-28.8,126,12.85),yaw=-7,scale=.979):
     m=Form('Basilica')
     with m.at(point,yaw,scale):
-        m.box((0,7.3,4.44),(17.4,22.5,9.6),CREAM,BRICK)
-        m.box((0,7.3,2.93),(21.6,17,6.76),ROCK,BRICK)
-        m.box((0,7.12,.37),(23,24.4,1.96),IVORY,BRICK)
-        # 高耸的深青屋脊，立面配置对称的窗花和飞扶壁。
-        pitched(m,13.36,22.26,9.16,6.16,IVORY,TAN,NAVY,False)
-        for j in range(7):
-            y=-3+j*3.39
-            for s in (-1,1):
-                m.beam((6.81*s,y,9.24),(0,y,15.45),.135,'8796ad')
-                if j>0:
-                    m.beam((8.16*s,y,9.47),(11.27*s,y,6.14),.47,IVORY)
-                    m.box((10.65*s,y,3.75),(.96,1.12,7.61),CREAM,BRICK)
-                    m.box((10.66*s,y,7.36),(1.16,1.3,.45),IVORY)
-                    spire(m,10.65*s,y,7.51,.52,2.72)
-        for x in (-6.03,6.03):
-            with m.at((x,-4.06,0)): belfry(m)
-        # 正面玫瑰窗由两重石环和十二片蓝绿花瓣拼成。
-        with m.at((0,-5.28,0)):
-            m.panel([(-4.45,0,6),(4.45,0,6),(0,0,15.14)],IVORY,BRICK)
-            for s in (-1,1):
-                m.beam((s*4.17,-.22,7.93),(0,-.22,15.17),.36,CHALK)
-                m.beam((s*4.17,-.26,6.74),(0,-.26,14.18),.137,TAN)
-                arch(m,(s*2.91,-.11,2.37),1.31,4.23,.14,TAN,STONE_BLUE,True,1,.74)
-            m.box((0,0,3.93),(9.01,.69,8.16),IVORY,BRICK)
-            arch(m,(0,-.39,.73),3.87,6,.37,TAN,DEEP,False,1,1.32)
-            arch(m,(0,-.55,1.01),2.58,4.13,.25,CREAM,BROWN,False,1,.55)
-            rosette=V((0,-.43,8.96))
-            m.tube(rosette,rosette+Y*.35,2.38,'406488',GLASS,n=32)
-            for j in range(24):
-                a,b=j*TAU/24,(j+1)*TAU/24
-                for r in (1.99,2.38):
-                    m.beam(rosette+ring(a,r),rosette+ring(b,r),.156,ROCK)
-                if not j%2:
-                    p=rosette-Y*.085
-                    m.beam(p+ring(a,.25),p+ring(a,2.12),.11,CHALK)
-                    m.panel([p+ring(a+.26,.42),p+ring(a+.11,1.43),p+ring(a+.26,1.95),p+ring(a+.41,1.43)],
-                            (GLINT,MINT,SUNNY)[(j//2)%3],GLASS)
-            m.ball(rosette-Y*.14,.47,BRASS,GOLD,12,4)
-            arch(m,(0,-.26,11.83),.61,1.28,.08,ROCK,DEEP,False,0,.26)
-            peak(m,0,0,15.02,2.03,.86)
+        nave(m)
+        facade(m)
+        for s in (-1,1):
+            with m.at((s*6.58,-4.37,0)):belfry(m)
     return m
 
 

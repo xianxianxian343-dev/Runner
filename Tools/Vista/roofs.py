@@ -253,7 +253,7 @@ def mill(loc,yaw=16,scale=1.0,name='Dawn',detail=True):
             along,edge=ring(angle),ring(angle-pi/2)
             def pt(u,v,d=0):
                 return along*u+edge*v+Y*d
-            sails.beam(pt(.1,0),pt(9.52,0),.25,BROWN,OAK)
+            sails.beam(pt(.68,0),pt(9.52,0),.25,BROWN,OAK)
             sails.beam(pt(1.61,-.38),pt(9.33,-1.73),.13,TAN,OAK)
             sails.beam(pt(1.61,.28),pt(9.33,.77),.13,TAN,OAK)
             # 共用缝边顶点，按两根边骨之间的面片鼓出帆布。木条下的顶点固定。
@@ -289,8 +289,8 @@ def mill(loc,yaw=16,scale=1.0,name='Dawn',detail=True):
             # 承力木梁顶端覆铜，根部用两层榫箍夹持。
             for u in (1.11,1.42,9.4):
                 sails.beam(pt(u-.06,0,-.02),pt(u+.06,0,-.02),.31,BRASS,GOLD)
-            sails.beam(pt(.53,0,-.04),pt(1.53,.24,-.04),.115,WOOD,OAK)
-            sails.beam(pt(.53,0,-.04),pt(1.53,-.29,-.04),.115,WOOD,OAK)
+            sails.beam(pt(.68,.092,-.04),pt(1.63,.25,-.04),.115,WOOD,OAK)
+            sails.beam(pt(.68,-.095,-.04),pt(1.63,-.365,-.04),.115,WOOD,OAK)
         sails.tube((0,-.36,0),(0,.32,0),.78,BEAM,OAK,n=16)
         sails.tube((0,-.52,0),(0,-.34,0),.59,BRASS,GOLD,n=24)
         sails.tube((0,-.59,0),(0,-.51,0),.466,'303f52',OAK,n=24)
