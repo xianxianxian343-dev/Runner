@@ -144,7 +144,7 @@ MonoBehaviour:
   moveSpeed: 6
   activationDistance: 42
   despawnBehindDistance: 15
-  wheelSpinSpeed: 360
+  wheelRadius: 0.42
   wheelsFront: {fileID: 1864473919143906767}
   wheelsRear: {fileID: 6695506299594054589}
 --- !u!4 &6695506299594054589 stripped

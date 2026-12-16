@@ -18,8 +18,8 @@ public class MovingCarriage : MonoBehaviour
     [Min(0f)] public float despawnBehindDistance = 15f;
 
     [Header("车轮设置")]
-    [Tooltip("车轮滚动角速度（度/秒）")]
-    public float wheelSpinSpeed = 360f;
+    [Tooltip("车轮在场景中的滚动半径（米）")]
+    [Min(.02f)] public float wheelRadius = .42f;
 
     [Tooltip("前轮子物体（留空时自动查找 Wheels_Front）")]
     public Transform wheelsFront;
@@ -127,11 +127,10 @@ public class MovingCarriage : MonoBehaviour
             return;
         }
 
-        // 沿世界 -Z 方向迎面驶向玩家
-        transform.position += Vector3.back * (moveSpeed * Time.deltaTime);
-
-        // 车轮绕本地 X 轴（车轴）负方向旋转，在左手坐标系中使轮顶朝 -Z 向前滚动
-        float spinAngle = -wheelSpinSpeed * Time.deltaTime;
+        // 轮缘弧长等于车轴平移量。按路程算旋转，变速或减帧时车轮不会在路上滑动。
+        float distance = moveSpeed * Time.deltaTime;
+        transform.position += Vector3.back * distance;
+        float spinAngle = -distance / Mathf.Max(.02f, wheelRadius) * Mathf.Rad2Deg;
         if (wheelsFront != null)
         {
             wheelsFront.Rotate(Vector3.right, spinAngle, Space.Self);
