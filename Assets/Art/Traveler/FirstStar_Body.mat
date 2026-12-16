@@ -31,6 +31,7 @@ Material:
     m_Floats:
     - _Fill: 0.1
     - _Rim: 0.16
+    - _SkinWarmth: 0.94
     - _Width: 0.0022
     m_Colors:
     - _Ink: {r: 0.24499995, g: 0.15999997, b: 0.23499995, a: 1}

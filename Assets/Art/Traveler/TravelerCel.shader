@@ -10,6 +10,7 @@ Shader "Mondstadt/TravelerCel"
         [HideInInspector] _PalmLight ("星核位置",Vector) = (0,0,0,0)
         [HideInInspector] _PalmColor ("星光色",Color) = (0,0,0,1)
         _Fill ("面部补光", Range(0,1)) = 0
+        _SkinWarmth ("肤色暖度", Range(0,1)) = 0
     }
     SubShader
     {
@@ -21,7 +22,7 @@ Shader "Mondstadt/TravelerCel"
             half4 _ShadeColor, _Ink;
             float4 _PalmLight;
             half4 _PalmColor;
-            half _Width, _Rim, _Fill;
+            half _Width, _Rim, _Fill, _SkinWarmth;
         CBUFFER_END
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
@@ -73,14 +74,23 @@ Shader "Mondstadt/TravelerCel"
                 half ndl = dot(n, sun.direction);
                 half light = .77h * smoothstep(-.23h, -.13h, ndl) + .23h * smoothstep(.42h, .55h, ndl);
                 half3 lit = baseColor * lerp(_ShadeColor.rgb, half3(1.02h,1.01h,.99h), lerp(light,1.0h,_Fill));
+                // 初生之星的指尖、脸颊与肩部共用暖白底色。在线性空间筛去中性衣料、金饰和暗部。
+                // 只让指定材质参与，头发和另一套衣装保持原画色彩。
+                half skin = _SkinWarmth * smoothstep(.62h, .88h, baseColor.r)
+                    * smoothstep(.03h, .084h, baseColor.r - baseColor.g)
+                    * smoothstep(.02h, .089h, baseColor.g - baseColor.b)
+                    * smoothstep(.28h, .51h, baseColor.b);
+                half3 warmth = lerp(half3(1.0h, .74h, .71h), half3(.948h, .81h, .78h), saturate(.5h * ndl + .62h));
+                lit *= lerp(half3(1,1,1), warmth, skin);
                 half rim = smoothstep(.58h, .94h, 1.0h - saturate(dot(n, view)));
-                lit += _Rim * rim * saturate(ndl + .32h) * half3(.94h,.83h,.58h);
+                lit += _Rim * rim * (1.0h - .65h * skin) * saturate(ndl + .32h) * half3(.94h,.83h,.58h);
                 // 角色展示时星核给指尖和袖口一点反光，进跑道后强度为零。
                 if (_PalmLight.w>0)
                 {
                     float3 fromHand=_PalmLight.xyz-i.positionWS;
                     half nearGlow=saturate(1-dot(fromHand,fromHand)*38.);
-                    lit+=_PalmColor.rgb*(.32h*nearGlow*nearGlow*_PalmLight.w);
+                    // 星核最亮时也保留手指明暗和血色，袖口、饰边仍完整接收青色反射。
+                    lit += _PalmColor.rgb * (.32h * nearGlow * nearGlow * _PalmLight.w * (1.0h - .88h * skin));
                 }
                 return half4(MixFog(lit, i.fog),1);
             }
