@@ -23,6 +23,7 @@ public sealed class WindTitle : MonoBehaviour
     private WindUI ui;
     private FieldGuide guide;
     private FestivalShop shop;
+    private CommissionJournal journal;
     private FestivalLedger ledger;
     private const float FootX = .734f;
 
@@ -49,7 +50,8 @@ public sealed class WindTitle : MonoBehaviour
         turntable.Initialize(stage,wardrobe,lookout);
 
         ledger = FestivalLedger.Load();
-        front = new WindFront(ui,root,wardrobe,settings,login,loader,StartRun,()=>guide.Open(),ledger,()=>shop.Open(),FootX);
+        front = new WindFront(ui,root,wardrobe,settings,login,loader,StartRun,()=>guide.Open(),ledger,()=>shop.Open(),()=>journal.Open(),FootX);
+        journal = new CommissionJournal(ui,root,ledger);
         shop = new FestivalShop(ui,root,ledger);
         guide = new FieldGuide(ui,root,StartRun);
         WindDialogs.Style(ui, settings, login, loader);
@@ -111,7 +113,7 @@ public sealed class WindTitle : MonoBehaviour
             p.localEulerAngles = new Vector3(0,0,24+Mathf.Cos(a)*31);
             p.localScale = Vector3.one*(.67f+.32f*Mathf.Cos(a*.8f));
         }
-        if (shop.Tick()) return;
+        if (shop.Tick() || journal.Tick()) return;
         if (guide.screen.activeSelf)
         {
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.H)) guide.Close();
@@ -132,6 +134,7 @@ public sealed class WindTitle : MonoBehaviour
             return;
         }
         if(Input.GetKeyDown(KeyCode.H)) { guide.Open(); return; }
+        if(Input.GetKeyDown(KeyCode.J)) { journal.Open(); return; }
         if(Input.GetKeyDown(KeyCode.B)) { shop.Open(); return; }
         if(Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.Q)) wardrobe.Cycle(-1);
         else if(Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Tab)) wardrobe.Cycle(1);
@@ -142,7 +145,7 @@ public sealed class WindTitle : MonoBehaviour
     {
         // 统一在键盘和鼠标响应后判断弹页状态，从指南直接出发时只响出发声。
         if (loader.loadingPanel.activeSelf) return;
-        bool shown = shop.Visible || guide.screen.activeSelf || settings.settingsPanel.activeSelf || login.loginPanel.activeSelf;
+        bool shown = shop.Visible || journal.Visible || guide.screen.activeSelf || settings.settingsPanel.activeSelf || login.loginPanel.activeSelf;
         if (pageOpen == shown) return;
         pageOpen = shown;
         if (AudioManager.Instance) AudioManager.Instance.TurnPage(shown);

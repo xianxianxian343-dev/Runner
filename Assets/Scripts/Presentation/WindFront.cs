@@ -21,7 +21,7 @@ public sealed class WindFront
 
     public WindFront(WindUI style,RectTransform root,TravelerWardrobe actor,SettingsManager settings,
                      LoginManager login,SceneLoadManager loader,UnityAction start,UnityAction help,
-                     FestivalLedger book,UnityAction shop,float actorX=.734f)
+                     FestivalLedger book,UnityAction shop,UnityAction journal,float actorX=.734f)
     {
         ui = style;
         wardrobe = actor;
@@ -52,14 +52,20 @@ public sealed class WindFront
             ui.Label(identity,"快速出发",49,-288,154,45,25,Cream,true);
         }
 
-        var store=Print(identity,WindPrint.Silk,0,-393,443,84);
+        var store=Print(identity,WindPrint.Silk,-145,-393,352,84);
         store.name="Market";
         Click(store,shop);
-        FestivalIcons.Draw(store.transform,FestivalArt.Market,-143,1,78);
-        ui.Title(store.transform,"商店",-64,0,92,49,30,Cream,true);
-        if (!touch) ui.Key(store.transform,"B",0,0,36,35,21);
-        FestivalIcons.Draw(store.transform,FestivalArt.Mark,66,1,53);
-        balance=Fit(ui.Label(store.transform,"",131,1,87,43,27,Gold,true),15);
+        FestivalIcons.Draw(store.transform,FestivalArt.Market,-111,1,63);
+        ui.Title(store.transform,"商店",-47,0,73,49,27,Cream,true);
+        if (!touch) ui.Key(store.transform,"B",7,0,34,33,20);
+        FestivalIcons.Draw(store.transform,FestivalArt.Mark,54,1,40);
+        balance=Fit(ui.Label(store.transform,"",106,1,67,43,24,Gold,true),13);
+        var diary=Print(identity,WindPrint.Silk,179,-393,286,84);
+        diary.name="Open Journal";
+        Click(diary,journal);
+        FestivalIcons.Draw(diary.transform,FestivalArt.Diary,-76,0,65);
+        ui.Title(diary.transform,"委托簿",touch ? 22 : 7,0,112,48,27,Cream,true);
+        if (!touch) ui.Key(diary.transform,"J",74,0,34,33,20);
 
         // 菜单贴右上角呈书签形。窄屏等比收拢，避让右侧近景的头发和手势。
         top = Box(root,"Options",0,0,0,0,1,1);
