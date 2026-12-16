@@ -186,16 +186,7 @@ public sealed class WindHud
         {
             metres = current;
             distance.text = metres + " m";
-            // 仅在开局显示，不拦截触控。
-            string line = metres < 8 ? (touch ? "左右滑动    切换车道" : "A / D    左右换道") :
-                          metres < 19 ? (touch ? "上滑    跳过矮栏" : "空格    跳过矮栏") :
-                          metres < 31 ? (touch ? "下滑    翻滚穿过低门" : "S    翻滚穿过低门") :
-                          metres < 44 ? (touch ? "点击破风    撞开障碍" : "Shift    破风撞开障碍") :
-                          metres < 58 ? (touch ? "攒满 24 点    点击展翼" : "攒满 24 点    按 F 展翼") : null;
-            var game=GameManager.Instance;
-            if (game && game.Practicing)
-                line=metres<20 ? "练习    ·    "+WindCommission.Info(game.Exercise).Name : null;
-            if (glider && glider.Flying) line = null;
+            string line = OpeningTip();
             if (hint!=line)
             {
                 guidePlate.gameObject.SetActive(line!=null);
@@ -211,6 +202,33 @@ public sealed class WindHud
         }
         coinMark.rectTransform.localScale = Vector3.one*(1+.16f*Mathf.Clamp01(1-(Time.time-pickupTime)*6));
         TickCaptions();
+    }
+
+    // 出生点 z=1，矮栏与低门中心分别在 19、31 米。两个动作都随里程缩放，
+    // 先预告，再在有效的按键窗口亮金，避免玩家一见提示就按、到障碍前已落地或站起。
+    private string OpeningTip()
+    {
+        guide.color = Cream;
+        if (metres>=58 || glider && (glider.Flying || glider.Rushing)) return null;
+        var game=GameManager.Instance;
+        if (game && game.Practicing)
+            return metres<20 ? "练习    ·    "+WindCommission.Info(game.Exercise).Name : null;
+        if (metres<8) return touch ? "左右滑动    切换车道" : "A / D    左右换道";
+        if (metres<31)
+        {
+            if (player.Lane!=0) return "从侧道绕行";
+            if (metres<13) return "前方矮栏    准备跳跃";
+            if (metres>=19 && metres<25) return "前方低门    准备翻滚";
+            guide.color = Gold;
+            if (metres<19) return touch ? "现在上滑    跳过矮栏" : "空格    跳过矮栏";
+            return touch ? "现在下滑    翻滚穿过低门" : "S    翻滚穿过低门";
+        }
+        if (metres<44)
+        {
+            if (glider && !glider.RushReady) return "集齐 12 点能量可破风";
+            return touch ? "点击破风    撞开障碍" : "Shift    破风撞开障碍";
+        }
+        return touch ? "攒满 24 点    点击展翼" : "攒满 24 点    按 F 展翼";
     }
 
     private void TickCaptions()
