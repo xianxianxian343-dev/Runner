@@ -1,0 +1,29 @@
+// 枚举顺序来自 Tools/Interface/festival.cjs，游戏内徽章及路标共用。
+public enum FestivalArt
+{
+    Mark,
+    Market,
+    Diary,
+    Pin,
+    Chime,
+    Plume,
+    Compass,
+    Dusk,
+    Lilac,
+    Frost,
+    Letter,
+    Peal,
+    Parade,
+    Firefly,
+    Updraft,
+    Blossom,
+    Fall,
+    Gate,
+    Crystal,
+    Post,
+    Rush,
+    Grape,
+    Perfect,
+    Closed,
+    Token
+}

@@ -9,7 +9,7 @@ public sealed class WindPanels
     public readonly GameObject view;
     private readonly TravelerWardrobe wardrobe;
     private readonly WindPortrait portrait;
-    private readonly Text title,outfit,score,length,record,message,primaryText;
+    private readonly Text title,outfit,score,length,seals,record,message,primaryText;
     private readonly Button again,home;
     private readonly RectTransform pausedTip,finishedTip;
     private readonly Image recordSeal;
@@ -51,15 +51,18 @@ public sealed class WindPanels
         Rule(info,214,520,Rim);
 
         // 分数与距离各有独立宽度；屏幕变窄时先整体缩放，再适配超长纪录。
-        Mark(info,Shape.Panel,0,121,1.5f,98,Rim,0);
-        Print(info,WindPrint.Coin,-178,156,46,46);
-        ui.Label(info,"星币",-113,158,99,51,28,Bronze);
-        Print(info,WindPrint.Compass,96,156,44,44,Green);
-        ui.Label(info,"距离",160,158,99,51,28,Green);
-        score = Fit(ui.Label(info,"",-136,87,246,78,52,Ink),24);
-        length = Fit(ui.Label(info,"",132,87,246,78,48,Ink),24);
-        score.alignByGeometry = length.alignByGeometry = true;
-        score.fontStyle = length.fontStyle = FontStyle.Bold;
+        for (int s=-1;s<=1;s+=2) Mark(info,Shape.Panel,s*96,121,1.5f,94,Rim,0);
+        Print(info,WindPrint.Coin,-228,156,43,43);
+        ui.Label(info,"星币",-169,158,93,51,27,Bronze);
+        Print(info,WindPrint.Compass,-36,156,42,42,Green);
+        ui.Label(info,"距离",23,158,93,51,27,Green);
+        FestivalIcons.Draw(info,FestivalArt.Mark,156,156,52);
+        ui.Label(info,"风印",215,158,93,51,27,Green);
+        score = Fit(ui.Label(info,"",-192,87,174,76,46,Ink),20);
+        length = Fit(ui.Label(info,"",0,87,181,76,44,Ink),20);
+        seals = Fit(ui.Label(info,"",192,87,174,76,46,Green),20);
+        score.alignByGeometry = length.alignByGeometry = seals.alignByGeometry = true;
+        score.fontStyle = length.fontStyle = seals.fontStyle = FontStyle.Bold;
         record = Fit(ui.Label(info,"",0,16,559,55,26,Muted),18);
         message = ui.Label(info,"",0,-37,570,57,29,Green);
         message.alignByGeometry = true;
@@ -91,6 +94,7 @@ public sealed class WindPanels
         finished = result;
         title.text = result ? "旅途结算" : "旅途暂歇";
         score.text = game.Coins.ToString();
+        seals.text = "+"+game.Seals;
         length.text = game.Metres+" m";
         record.text = "最高星币 "+game.BestCoins+"     最远距离 "+game.BestMetres+" m";
         bool newBest = result && game.NewRecord;

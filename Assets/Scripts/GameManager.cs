@@ -16,11 +16,14 @@ public sealed class GameManager : MonoBehaviour
     public bool NewRecord { get; private set; }
     public PlayerControlScript Player { get; private set; }
     public WindBlessings Blessings { get; private set; }
-    private bool leaving;
+    public FestivalLedger Ledger { get; private set; }
+    public int Seals => Coins / FestivalLedger.Rate;
+    private bool leaving, settled;
 
     private void Awake()
     {
         Instance = this;
+        Ledger = FestivalLedger.Load();
         Time.timeScale = 1;
         Application.targetFrameRate = 120;
         AudioListener.volume = PlayerPrefs.GetFloat(SettingsManager.VOLUME_KEY,1);
@@ -112,8 +115,17 @@ public sealed class GameManager : MonoBehaviour
         SceneManager.LoadScene(scene);
     }
 
+    private void OnApplicationQuit()
+    {
+        if (Instance == this) SaveRecords();
+    }
+
     private void SaveRecords()
     {
+        // 失败、重开、返回主页或退出程序均结束本局。即使未破纪录也结算，且只入账一次。
+        if (settled) return;
+        settled = true;
+        Ledger.Deposit(Seals);
         if (Coins <= BestCoins && Metres <= BestMetres) return;
         NewRecord = true;
         BestCoins = Mathf.Max(BestCoins,Coins);
