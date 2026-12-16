@@ -153,15 +153,8 @@ Shader "Mondstadt/Wilds/Windland"
 
             // 静态街区把未使用的 UV.w 设为 -1。砌块与陶瓦在物体表面投影，
             // 覆盖的像素过少时按足迹淡出砖线，远处按石块平均色呈现。
-            half3 CityBrush(half3 c,float2 uv,int k,half detail,half4 wash)
+            half3 CityBrush(half3 c,float2 brick,float aa,int k,half detail,half4 wash)
             {
-                if(k==TIMBER)
-                {
-                    half grain=Wash(uv*float2(.024,.522)+.17).g;
-                    return c*(1+(grain-.51)*.21*detail);
-                }
-                float2 brick=uv*(k==ROOF?float2(2.82,3.60):float2(1.315,2.50));
-                float aa=max(.001,.59*max(fwidth(brick.x),fwidth(brick.y)));
                 brick.x+=.5*frac(floor(brick.y)*.5)*2;
                 float2 id=floor(brick);
                 float2 h=frac(id*float2(.1631,.1175));
@@ -189,11 +182,17 @@ Shader "Mondstadt/Wilds/Windland"
                 half ndl=dot(n,sun.direction);
                 half sunlight=(.78*smoothstep(-.13,.06,ndl)+.22*smoothstep(.49,.55,ndl))*sun.shadowAttenuation;
                 half3 c=i.tint.rgb;
+                // 导数需要同一像素组的邻点。先统一算足迹，再进入材质分支，
+                // 避免 DX11 在木梁、瓦片交界读到未初始化的相邻像素。
+                float2 wall=abs(n.x)>.7 ? p.zy : p.xy;
+                float2 plane=abs(n.y)>.61 ? p.xz : wall;
+                float2 surfaceUV=k==ROOF ? float2(abs(n.x)>abs(n.z) ? p.z:p.x,p.y) : plane;
+                float2 brick=surfaceUV*(k==ROOF ? float2(2.82,3.60) : float2(1.315,2.50));
+                float2 footprint=fwidth(brick);
+                float brickAA=max(.001,.59*max(footprint.x,footprint.y));
                 if(k==POOL || k==CASCADE)
                     return half4(Atmosphere(Water(i,k,sun.shadowAttenuation),p,i.fog),1);
                 half detail=1-smoothstep(14,46,distance(p,_WorldSpaceCameraPos));
-                float2 wall=abs(n.x)>.7 ? p.zy : p.xy;
-                float2 plane=abs(n.y)>.61 ? p.xz : wall;
                 half4 wash=Wash(plane*.071);
                 if(k==PATH || k==PLANKS || k==MARBLE)
                 {
@@ -281,8 +280,12 @@ Shader "Mondstadt/Wilds/Windland"
                 }
                 if(i.data.w<-.5 && (k==STONE || k==ROOF || k==TIMBER))
                 {
-                    float2 surfaceUV = k==ROOF ? float2(abs(n.x)>abs(n.z) ? p.z:p.x,p.y) : plane;
-                    c=CityBrush(c,surfaceUV,k,detail,wash);
+                    if(k==TIMBER)
+                    {
+                        half grain=Wash(plane*float2(.024,.522)+.17).g;
+                        c*=1+(grain-.51)*.21*detail;
+                    }
+                    else c=CityBrush(c,brick,brickAA,k,detail,wash);
                 }
                 half3 rgb=LitPigment(c,sunlight);
                 if(k==GLOW)
