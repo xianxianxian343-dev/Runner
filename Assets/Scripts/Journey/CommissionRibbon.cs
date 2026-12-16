@@ -129,13 +129,18 @@ public sealed class CommissionRibbon
                 for(int i=0;i<4;i++)
                 {
                     float distance=route.Depth(i)-p;
-                    if (run.Passed(i) || distance<-.8f || distance>9.5f) continue;
+                    if (run.Passed(i) || distance<-.8f || distance>CommissionRoute.JumpLead) continue;
+                    // 刚离地立刻速降会落在法阵外。位置接近落点时，地面的箭头也同步亮起。
                     if (!player.Grounded && !player.Diving)
                     {
-                        cue=touch ? "下滑速降    ·    点亮封印" : "按 S 速降    ·    点亮封印";
-                        ink=Gold;
+                        if (distance<=CommissionRoute.DiveLead)
+                        {
+                            cue=touch ? "下滑速降    ·    点亮封印" : "按 S 速降    ·    点亮封印";
+                            ink=Gold;
+                        }
+                        else cue="靠近法阵，等箭头变金";
                     }
-                    else if (player.Grounded && distance>4)
+                    else if (player.Grounded && distance>CommissionRoute.DiveLead)
                         cue=touch ? "现在上滑跳起" : "空格    ·    现在跳起";
                 }
                 break;

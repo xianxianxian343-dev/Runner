@@ -62,14 +62,17 @@ public sealed partial class CommissionLights
         }
     }
 
-    private void Seal(Vector3 p,float a)
+    private void Seal(Vector3 p,float a,float distance)
     {
+        // 让玩家集中看跑道。接近落点时，两边的箭头一起变金，表示可按速降。
+        bool ready=distance<=CommissionRoute.DiveLead;
+        Color mark=ready ? Yellow : Mist;
         p.y=.064f;
         var z=Vector3.forward;
         var x=Vector3.right;
         var y=Vector3.up;
         Panel(p,x*1.44f,z*4.3f,Fade(Iris,.6f*a),2,Full);
-        Panel(p,x*1.21f,z*3.78f,Fade(Iris,a),3,Full);
+        Panel(p,x*1.21f,z*3.78f,Fade(ready ? Yellow : Iris,a),3,Full);
         for (int k=0;k<8;k++)
         {
             float r=time*.86f+Mathf.PI*k/4f;
@@ -86,8 +89,10 @@ public sealed partial class CommissionLights
         {
             Vector3 edge=tip+x*.86f*s;
             Vector3 high=edge+y*.26f;
-            Quad(edge,high+x*.18f,high,high-x*.18f,Fade(Milk,a));
-            Prism(high+y*.27f,y*.198f,.088f,time*2.45f, a);
+            float size=ready ? .29f : .18f;
+            Quad(edge,high+x*size,high+y*.15f,high-x*size,Fade(mark,a));
+            if (ready) Spark(high+y*.32f,.19f,Fade(Milk,a));
+            else Prism(high+y*.27f,y*.198f,.088f,time*2.45f,a);
         }
         Disc(tip,.89f,Fade(Orchid,.46f*a),2);
         for (int j=0;j<2;j++)
@@ -95,7 +100,7 @@ public sealed partial class CommissionLights
         {
             var corner=tip+y*j*.38f;
             var end=corner+x*side*.46f+y*.36f;
-            Quad(corner,end,end+y*.2f,corner+y*.2f,Fade(j==0 ? Milk : Sky,a));
+            Quad(corner,end,end+y*.2f,corner+y*.2f,Fade(ready ? Yellow : j==0 ? Milk : Sky,a));
         }
         Prism(tip+y*1.32f,y*.33f,.22f,time*2,a);
     }

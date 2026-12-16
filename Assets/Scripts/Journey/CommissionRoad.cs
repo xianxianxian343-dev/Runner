@@ -61,7 +61,7 @@ public partial class TrackContentGenerator
                     for (int k=0;k<4;k++)
                     {
                         float u=k/3f;
-                        var point=new Vector3(anchor.x,.81f+1.44f*u*(2-u),z-7.3f+3.9f*u);
+                        var point=new Vector3(anchor.x,.81f+1.44f*u*(2-u),z-CommissionRoute.JumpLead+3.9f*u);
                         SpawnFromPool(coinPrefab,coins,point,items);
                     }
                     Trail(coins,items,lane,z+3.8f,z+6.3f,3);

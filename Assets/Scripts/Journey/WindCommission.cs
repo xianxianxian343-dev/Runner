@@ -58,6 +58,8 @@ public readonly struct CommissionRoute
 {
     public const int LapSections=13, Length=80, Tile=40;
     public const int RegionKinds=3;
+    // 动作曲线依行进距离采样。用同一组米数安排上升币弧、提示和法阵变色。
+    public const float JumpLead=7.3f, DiveLead=3.9f;
     public readonly Commission Kind;
     public readonly int Start, Side;
     public int Region => ((int)Kind-1)/RegionKinds;

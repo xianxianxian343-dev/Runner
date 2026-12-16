@@ -180,7 +180,7 @@ public sealed partial class CommissionLights
             if (route.Kind==Commission.Updraft) Hoop(p,alpha);
             else if (route.Kind==Commission.Blossom) FlowerBed(run,i,p,alpha);
             else if (route.Kind==Commission.Crystal) Shard(p,alpha);
-            else if (route.Kind==Commission.Descent) Seal(p,alpha);
+            else if (route.Kind==Commission.Descent) Seal(p,alpha,delta);
             else if (route.Kind==Commission.Gates) Gateway(route,i,p,delta,alpha);
             else Medal(route,i,p,alpha);
         }
