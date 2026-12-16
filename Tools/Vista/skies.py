@@ -1,18 +1,37 @@
-"""晨光远山与积云。积云用连续密度场提取网格，任意观察角度都能读到翻卷的云顶。"""
+"""晨光远山与晴空。先造形，再从实际云体向阳光方向积分透光量。
+亮面取暖白、云腹取蓝紫，风从湖面吹向山口，每片积云有不同的凝结高度。"""
 from forms import *
 
 
-def billow(m, center, scale, detail=1.45, seed=1):
-    """多个椭球形成云身，再让小尺度隆起集中在亮部。每个跨越等值面的格子只放一个顶点。"""
+# 单位为米。先安排连贯平底，再放上升气流托起的云塔。前后错位的云肩留下蓝天的缝。
+BANKS=(
+    ((-27,2,15,40,18,7), (27,4,14,43,16,6), (-6,1,22,39,21,14),
+     (-42,-4,23,18,11,11),(-38,2,34,13,12,13),(-30,-3,34,14,13,10),
+     (-13,-2,39,21,17,21),(-6,6,52,19,14,16),(9,5,58,14,12,14),
+     (23,8,49,10,12,13),(15,-3,43,14,14,15),(32,0,32,14,12,15),
+     (47,3,23,15,11,10),(19,-16,26,17,11,10),
+     (-14,-13,27,10,12,13),(-5,-14,21,20,11,8),(-52,-3,18,15,7,6)),
+    ((-36,0,11,31,13,6),(-8,0,17,39,18,9),(25,5,15,43,14,9),
+     (-14,-2,29,19,13,11),(-3,-1,32,12,11,14),(7,3,41,16,13,16),
+     (17,1,35,14,15,11),(24,-5,28,19,11,8),(42,-3,25,13,12,9),
+     (-23,-10,20,11,10,9),(2,-11,16,15,11,8),(54,1,20,11,10,6)),
+    ((-31,1,15,36,13,8),(29,1,16,38,14,9),(-10,-4,23,35,12,13),
+     (-45,-2,23,12,12,9),(-22,6,36,17,15,15),(-7,-3,32,15,13,9),
+     (15,-3,30,12,12,11),(28,3,33,13,13,11),(38,3,28,15,11,10),
+     (-32,-12,18,16,9,8),(32,-11,24,14,9,10)),
+)
+
+
+def billow(m,center,scale,layer,detail,seed):
+    """每个体素只生成一个表面网顶点。云身有真实前后体积和厚度，不需要朝向相机。"""
     rng=Random(seed)
-    cells=np.array((108,52,63),dtype=int)
-    origin=np.array((-78,-36,-7),dtype=np.float32)
+    cells=np.ceil(np.array((160,87,91))/detail).astype(np.int32)
+    origin=np.array((-80,-43,-8),dtype=np.float32)
     shape=tuple(cells+1)
     x,y,z=np.ogrid[tuple(slice(int(n)) for n in shape)]
     x,y,z=[q.astype(np.float32)*detail+b for q,b in zip((x,y,z),origin)]
     density=np.full(shape,-42,dtype=np.float32)
     def orb(cx,cy,cz,a,b,c):
-        # 仅计算椭球附近的网格。
         lo=np.asarray((cx-a-4,cy-b-4,cz-c-4))
         hi=np.asarray((cx+a+4,cy+b+4,cz+c+4))
         rx,ry,rz=[slice(max(0,int(u)),max(0,int(v)+1)) for u,v in
@@ -20,26 +39,33 @@ def billow(m, center, scale, detail=1.45, seed=1):
         part=density[rx,ry,rz]
         field=(1.-np.sqrt(((x[rx,:,:]-cx)/a)**2+((y[:,ry,:]-cy)/b)**2+
                           ((z[:,:,rz]-cz)/c)**2))*min(a,b,c)
-        # 轻微的平滑并集，使阴影连续，保留不规则的云絮轮廓。
-        s=1.87
+        s=.91
         part[:]=np.maximum(field,part)+np.maximum(0,s-np.abs(field-part))**2/(4*s)
 
-    masses=[(-31,1,16,32,16,10),(12,0,16,43,19,13),(0,2,32,33,23,19),
-            (10,0,53,20,18,19),(-13,2,45,20,15,14),(31,3,30,17,15,14),
-            (-38,1,24,17,12,11),(45,0,19,21,9,10)]
-    for cx,cy,cz,a,b,c in masses:
+    for cx,cy,cz,a,b,c in BANKS[layer]:
         orb(cx,cy,cz,a,b,c)
-        for i in range(15):
-            t=rng.random()*TAU
-            size=rng.uniform(.18,.57)*min(17,c)
-            pos=(cx+cos(t)*a*.86,cy-rng.uniform(.04,.86)*b,cz+sin(t)*c*.84)
-            orb(*pos,size*1.22,size*.84,size)
-            for j in range(4):
-                t2=rng.random()*TAU
-                little=size*rng.uniform(.26,.51)
-                orb(pos[0]+size*cos(t2),pos[1]-.49*size,pos[2]+.85*size*sin(t2),little*1.23,little,little)
-    density+=np.sin(x*1.04+y*.25+np.cos(z*.86))*np.sin(z*.72-y*.8)*.47
-    density+=.51*np.cos(x*.55-z*.78+np.sin(y*.81))
+        # 轮廓迎风侧有分层小云絮，背风侧让出平缓的长边。云腹不堆很多等大的白球。
+        for i in range(7):
+            t=rng.uniform(-.2,pi+.2)
+            size=rng.uniform(.12,.41)*c
+            if size<1.37:continue
+            px=cx+cos(t)*a*.912
+            py=cy-rng.uniform(.01,.52)*b
+            pz=cz+sin(t)*c*.912
+            orb(px,py,pz,size*1.31,size*1.06,size)
+            for j in range(3):
+                a2=rng.uniform(-.27,pi+.27)
+                r=size*rng.uniform(.23,.52)
+                orb(px+size*1.08*cos(a2),py-.31*size,pz+.83*size*sin(a2),1.29*r,.95*r,r)
+    # 凝结高度接近水平。少量多尺度扰动只破坏轮廓，避免把整片云体打散成颗粒。
+    phase=layer*5.181
+    density+=1.18*np.sin(.263*x+.15*y+np.sin(.153*z))*np.cos(.302*z-.149*y+phase)
+    density+=.53*np.sin(.827*x+.297*y+np.cos(.47*z+phase))*np.sin(.591*z-.622*y)
+    density+=.27*np.cos(1.392*x+1.18*z+.443*y+np.sin(.678*x-.52*y))
+    ceiling=10.81+1.21*np.sin(.128*x+phase)+.65*np.sin(.22*x-.13*y)+.52*np.cos(.31*x+.512*y)
+    density=np.minimum(density,z-ceiling)
+    # 平衡云冠表面曲率，让大片明暗按上升气流成组，避免一层层尖锥。
+    density=.47*density+.53/6*sum(np.roll(density,k,axis=a) for a in range(3) for k in (-1,1))
     for dim in range(3):
         for idx in (0,-1):
             index=[slice(None)]*3
@@ -69,11 +95,21 @@ def billow(m, center, scale, detail=1.45, seed=1):
             for corner in (a,b,c,d):
                 corner[mask&(corner==near)]=.15
         if not changes:break
-    # 填角后有时会围出只剩一个采样点的气泡。去掉这层不可见的反向内表面。
-    trapped=density<=0
-    for axis in range(3):
-        trapped&=(np.roll(density,-1,axis=axis)>0)&(np.roll(density,1,axis=axis)>0)
-    density[trapped]=.11
+    # 以云心和外部空气分别做六向连通检查，既避免孤立小三角，也填掉封闭在内部的反向表面。
+    def connected(region,seed):
+        reach=np.zeros_like(region)
+        reach[seed]=True
+        for _ in range(sum(cells)):
+            count=np.count_nonzero(reach)
+            for axis in range(3):
+                reach|=(np.roll(reach,1,axis=axis)|np.roll(reach,-1,axis=axis))&region
+            if np.count_nonzero(reach)==count:break
+        return reach
+    inside=density>0
+    largest=connected(inside,np.unravel_index(np.argmax(density),density.shape))
+    density[inside&~largest]=-.43
+    air=density<=0
+    density[air&~connected(air,0)]=.31
     offsets=np.array([(i,j,k) for i in (0,1) for j in (0,1) for k in (0,1)])
     field=np.stack([density[tuple(slice(start,start+n) for start,n in zip(o,cells))] for o in offsets],axis=-1)
     keys=np.argwhere((field.max(axis=-1)>0)&(field.min(axis=-1)<=0))
@@ -100,35 +136,92 @@ def billow(m, center, scale, detail=1.45, seed=1):
         quads[~positive[mask]]=quads[~positive[mask],::-1]
         faces.extend(map(tuple,quads.tolist()))
     points=origin+(keys+points/weights)*detail
-    # 由云体厚度和迎光性共同决定颜色。这样不只边缘有明度，低处还会有蓝紫的自投影。
-    normal=-np.stack([g[tuple(keys.T)] for g in np.gradient(density)],axis=1)
-    normal/=np.maximum(.001,np.linalg.norm(normal,axis=1,keepdims=True))
-    light=normal@np.array(SUN)
-    visibility=np.ones(len(keys),dtype=np.float32)
-    for d in (2,5,11,19,24):
-        spot=np.clip(keys+np.round(np.array(SUN)*d).astype(int),0,cells)
-        visibility-=((density[tuple(spot.T)]>0)*.136).astype('float32')
-    painted=np.clip(.048+points[:,2]*.0032+visibility*.35+.33*light,0,1)
-    c1=np.asarray(rgb('699fef'))
-    c2=np.asarray(rgb('c7deff'))
-    c3=np.asarray(rgb('fffaf2'))
-    lerp=np.clip((painted-.06)/.59,0,1)[:,None]
-    rgba=c1+(c2-c1)*lerp
-    lerp=np.clip((painted-.67)*4.6,0,1)[:,None]
-    rgba+=(c3-c2)*lerp
+    # 相邻面平均两遍将体素折角放圆，不改变轮廓的前后关系。
+    links=np.array(faces,dtype=np.int32)
+    left=links.ravel()
+    right=np.roll(links,-1,axis=1).ravel()
+    degree=np.bincount(left,minlength=len(points))
+    for _ in range(2):
+        nearby=np.column_stack([np.bincount(left,weights=points[right,j],minlength=len(points))
+                                for j in range(3)])/np.maximum(degree[:,None],1)
+        points+=.35*(nearby-points)
+    # 以三个不同斜率的采样方向模拟多次散射。光程穿过前一片云时，下层得到连贯的蓝色投影。
+    # 保留阳光勾出的薄边，但将阴影压成宽色块；明暗取决于穿透距离，而非表面法线的碎变化。
+    def optical(direction):
+        ray=np.asarray(direction,dtype=np.float32)
+        tau=np.zeros(len(keys))
+        prev=0.
+        for d in (1.1,2.5,4.0,6.3,9.4,13.8,19.6,26.4,36.6,52.,72.):
+            spot=np.clip((points-origin+ray*d)/detail,0,cells-.01)
+            base=np.floor(spot).astype(np.int32)
+            local=spot-base
+            medium=np.zeros(len(spot))
+            for offset in offsets:
+                weight=np.prod(np.where(offset,local,1-local),axis=1)
+                medium+=weight*density[tuple((base+offset).T)]
+            tau+=np.clip(.54+medium*.47,0,1)*(d-prev)
+            prev=d
+        return tau
+    sun=optical((.69,.42,.64))
+    sky=optical((.05,.26,.94))
+    front=optical((.25,-.54,.86))
+    thickness=optical((-.24,.956,.12))
+    altitude=points[:,2]
+    beam=np.exp(-.116*sun)
+    diffuse=.55*np.exp(-.068*sky)+.45*np.exp(-.076*front)
+    value=np.clip(.025+.59*beam+.27*diffuse+.15*np.clip((altitude-10)/46,0,1),0,1)
+    # 近邻色阶仅在迎光转折处变窄，让大范围蓝色投影具有赛璐璐的分层。
+    stops=(0,.18,.36,.46,.51,.72,.88,1)
+    palette=np.array([rgb(c)for c in ('6694df','8cb4f9','b1cbff','bfd6ff','e4eeff','fff8f7','fffefd','fffaeb')])
+    colors=np.column_stack([np.interp(value,stops,c)for c in palette.T])
+    # Pigment.y 保存透气度。来风让高处碎絮的边缘有独立起伏，远处云底更透亮。
+    mass=np.clip(.53+.38*np.clip(thickness*.19,0,1)+.09*np.clip((altitude-9)/21,0,1),.48,1)
     xyz=points*np.asarray(scale)+np.asarray(center)
-    m.patch(xyz.tolist(),faces,list(map(tuple,rgba.tolist())),CLOUD)
+    m.patch(xyz.tolist(),faces,list(map(tuple,colors.tolist())),CLOUD,mass.tolist())
+
+
+def feather(m,center,width,height,bend,col,slope,depth=1.37):
+    """一捺羽状卷云。弧线两头收尖，弯曲的前后缘在掠过山口时也保留薄厚。"""
+    pts=[]
+    weights=[]
+    faces=[]
+    for j in range(17):
+        u=j/16
+        x=(u-.5)*width
+        h=height*(.034+sin(pi*u)**1.7)
+        z=slope*x+bend*(u-.5)**2+.17*sin(9*u)
+        for side in (-1,0,1):
+            pts.append(V(center)+V((x,depth*(u*u+.09*side),z+h*side*(.5 if side<0 else 1))))
+            weights.append(-.016-.61*(sin(pi*u)**1.35)*(1-.93*abs(side)))
+            if j and side>-1:
+                k=len(pts)-1
+                faces.append((k-4,k-1,k,k-3))
+    m.patch(pts,faces,col,CLOUD,weights)
 
 
 def cloud_banks():
-    # 顶部留出羽云和阳光。离观景台最近的一层移速更快。
-    for i,(p,s) in enumerate((
-        ((-77,255,12),(1.17,.85,1.21)),
-        ((72,307,16),(1.16,.71,.62)),
-        ((-244,291,19),(1.4,.92,.70)),
+    # 近处的云塔升得高，远处的扁云底分左右两层映照蓝天。用不同随机流保持草坡不变。
+    for i,(p,s,detail) in enumerate((
+        ((-82,258,19),(1.21,.84,1.13),1.28),
+        ((81,312,36),(1.39,.95,1.02),1.555),
+        ((-278,296,29),(1.47,.90,.864),1.61),
     )):
         m=Form('Cumulus_'+str(i),'04 · 晴空',smooth=True,sun=False)
-        billow(m,p,s,seed=i*23+51)
+        billow(m,p,s,i,detail,seed=i*23+51)
+        for j,(x,y,z,w,h,b,k) in enumerate(((-84,46,26,47,1.63,7,.026),(70,51,32,47,1.81,-4,-.018),
+                                               (-69,53,29,33,.91,4,.078),(57,61,35,79,.87,3,-.042))):
+            pos=V(p)+V((x,y,z))*V(s)
+            feather(m,pos,w,h,b,'eff7ff',k)
+        # 随风分离出去的薄云绕开主云体。宽窄、位置都在三维空间手调，不用平面背景图。
+        if i==0:
+            feather(m,(-26,301,87),42,2.38,1.83,'fffcff',-.063)
+            feather(m,(-21,305,89),26,1.14,2.42,'fffcff',-.054)
+            feather(m,(-51,312,63),59,1.62,3.12,'eff7ff',-.075)
+            feather(m,(-146,308,90),34,1.35,1.74,'e3f2ff',.056)
+        elif i==1:
+            feather(m,(34,351,116),58,2.22,2.59,'fbfdff',.134)
+
+
 
 
 def ridge():

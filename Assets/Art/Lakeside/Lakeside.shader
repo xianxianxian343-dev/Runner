@@ -54,6 +54,13 @@ Shader "Mondstadt/Lakeside/Enamel"
                     p.y+=beat*v.paint.y*.26;
                     p.z+=.12*v.paint.y*cos(t*16+UNITY_MATRIX_M._m03*6.2);
                 }
+                else if(style==11)
+                {
+                    // 积云沿山口缓慢鼓起；位移连续地跟随局部坐标，不会随镜头抖动。
+                    float3 site=p-UNITY_MATRIX_M._m03_m13_m23;
+                    float phase=dot(site,float3(.23,.19,-.047))+.177*t;
+                    p.xy+=float2(sin(phase),cos(.18*site.x+.31*site.y+t*.081))*.238;
+                }
                 else if (v.paint.y>0)
                 {
                     float phase=p.z*1.2+p.x*1.37+.3*p.y;
@@ -61,7 +68,7 @@ Shader "Mondstadt/Lakeside/Enamel"
                     float strength=style==14 ? .08 : style==13 ? .18 : .079;
                     p+=strength*float3(wind,-.26*abs(wind),.43*cos(phase*.77-t*2.3))*v.paint.y;
                 }
-                o.pigment=half4(SRGBToLinear(v.col.rgb),v.col.a);
+                o.pigment=half4(SRGBToLinear(v.col.rgb),style==11?v.paint.y:v.col.a);
                 o.normal=normal;
                 o.ws=p;
                 o.style=style;
@@ -112,16 +119,34 @@ Shader "Mondstadt/Lakeside/Enamel"
                 float distanceToEye=length(p-_WorldSpaceCameraPos);
                 float2 stamp=p.xz+float2(p.y*.29,p.y*.49);
                 float clock=_Time.y;
-                // 积云在 Blender 内已有明暗分区。细碎的高光沿实际云团表面移动。
                 if (style==11)
                 {
-                    float q=Paper(float2(p.x+.27*p.z,p.y+.23*p.z)*.53+clock*.021);
-                    float shadow=smoothstep(.33,.92,dye.r+q*.16);
-                    float3 col=lerp(dye*float3(.91,.98,1.05),float3(1,.99,.98),shadow*.28);
-                    float light=dot(n,key)+.24*q;
-                    col+=.063*smoothstep(.67,.85,light)*float3(1,.85,.66);
-                    col=lerp(col,float3(.6,.845,1),.52*(1.-smoothstep(1,61,p.y)));
-                    return half4(col,1);
+                    // 明暗来自 Blender 云体的透射积分。只让边缘的薄絮透出同一方向的天空颜色。
+                    float3 air=SkyPigment(-view,clock);
+                    float3 site=p-UNITY_MATRIX_M._m03_m13_m23;
+                    float2 uv=site.xy+float2(.075,.043)*site.z;
+                    float broad=Paper(uv*float2(.093,.142)-float2(.009,.006)*clock)-.49;
+                    float fine=Paper(uv*.538+1.26*broad-float2(.022,.011)*clock)-.5;
+                    float mass=i.pigment.a;
+                    if(mass<0)
+                    {
+                        float silk=saturate(-mass+.32*broad+.27*fine);
+                        return half4(lerp(air,dye,.72*silk),1);
+                    }
+                    float contour=saturate(abs(dot(view,n))+.086*fine);
+                    float vapour=saturate(mass+.12*broad+.071*fine);
+                    float opacity=smoothstep(.4,.936,vapour+.112*contour);
+                    // 薄边的一点湍动勾亮轮廓，云腹只留成片投影和透气的堇青色。
+                    float w=saturate(dye.r+.13*broad+.038*fine);
+                    float3 shade=lerp(float3(.194,.365,.848),float3(.548,.677,1),smoothstep(.11,.49,w));
+                    float3 sunlit=lerp(float3(.728,.756,.96),float3(1,.97,.936),smoothstep(.62,.96,w));
+                    float3 cloud=lerp(shade,sunlit,smoothstep(.48,.563,w));
+                    cloud=lerp(cloud,dye,.21);
+                    float rim=(1.-smoothstep(.025,.42,contour))*smoothstep(.31,.79,w);
+                    cloud=lerp(cloud,float3(1,.997,.979),rim*.86);
+                    float lower=1.-smoothstep(25.,61.,p.y+3.1*broad);
+                    cloud=lerp(cloud,float3(.54,.764,1),lower*.68);
+                    return half4(lerp(air,cloud,opacity*(.78+.22*contour)),1);
                 }
                 if (style==15) return half4(dye,1);
                 float ndl=dot(n,key);

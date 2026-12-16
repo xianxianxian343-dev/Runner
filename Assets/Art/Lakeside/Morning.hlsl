@@ -26,11 +26,11 @@ float3 SkyPigment(float3 dir,float clock)
     float3 sky=lerp(low,high,smoothstep(.04,.43,y));
     // 越接近地平线，空气中的白色与青色越多。高空的纤细卷云从西向东掠过。
     sky=lerp(float3(.805,.946,1),sky,smoothstep(-.018,.18,y));
-    float2 cloud=float2(dir.x+.005*clock,dir.y-.21*dir.x+.083*sin(dir.x*6));
-    float2 p=cloud*float2(6,71);
-    float stroke=Paper(p*.44+.3*Wash(p*.41));
-    float silky=.26*smoothstep(.57,.80,stroke)+.46*smoothstep(.71,.87,Paper(p));
-    sky=lerp(sky,float3(.85,.96,1),silky*smoothstep(.14,.31,y));
+    float2 cloud=float2(dir.x+.0019*clock,dir.y-.125*dir.x+.045*sin(dir.x*5.45));
+    float2 p=cloud*float2(5.4,91);
+    float stroke=Paper(p*.34+.36*Wash(p*.38));
+    float silky=.224*smoothstep(.53,.816,stroke)+.435*smoothstep(.685,.90,Paper(p+stroke));
+    sky=lerp(sky,float3(.867,.943,1),silky*smoothstep(.128,.334,y));
     float sun=saturate(dot(dir,normalize(float3(.37,.6,1))));
     sky+=float3(.49,.38,.17)*pow(sun,28);
     return sky;
