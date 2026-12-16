@@ -134,6 +134,22 @@ public static class WindRunnerBuild
         }
     }
 
+    private static void CheckArt(GameObject prefab, MeshRenderer body)
+    {
+        // 只数渲染器无法发现首次导入时丢失的子网格。按每个部件核对网格与材质，
+        // 也让错误信息直接指出需修复的预制体和节点。
+        Check(body, prefab.name + " 缺少渲染器");
+        string label = prefab.name + " / " + body.name;
+        var filter = body.GetComponent<MeshFilter>();
+        Mesh mesh = filter ? filter.sharedMesh : null;
+        Check(mesh && mesh.vertexCount > 0 && mesh.subMeshCount > 0 && mesh.GetIndexCount(0) > 0,
+              label + " 缺少可绘制网格");
+        var materials = body.sharedMaterials;
+        Check(materials.Length >= mesh.subMeshCount && materials.All(m => m && m.shader &&
+              m.shader.name != "Hidden/InternalErrorShader" && !ShaderUtil.ShaderHasError(m.shader)),
+              label + " 缺少材质或着色器编译失败");
+    }
+
     private static void CheckRoad(Scene scene, TravelerModel[] outfits)
     {
         var pilot = Only<PlayerControlScript>(scene);
@@ -159,9 +175,17 @@ public static class WindRunnerBuild
             if (i < track.forestStart)
             {
                 var batch = road.GetComponent<StreetBatch>();
-                Check(batch && batch.bodies.Length > 0 && batch.bodies.All(b => b && b.GetComponent<MeshFilter>().sharedMesh)
-                      && batch.sources.All(key => track.GetComponent<WindCity>().palette.Any(p => p.source == key)),
+                Check(batch && batch.bodies.Length > 0 && batch.sources.Length > 0 &&
+                      batch.sources.All(key => track.GetComponent<WindCity>().palette.Any(p => p.source == key)),
                       road.name+" 的街景合批和材质索引");
+                foreach (var body in batch.bodies) CheckArt(road,body);
+            }
+            else
+            {
+                // 野外生成器分别创建路面、地貌、植被和光效。自加的装饰也要有有效引用。
+                var views = road.GetComponentsInChildren<MeshRenderer>(true);
+                Check(views.Length >= 4, road.name+" 缺少野外景观部件");
+                foreach (var body in views) CheckArt(road,body);
             }
             var tip = road.transform.Find("EndPoint");
             Check(tip && (tip.localPosition - Vector3.forward * 40).sqrMagnitude < 1e-6f,
@@ -172,6 +196,8 @@ public static class WindRunnerBuild
                   && trim.GetComponentsInChildren<Collider>(true).Length == 0 &&
                   trim.GetComponentsInChildren<MeshRenderer>(true).Length == 3).All(ok => ok),
               "城内五段附加景物不应携带碰撞体");
+        foreach (var trim in track.streetDecorations)
+            foreach (var body in trim.GetComponentsInChildren<MeshRenderer>(true)) CheckArt(trim,body);
         CheckHorizon(scene,track);
         var city = Only<WindCity>(scene);
         Check(city.landscape && !ShaderUtil.ShaderHasError(city.landscape) && city.palette.Length > 0, "跑道材质");
