@@ -115,7 +115,7 @@ public sealed class TrackManager : MonoBehaviour
         var unit = itinerary[next++];
         unit.road.transform.SetPositionAndRotation(front,Quaternion.identity);
         unit.road.SetActive(true);
-        if (contentGenerator) contentGenerator.PopulateTrack(unit.road.transform,unit.contents,entry);
+        if (contentGenerator) contentGenerator.PopulateTrack(unit.road.transform,unit.contents,entry,unit.area);
         live.Enqueue(unit);
         front = unit.endPoint.position;
     }
