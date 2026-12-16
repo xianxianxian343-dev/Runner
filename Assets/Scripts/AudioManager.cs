@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>标题和跑道分别使用原工程的两首配乐。短音效独立混音，不改变正在播放的背景音乐。</summary>
+/// <summary>主页演奏湖畔主题，跑道按区域混合三支乐队。动作、委托和翻页各有提示音。</summary>
 public sealed class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
@@ -8,6 +8,9 @@ public sealed class AudioManager : MonoBehaviour
     [Header("场景音源")]
     public AudioSource BGM;
     public AudioSource ad;
+    [Header("跑道配乐与委托")]
+    public AudioClip grove, belfry;
+    public AudioClip questStart, questHit, questDone, questPerfect;
     [Header("星币与动作")]
     public AudioClip coin, leap, tumble, soar, silk, arrive;
     [Header("道具")]
@@ -23,6 +26,7 @@ public sealed class AudioManager : MonoBehaviour
     private RunnerGlide glider;
     private bool paused;
     private WindSoundscape ambience;
+    private WindScore score;
 
     private void Awake()
     {
@@ -37,6 +41,11 @@ public sealed class AudioManager : MonoBehaviour
 
     private void Start()
     {
+        if (BGM && BGM.clip && ambience && ambience.route && grove && belfry)
+        {
+            score = new WindScore(BGM, grove, belfry, ambience.route);
+            if (paused) score.SetPaused(true);
+        }
         wardrobe = FindObjectOfType<TravelerWardrobe>();
         if (wardrobe) wardrobe.Changed += Outfit;
         glider = FindObjectOfType<RunnerGlide>();
@@ -52,6 +61,8 @@ public sealed class AudioManager : MonoBehaviour
             effects.Shattered += Break;
         }
     }
+
+    private void LateUpdate() => score?.Mix();
 
     private void Play(AudioClip sample,float volume)
     {
@@ -71,9 +82,9 @@ public sealed class AudioManager : MonoBehaviour
     private void Outfit() => Play(silk,.36f);
     private void Wings() => Play(soar,.56f);
     private void Dash() => Play(soar,.37f);
-    public void BeginCommission() => Play(pageOpen,.20f);
-    public void Stamp() => Play(feather,.27f);
-    public void CompleteCommission(bool perfect) => Play(perfect ? twins : arrive,.36f);
+    public void BeginCommission() => Play(questStart,.32f);
+    public void Stamp() => Play(questHit,.23f);
+    public void CompleteCommission(bool perfect) => Play(perfect ? questPerfect : questDone,perfect ? .35f : .33f);
     public void Impact() => Play(shatter,.22f);
     private void Break() => Play(shatter,.40f);
 
@@ -116,7 +127,8 @@ public sealed class AudioManager : MonoBehaviour
     public void Finish()
     {
         if (ambience) ambience.Finish();
-        if (BGM) BGM.volume *= .42f;
+        if (score != null) score.Finish();
+        else if (BGM) BGM.volume *= .42f;
         Play(arrive,.45f);
     }
 
@@ -126,16 +138,15 @@ public sealed class AudioManager : MonoBehaviour
         TurnPage(state);
         paused = state;
         if (ambience) ambience.SetPaused(state);
-        if (state)
+        if (score != null) score.SetPaused(state);
+        else if (BGM)
         {
-            if (BGM) BGM.Pause();
-            if (ad) ad.Pause();
+            if (state) BGM.Pause();
+            else BGM.UnPause();
         }
-        else
-        {
-            if (BGM) BGM.UnPause();
-            if (ad) ad.UnPause();
-        }
+        if (!ad) return;
+        if (state) ad.Pause();
+        else ad.UnPause();
     }
 
     private void OnDestroy()

@@ -149,9 +149,9 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 44de10ed153985b4fa0a026412816bef, type: 3}
-  m_PlayOnAwake: 1
-  m_Volume: 0.28
+  m_audioClip: {fileID: 8300000, guid: 8d13ab689fcc7374595a974df680ef92, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0.33
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -1361,6 +1361,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   BGM: {fileID: 47335523}
+  grove: {fileID: 8300000, guid: 8daba0a2f471c65408f0f676d5a5d3b6, type: 3}
+  belfry: {fileID: 8300000, guid: e18e9c73845f93c4fb4a9cde034d1708, type: 3}
+  questStart: {fileID: 8300000, guid: f5f34b971ee23e7488ee81edc0c4a3cd, type: 3}
+  questHit: {fileID: 8300000, guid: 25c03ee47b95b6a44bc18e7b90a5258d, type: 3}
+  questDone: {fileID: 8300000, guid: 076a7a4e6dfaeca48b4f84b4e1485d80, type: 3}
+  questPerfect: {fileID: 8300000, guid: 70e2c35d56fbe60448123f9a851108f9, type: 3}
   ad: {fileID: 950278763}
   coin: {fileID: 8300000, guid: d185ddeb82740384b9a67e153be341d7, type: 3}
   leap: {fileID: 8300000, guid: 8eaca7023934b6e4a97e6c2b30e60da4, type: 3}

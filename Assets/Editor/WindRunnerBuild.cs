@@ -38,6 +38,15 @@ public static class WindRunnerBuild
             Check(audio.BGM && audio.BGM.clip && audio.ad && audio.silk, scene.name + " 配乐与换装音效");
             var air = Only<WindSoundscape>(scene);
             bool home = path == Home;
+            // 三条跑道曲长度必须逐采样一致，否则每次循环都会错开一些拍子。
+            var score = home ? new[] {audio.BGM.clip} : new[] {audio.BGM.clip, audio.grove, audio.belfry};
+            Check(audio.BGM.loop && audio.BGM.playOnAwake == home && score.All(c => c &&
+                  c.loadType == AudioClipLoadType.CompressedInMemory && c.preloadAudioData &&
+                  c.frequency == 44100 && c.channels == 2 && c.samples == 96*44100) &&
+                  score.Select(c => c.name).SequenceEqual(home ? new[] {"Morning"} :
+                  new[] {"Town","Grove","Belfry"}), scene.name + " 原创配乐、采样长度和启动方式");
+            Check(home || (audio.questStart && audio.questHit && audio.questDone && audio.questPerfect),
+                  "委托起始、命中、完成与完美提示音");
             Check(audio.pageOpen && audio.pageClose && (!home || audio.depart), scene.name + " 手记与出发提示音");
             Check(air.gameObject == audio.gameObject && (home ? !air.route : air.route == Only<TrackManager>(scene)) &&
                   air.layers.Length == (home ? 1 : 3) && air.layers.All(layer => layer.clip &&
