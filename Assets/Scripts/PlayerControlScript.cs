@@ -192,6 +192,7 @@ public sealed class PlayerControlScript : MonoBehaviour
             CommitPosition(p);
             return;
         }
+        GuardRampSide(ref p);
         UpdateRoll(dt);
         if (jumpBuffer > 0 && Grounded && !Rolling)
         {
@@ -222,6 +223,23 @@ public sealed class PlayerControlScript : MonoBehaviour
         hitBox.center=standingCenter;
         verticalSpeed=jumpBuffer=landTime=0;
         Glider.Ride(p,endZ);
+    }
+
+    // 跳台侧壁比普通踏步高，贴近时直接横切会钻到斜板下面。
+    // 保留玩家想去的车道，在板侧短暂直行，越过末端或跃上坡面后继续平滑换道。
+    // 正面跑上跳台仍使用下方贴地采样，空中高于板面的动作也不受限。
+    private void GuardRampSide(ref Vector3 p)
+    {
+        var previous = driver.position;
+        float dx = p.x - previous.x;
+        if (wasOnRamp || Mathf.Abs(dx)<.0001f) return;
+        const float rise=2.2f;
+        // 侧边还要给摆动的手臂和裙摆留出余量。
+        Vector3 edge=p + Vector3.right * (Mathf.Sign(dx)*(hitBox.size.x*.5f+.22f));
+        if (!Physics.Raycast(edge+Vector3.up*rise,Vector3.down,out var hit,rise-.30f,
+            groundLayer,QueryTriggerInteraction.Ignore) || hit.normal.z>=-.15f || hit.normal.y<=.55f) return;
+        p.x = laneOrigin = previous.x;
+        laneElapsed = 0;
     }
 
     private void MoveVertically(ref Vector3 p, float dt)
