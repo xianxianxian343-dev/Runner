@@ -232,8 +232,9 @@ def vine(m,p,length,purple):
 
 def neighborhood():
     mill((-31.3,70,6.3),22,1.01)
-    mill((-66,103,12.68),43,.71,'Orchard',False)
-    mill((51,119,7.07),-27,.72,'FarShore',False)
+    # 将两架远景风车移至有完整支承面的台地，留出整圈帆叶和邻屋檐口的净空。
+    mill((-68,111,14.61),43,.71,'Orchard',False)
+    mill((57,135,14.53),-27,.72,'FarShore',False)
     cathedral()
     ramparts()
     # 近景的建筑保留窗框、花箱、瓦片和檐下细节。越过山脊后只保留外形。
@@ -255,6 +256,8 @@ def neighborhood():
             if tier>1 and x>-42:continue
             if tier==1 and x>-27:continue
             z=6.28 if tier==0 else (9.88 if tier==1 else (13.96 if x<-49 else 10.12))
+            if tier==2 and i in (2,3):
+                x,y=((-72.8,117.8),(-60.8,117.2))[i-2]
             # 顺坡布置相邻宅基，错开远景每家檐口和窗台的高度。
             dwelling(roofs,(x,y,z-.319+.216*sin(i*1.62+tier*.71)),R.uniform(-33,91),R.uniform(5.5,7.42),6.78,
                      R.choice((2,2,3)),False,(i+tier)%7==0)

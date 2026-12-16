@@ -11,6 +11,7 @@ from forms import *
 from island import neighborhood, shore
 from pasture import hillside, arbor
 from skies import cloud_banks, ridge
+from sail_sweep import verify as check_rotors
 
 # 名称、转轴与水平线的夹角、每秒转过的角度。Unity 使用相同的枢轴和角速度。
 SAILS={'Sails_Dawn': (22,12), 'Sails_Orchard': (43,18), 'Sails_FarShore': (-27,15)}
@@ -146,7 +147,11 @@ def studio(models,destination):
 
 def build(folder):
     models=create()
+    # 使用导出前的真实顶点计算扫掠体。邻屋、树木或藤蔓进入危险区域时拒绝覆盖已有成果。
+    table=check_rotors(models,SAILS,require=.20)
+    print('转轴净空下界（米）',table,flush=True)
     stats=export(models,folder)
+    (Path(folder)/'sail-clearance.json').write_text(json.dumps(table,indent=2),encoding='utf8')
     studio(models,folder)
     return stats
 

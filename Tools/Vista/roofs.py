@@ -225,9 +225,25 @@ def mill(loc,yaw=16,scale=1.0,name='Dawn',detail=True):
                             m.ball((x+.05*sin(t),-6.02,8.14-.215*t),(r,r,r*1.4),
                                    R.choice(('c69af8','b892e6','9764d7','e5b8ff')),
                                    FLOWER,5,2,.1,.044*t)
-        m.tube((0,-3.17,15.14),(0,-4.72,15.14),.53,BROWN,OAK,n=12)
+        # 垂藤最远探到约 6.2 米。把整套翼面移到花架前方，而非仅缩短最下端的木条。
+        # 轴套从塔身延伸到轮毂，附加三角承力臂，末端比旋转的铜盘略细。
+        hub=6.94
+        h=15.14
+        # 收细靠近轮毂的轴顶。保留各截面，精确界定梁与轴之间的扫掠净空。
+        n=16
+        sections=((.16,.36),(.93,.4),(2.12,.48),(hub-3.11,.59))
+        pts=[V((0,d-hub,h))+ring(k*TAU/n,r) for d,r in sections for k in range(n)]
+        sides=[(k+j*n,k+(j+1)*n,(k+1)%n+(j+1)*n,(k+1)%n+j*n)
+               for j in range(len(sections)-1) for k in range(n)]
+        sides.extend((tuple(range(n)),tuple(reversed(range(len(pts)-n,len(pts))))))
+        m.patch(pts,sides,DARK,OAK)
+        for d,r,w,paint in ((3.98,.63,.36,BEAM),(4.54,.66,.19,BRASS),(5.74,.48,.22,BEAM),(6.25,.46,.135,BRASS)):
+            m.tube((0,-d+w*.5,h),(0,-d-w*.5,h),r,paint,GOLD if paint==BRASS else OAK,n=16)
+        for s in (-1,1):
+            m.beam((s*1.01,-3.18,h-.94),(s*.24,-5.28,h-.23),.255,BEAM,OAK)
+            m.beam((s*1.38,-3.28,h+.21),(s*.35,-5.56,h+.09),.19,TAN,OAK)
         m.trim((0,0,5.49),4.62,.19,WOOD,OAK,32)
-        pivot=m.mx @ V((0,-4.86,15.14))
+        pivot=m.mx @ V((0,-hub,h))
 
     sails=Form('Sails_'+name,pivot=pivot,sun=False)
     with sails.at(pivot,yaw,scale):
@@ -240,23 +256,49 @@ def mill(loc,yaw=16,scale=1.0,name='Dawn',detail=True):
             sails.beam(pt(.1,0),pt(9.52,0),.25,BROWN,OAK)
             sails.beam(pt(1.61,-.38),pt(9.33,-1.73),.13,TAN,OAK)
             sails.beam(pt(1.61,.28),pt(9.33,.77),.13,TAN,OAK)
-            for j in range(7):
-                t=j/6
+            # 共用缝边顶点，按两根边骨之间的面片鼓出帆布。木条下的顶点固定。
+            dye=[R.choice((CHALK,EDGE,'fff6e5')) for _ in range(12)]
+            rows,cols=12,6
+            pts,paint,hinge,quads=[],[],[],[]
+            for j in range(rows+1):
+                t=j/rows
                 u=1.73+7.49*t
                 w=.37+1.36*t
                 r=.27+.49*t
-                sails.beam(pt(u,-w-.18,-.115),pt(u,r+.14,-.115),.125,TAN,OAK)
-                if j:
-                    for part in range(2):
-                        a=part/2
-                        b=a+.5
-                        sails.panel([prev(a),pt(u,-w+(w+r)*a,.044*(1-part)),
-                                     pt(u,-w+(w+r)*b,-.036*(1-part)),prev(b)],
-                                    R.choice((CHALK,EDGE,'fff6e5')),SAIL,[0,.21,0,.18])
-                def prev(t,a=u,b=w,c=r):
-                    return pt(a,-b+(b+c)*t,.034-.15*sin(pi*t))
+                if not j%2:
+                    sails.beam(pt(u,-w-.18,-.115),pt(u,r+.14,-.115),.108,TAN,OAK)
+                    if detail:
+                        for v in (-w,r):
+                            sails.ball(pt(u,v,-.186),.073,BRASS,GOLD,6,2)
+                for k1 in range(cols+1):
+                    f=k1/cols
+                    v=-w+(w+r)*f
+                    bow=sin(pi*f)**.72*(j%2)
+                    pts.append(pt(u,v,-.012+.166*bow))
+                    # 织带沿两条斜边和帆尖收口。
+                    col=dye[min(j,11)]
+                    if k1==0 or k1==cols:col='d5a567'
+                    elif j==11:col='ffe198'
+                    paint.append(col)
+                    hinge.append(.21*bow)
+                    if k1 and j:
+                        n=len(pts)-1
+                        quads.append((n-cols-2,n-cols-1,n,n-1))
+            sails.patch(pts,quads,paint,SAIL,hinge)
             sails.ball(pt(9.5,0),.156,BRASS,GOLD,6,3)
+            # 承力木梁顶端覆铜，根部用两层榫箍夹持。
+            for u in (1.11,1.42,9.4):
+                sails.beam(pt(u-.06,0,-.02),pt(u+.06,0,-.02),.31,BRASS,GOLD)
+            sails.beam(pt(.53,0,-.04),pt(1.53,.24,-.04),.115,WOOD,OAK)
+            sails.beam(pt(.53,0,-.04),pt(1.53,-.29,-.04),.115,WOOD,OAK)
         sails.tube((0,-.36,0),(0,.32,0),.78,BEAM,OAK,n=16)
-        sails.tube((0,-.53,0),(0,-.38,0),.59,BRASS,GOLD,n=16)
-        sails.ball((0,-.55,0),(.35,.21,.35),SUNNY,GOLD,10,5)
+        sails.tube((0,-.52,0),(0,-.34,0),.59,BRASS,GOLD,n=24)
+        sails.tube((0,-.59,0),(0,-.51,0),.466,'303f52',OAK,n=24)
+        seal=[V((0,-.63,0))]
+        for seg in range(8):
+            sails.ball(ring(seg*pi/4,.67)-Y*.36,.066,BRASS,GOLD,6,2)
+            a=seg*pi/4
+            seal.extend((ring(a,.428 if seg%2==0 else .286)-Y*.63,ring(a+pi/8,.127)-Y*.63))
+        sails.patch(seal,[(0,j+1,1+(j+1)%16) for j in range(16)],SUNNY,GOLD)
+        sails.ball((0,-.64,0),(.156,.11,.156),EDGE,GOLD,10,4)
     return m,sails
