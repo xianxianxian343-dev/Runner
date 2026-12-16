@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>按地区顺序固定编号。扩充时给旧印章保留原有位次，避免改变收藏记录。</summary>
-public enum Commission { None, Post, Chimes, Caravan }
+public enum Commission { None, Post, Chimes, Caravan, Updraft, Firefly, Blossom }
 public enum Commendation { None, Completed, Perfect }
 
 /// <summary>同一份委托定义用于物件排布、判定、场景标志和旅行手册。</summary>
@@ -32,7 +32,13 @@ public readonly struct WindCommission
         new WindCommission(Commission.Chimes,FestivalArt.Peal,"钟楼回响","跳起敲高钟，翻滚敲低钟",
             "越过矮栏敲响高钟，翻滚通过低门。\n四座钟中敲响三座即可。\n沿侧道绕开也能安全通过。"),
         new WindCommission(Commission.Caravan,FestivalArt.Grape,"酒庄巡游","避让迎面篷车，收取三串葡萄",
-            "车队分两批迎面驶来。\n在车旁的金色路标收取葡萄。\n收取三串即可，集齐四串获得完美。")
+            "车队分两批迎面驶来。\n在车旁的金色路标收取葡萄。\n收取三串即可，集齐四串获得完美。"),
+        new WindCommission(Commission.Updraft,FestivalArt.Updraft,"蒲公英风场","自动展翼，左右穿过三个风环",
+            "林口的风场会托起你，不消耗能量。\n左右换道，穿过至少三个风环。\n可提前收翼，落地后继续前行。"),
+        new WindCommission(Commission.Firefly,FestivalArt.Firefly,"萤灯引路","沿光带追随萤灯，累计 36 米",
+            "跟随发光的萤灯，在光带上奔跑。\n偏离光带会暂停累积，回来可继续。\n全长 60 米，跟上 51 米即为完美。",36,60,51),
+        new WindCommission(Commission.Blossom,FestivalArt.Blossom,"白花迷径","避开紫蝶，摘取三朵白花",
+            "每一排都藏着一朵白花。\n留意花瓣与蝶翼的形状，沿花径换道。\n四朵中采到三朵即可。")
     };
 
     public static WindCommission Info(Commission kind) => kind==Commission.None ? default : Book[(int)kind-1];
@@ -67,10 +73,22 @@ public readonly struct CommissionRoute
         {
             case Commission.Post: return i==1 ? Side : i==3 ? -Side : 0;
             case Commission.Chimes: return i<2 ? 0 : Side;
-            case Commission.Caravan: return i==0 ? -Side : i==2 ? Side : 0;
+            case Commission.Caravan:
+            case Commission.Blossom: return i==0 ? -Side : i==2 ? Side : 0;
+            case Commission.Updraft: return i==1 ? Side : i==3 ? -Side : 0;
             default: return 0;
         }
     }
+    /// <summary>单位为车道间距。逐段星币与渲染光带都按同一条曲线取样。</summary>
+    public float LineAt(float z)
+    {
+        if (Kind==Commission.Firefly)
+            return Side*Mathf.Sin(Mathf.Clamp(z-10,0,60)*Mathf.PI/20);
+        float u=Mathf.Clamp((z-Depth(0))/20,0,3);
+        int a=Mathf.Min(2,Mathf.FloorToInt(u));
+        return Mathf.SmoothStep(Lane(a),Lane(a+1),Mathf.InverseLerp(.32f,.68f,u-a));
+    }
+
     public int CartLane(int i) => i==1 ? Side : i==3 ? -Side : 0;
     public bool Upper(int i) => (i&1)==0;
 }

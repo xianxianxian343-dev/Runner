@@ -68,12 +68,19 @@ public sealed class CommissionRibbon
         if (score!=run.Score)
         {
             score=run.Score;
-            count.text=score+" / "+route.Info.Full;
+            count.text=route.Kind==Commission.Firefly ? score+" m" : score+" / "+route.Info.Full;
         }
         for (int i=0;i<ticks.Length;i++)
         {
             Color tint=run.Taken(i) ? Gold : run.Passed(i) ? new Color32(205,134,128,255) : Alpha(Cream,.42f);
             if (ticks[i].color!=tint) ticks[i].color=tint;
+        }
+        if (route.Kind==Commission.Firefly && !run.Done && p>=10 && p<70)
+        {
+            hint.text=!run.Tracking ? "左右换道，回到光带上" :
+                score<route.Info.Goal ? "紧跟萤灯    ·    累计 36 米" :
+                score<route.Info.Perfect ? "已经跟上    ·    满 51 米可获完美" : "完美跟随    ·    继续前进";
+            hint.color=run.Tracking ? Jade : Gold;
         }
         if (run.Done && !done)
         {

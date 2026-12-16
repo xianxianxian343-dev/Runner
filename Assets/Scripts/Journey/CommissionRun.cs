@@ -26,6 +26,8 @@ public sealed class CommissionRun
     private readonly FestivalLedger book;
     private readonly CommissionLights lights;
     private bool entered;
+    private float tracked;
+    public bool Tracking { get; private set; }
     private int resolved, success, preparedTile=int.MinValue;
 
     public CommissionRun(FestivalLedger ledger,PlayerControlScript pilot,Transform parent)
@@ -50,7 +52,8 @@ public sealed class CommissionRun
         Route=route;
         resolved=success=Score=Earned=0;
         Result=Commendation.None;
-        FirstStamp=entered=Done=false;
+        FirstStamp=entered=Done=Tracking=false;
+        tracked=0;
         FeedbackAt=-20;
     }
 
@@ -64,15 +67,23 @@ public sealed class CommissionRun
             Prepare(p.z);
         }
         if (Route.Kind==Commission.None) return;
+        float previous=Position;
         Position=p.z-Route.Start;
         if (Done || Position<0) return;
         if (!entered)
         {
             entered=true;
             book.Visit(Route.Region);
+            if (Route.Kind==Commission.Updraft) player.RideCurrent(p,Route.Start+76);
             if (AudioManager.Instance) AudioManager.Instance.BeginCommission();
         }
 
+        if (Route.Kind==Commission.Firefly)
+        {
+            Follow(p,previous);
+            if (Position>=76) Finish();
+            return;
+        }
         for (int i=0;i<4;i++)
         {
             if (Passed(i)) continue;
@@ -85,11 +96,31 @@ public sealed class CommissionRun
         if (Position>=76) Finish();
     }
 
+    private void Follow(Vector3 p,float previous)
+    {
+        // 只积累光路覆盖的真实距离，破风、掉帧和切到后台均不凭时间白送进度。
+        float distance=Mathf.Clamp(Position,10,70)-Mathf.Clamp(previous,10,70);
+        Tracking=distance>0 && Mathf.Abs(p.x-Route.LineAt(Position)*Width)<=1.10f && p.y<1.95f;
+        if (!Tracking) return;
+        tracked+=distance;
+        Score=Mathf.Min(Route.Info.Full,Mathf.FloorToInt(tracked+.001f));
+        for (int i=0;i<4;i++)
+        {
+            int threshold=i==0 ? 12 : i==1 ? 24 : i==2 ? Route.Info.Goal : Route.Info.Perfect;
+            if (Score<threshold || Taken(i)) continue;
+            resolved|=1<<i;
+            success|=1<<i;
+            FeedbackAt=Time.time;
+            if (AudioManager.Instance) AudioManager.Instance.Stamp();
+        }
+    }
+
     private bool PoseFits(int i,float y)
     {
         bool flying=player.Glider && player.Glider.Flying;
         switch (Route.Kind)
         {
+            case Commission.Updraft: return flying && y>=1.96f;
             case Commission.Chimes:
                 return Route.Upper(i) ? !flying && y>.65f : player.Rolling;
             default: return !flying && y<1.92f;

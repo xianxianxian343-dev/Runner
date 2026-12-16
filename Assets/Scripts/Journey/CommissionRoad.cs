@@ -12,6 +12,12 @@ public partial class TrackContentGenerator
         var route=run.Schedule.OnSection(section,out int half);
         if (route.Kind==Commission.None) return false;
 
+        if (route.Kind==Commission.Updraft || route.Kind==Commission.Firefly)
+        {
+            PlaceWindway(route,half,props,coins,items);
+            score.Rejoin(0);
+            return true;
+        }
         for (int j=0;j<2;j++)
         {
             int index=half*2+j;
@@ -25,6 +31,10 @@ public partial class TrackContentGenerator
                     int wall=lane==0 ? (index==0 ? -route.Side : route.Side) : -lane;
                     SpawnFromPool(Pick(tallObstacles),props,new Vector3(wall*laneWidth,0,z+1),items);
                     MedalTrail(coins,items,lane,z);
+                    break;
+                case Commission.Blossom:
+                    // 白花与紫蝶的辨识靠轮廓而非星币泄题。奖励放在每一朵花后。
+                    Trail(coins,items,lane,z+2.25f,z+6.17f,4);
                     break;
                 case Commission.Chimes:
                     if (route.Upper(index))
@@ -52,6 +62,26 @@ public partial class TrackContentGenerator
         }
         score.Rejoin(half==0 ? route.Lane(1) : 0);
         return true;
+    }
+
+    private void PlaceWindway(CommissionRoute route,int half,Transform props,Transform coins,List<SpawnedItem> items)
+    {
+        bool rising=route.Kind==Commission.Updraft;
+        // 飞行金币按展翼高度排布。提前收翼时下方仍有低风险的地面路线。
+        for(int i=0;i<16;i++)
+        {
+            float local=1.25f+i*2.5f;
+            float z=local+half*CommissionRoute.Tile;
+            if (z<5 || z>76) continue;
+            float y=rising ? 3.42f : .77f;
+            SpawnFromPool(coinPrefab,coins,new Vector3(route.LineAt(z)*laneWidth,y,local),items);
+        }
+        if (rising)
+        {
+            int lane=half==0 ? route.Side : -route.Side;
+            SpawnFromPool(Pick(lowObstacles),props,new Vector3(lane*laneWidth,0,19),items);
+            Trail(coins,items,0,12,24,5);
+        }
     }
 
     private void MedalTrail(Transform root,List<SpawnedItem> items,int lane,float z,float y=-1)

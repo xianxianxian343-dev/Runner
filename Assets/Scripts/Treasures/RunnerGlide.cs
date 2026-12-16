@@ -24,7 +24,10 @@ public sealed class RunnerGlide : MonoBehaviour
     private GaleStream wake;
     public bool Flying { get; private set; }
     public bool Protected => Flying || landing || Rushing || grace > 0;
-    public float Remaining => Flying ? seconds - elapsed : 0;
+    private float currentStart, currentEnd, currentZ;
+    public bool Riding => Flying && currentEnd>0;
+    public float Remaining => Riding ? (currentEnd-currentZ)/pilot.Speed : Flying ? seconds-elapsed : 0;
+    public float Fraction => Riding ? Mathf.InverseLerp(currentEnd,currentStart,currentZ) : Remaining/seconds;
     public float AnimationPhase => elapsed/1.60f;
     public event Action Charged;
     public event Action Launched;
@@ -102,6 +105,20 @@ public sealed class RunnerGlide : MonoBehaviour
         if (Ready) request = 1.2f;
     }
 
+    /// <summary>林间风场按路程而非秒数计时。接住已经在飞的玩家，收起旧星币串并保留已有能量。</summary>
+    public void Ride(Vector3 from,float endZ)
+    {
+        foreach (var coin in route) coin.gameObject.SetActive(false);
+        departureY=from.y;
+        currentStart=currentZ=from.z;
+        currentEnd=endZ;
+        elapsed=request=RushRemaining=0;
+        landing=false;
+        Flying=true;
+        wings.gameObject.SetActive(true);
+        Launched?.Invoke();
+    }
+
     private void Launch(Vector3 from)
     {
         Flying = true;
@@ -149,9 +166,12 @@ public sealed class RunnerGlide : MonoBehaviour
         }
         if (!Flying) return false;
         elapsed += dt;
-        if (diveRequested || elapsed >= seconds)
+        currentZ=position.z;
+        bool expired=Riding ? currentZ>=currentEnd : elapsed>=seconds;
+        if (diveRequested || expired)
         {
             Flying = false;
+            currentEnd=0;
             landing = true;
             foreach (var coin in route) coin.gameObject.SetActive(false);
             return false;

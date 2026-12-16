@@ -211,6 +211,17 @@ public sealed class PlayerControlScript : MonoBehaviour
         GameManager.Instance.Journey?.Step(p);
     }
 
+    /// <summary>被上升气流托起时恢复站立碰撞盒，避免地面翻滚带进空中。</summary>
+    public void RideCurrent(Vector3 p,float endZ)
+    {
+        if (!Glider || !Running) return;
+        Rolling=Diving=downRequested=Grounded=wasOnRamp=false;
+        hitBox.size=standingSize;
+        hitBox.center=standingCenter;
+        verticalSpeed=jumpBuffer=landTime=0;
+        Glider.Ride(p,endZ);
+    }
+
     private void MoveVertically(ref Vector3 p, float dt)
     {
         // 从上次脚底位置上方取样，检测距离覆盖一整帧的下降量，避免高速下落穿地。

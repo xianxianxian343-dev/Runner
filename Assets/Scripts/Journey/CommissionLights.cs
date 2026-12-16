@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 /// 在同一张动态网格上画视线引导、立体路标、投影和拾取星芒。四个目标共用材质与顶点缓存。
 /// 路标没有碰撞体，命中窗口统一由物理步判定。
 /// </summary>
-public sealed class CommissionLights
+public sealed partial class CommissionLights
 {
     private readonly Mesh mesh;
     private readonly MeshRenderer view;
@@ -89,6 +89,7 @@ public sealed class CommissionLights
 
     private static float Height(CommissionRoute route,int i)
     {
+        if (route.Kind==Commission.Updraft) return 3.48f;
         if (route.Kind==Commission.Chimes) return route.Upper(i) ? 2.04f : .49f;
         return 1.25f;
     }
@@ -166,14 +167,18 @@ public sealed class CommissionLights
         uv.Clear();
         faces.Clear();
         // 由远到近写入，使半透明图章在同一条直线上也有清楚的前后关系。
-        for (int i=3;i>=0;i--)
+        if (route.Kind==Commission.Firefly) WispPath(run);
+        if (route.Kind==Commission.Updraft) WindLift(run);
+        for (int i=route.Kind==Commission.Firefly ? -1 : 3;i>=0;i--)
         {
             if (run.Passed(i)) continue;
             float delta=route.Depth(i)-run.Position;
             float alpha=Mathf.InverseLerp(-1.45f,.45f,delta)*Mathf.InverseLerp(64,47,delta);
             if (alpha<=0) continue;
             Vector3 p=new Vector3(route.Lane(i)*run.Width,Height(route,i),route.Start+route.Depth(i));
-            Medal(route,i,p,alpha);
+            if (route.Kind==Commission.Updraft) Hoop(p,alpha);
+            else if (route.Kind==Commission.Blossom) FlowerBed(run,i,p,alpha);
+            else Medal(route,i,p,alpha);
         }
         Scatter();
         if (positions.Count==0) { view.enabled=false; return; }

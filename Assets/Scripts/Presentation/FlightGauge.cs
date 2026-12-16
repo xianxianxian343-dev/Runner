@@ -74,7 +74,7 @@ public sealed class FlightGauge
             dashDial.fill=rush;
             dashDial.SetVerticesDirty();
         }
-        float ratio = glider.Flying ? glider.Remaining/glider.seconds : glider.Charge/(float)glider.cost;
+        float ratio = glider.Flying ? glider.Fraction : glider.Charge/(float)glider.cost;
         if (!Mathf.Approximately(dial.fill,ratio))
         {
             dial.fill = Mathf.Clamp01(ratio);
@@ -89,7 +89,7 @@ public sealed class FlightGauge
             radiance.gameObject.SetActive(ready);
             feather.color = ready ? Gold : flying ? Jade : Cream;
             dial.color = ready ? Gold : Jade;
-            name.text = flying ? "滑翔中" : ready ? (touch ? "点击展翼" : "F  展翼") : "晨风翼";
+            name.text = glider.Riding ? "乘风中" : flying ? "滑翔中" : ready ? (touch ? "点击展翼" : "F  展翼") : "晨风翼";
             value.text = ready ? "准备就绪" : lastCharge + " / " + glider.cost;
         }
         if (flying && second != Mathf.CeilToInt(glider.Remaining))
