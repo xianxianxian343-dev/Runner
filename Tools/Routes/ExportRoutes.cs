@@ -27,6 +27,7 @@ namespace Mondstadt.Tools
         sealed class Catalog
         {
             public int version = 1;
+            public bool paintedSky;
             public string unity = Application.unityVersion;
             public string scene = SourceScene;
             public float verticalFov = 52;
@@ -103,6 +104,10 @@ namespace Mondstadt.Tools
 
                 foreach(string png in new[] {"Windbloom.png","Patina.png"})
                     File.Copy(Art+png,Path.Combine(folder,png),false);
+                // 一起封装本项目自绘的山景。旧版导出目录没有此字段，仍可使用纯色天光。
+                const string sky = "Assets/Art/Borough/BlueRange.png";
+                catalog.paintedSky = File.Exists(sky);
+                if (catalog.paintedSky) File.Copy(sky,Path.Combine(folder,"BlueRange.png"),false);
 
                 for (int i=0;i<manager.trackPrefabs.Length;i++)
                 {

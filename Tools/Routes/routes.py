@@ -19,17 +19,17 @@ DISTRICTS = {"City": "01 · 蒙德城", "Forest": "02 · 低语森林", "Ruins":
 NAMES = ("商业街", "风车广场", "果酒湖大桥", "晨曦酒庄", "城墙",
          "林间拱门", "星落浅滩", "萤火桦林", "风起地",
          "荒风关隘", "千风回廊", "浮空环廊", "风龙高塔")
-# 编号对应 Assets/Editor/Wilds/WildShapes.cs 的 Finish。旧城 Street 的编号另查清单调色板。
+# 编号对应 Assets/Editor/Wilds/WildShapes.cs 的 Finish。城镇铺装 Street 的编号另查清单调色板。
 KINDS = ("石砌", "崖壁", "草地", "树干", "树冠", "木构", "黄铜", "灯光", "织物", "瓦顶", "风晶",
          "碎石路", "木桥", "石板路", "水面", "瀑布", "浮石", "帆叶", "飘带", "风流", "飞燕", "秋千", "星盘")
-GROUPS = {"city": "原街区", "trim": "街景装饰", "wild": "野外"}
+GROUPS = {"city": "铺装与路肩", "trim": "街区建筑与景观", "wild": "野外"}
 SPECIAL = {
     "Windbloom": {2: "草丛", 4: "枝叶", 7: "花朵", 19: "蝴蝶"},
     "Airglow": {7: "辉光", 16: "流萤", 19: "环流"},
     "BoroughShade": {0: "接触阴影"},
 }
 FPS, LAST = 30, 1560
-ATLAS, PATINA = "Windbloom.png", "Patina.png"
+ATLAS, PATINA, RANGE = "Windbloom.png", "Patina.png", "BlueRange.png"
 PIGMENT, UV, WEIGHTS = "Pigment", "UV0.xy", "UV0.zw"
 FACE_ID, REVERSE = "UnitySurface", "UnityTwoSided"
 
@@ -43,13 +43,18 @@ def xyz(record):
     return np.array([record[k] for k in "xyz"], dtype=np.float32)
 
 
+def texture_names(meta):
+    """保留 1 版数据兼容性。新目录由导出器明确标记山景，在打包和复读时一起校验。"""
+    return (ATLAS, PATINA, RANGE) if meta.get("paintedSky") else (ATLAS, PATINA)
+
+
 def read_catalog(folder):
     meta = json.loads((folder / "routes.json").read_text(encoding="utf-8"))
     require(meta["version"] == 1, "只支持 ExportRoutes 的第 1 版")
     require([r["index"] for r in meta["routes"]] == list(range(1, 14)), "跑道编号不连续")
     require(0 < meta["verticalFov"] < 170 and .99 < np.linalg.norm(xyz(meta["daylight"])) < 1.01,
             "机位或日照参数不合法")
-    for name in (ATLAS, PATINA):
+    for name in texture_names(meta):
         with (folder / name).open("rb") as img:
             require(img.read(8) == b"\x89PNG\r\n\x1a\n", "贴图不是 PNG " + name)
     for route in meta["routes"]:
@@ -133,7 +138,7 @@ def read_mesh(folder, b, palette):
 
 
 def parts(src, b):
-    # 老城沿用 GPU 合批分块，保留可按材质槽选择的建筑颜色。野外按具体画材拆分。
+    # 铺装沿用 GPU 合批和材质槽。街区建筑与野外地形按画材拆分。
     if b["group"] == "city":
         yield src
         return
@@ -463,7 +468,7 @@ class Paint:
     def __init__(self, folder, meta):
         import bpy
         self.meta, self.cache, self.textures = meta, {}, {}
-        for name in (ATLAS, PATINA):
+        for name in texture_names(meta):
             im = bpy.data.images.load(str(folder/name), check_existing=False)
             if name == PATINA:
                 im.alpha_mode = "CHANNEL_PACKED"
@@ -525,6 +530,11 @@ class Paint:
         else:
             if family == "Windland" and k in (0, 1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 16):
                 color = self.patina(g, color, k)
+            if self.meta.get("paintedSky"):
+                if city and entry["finish"] in (1, 11):
+                    color = self.stone(g, color, surface="road")
+                elif family == "Windland" and k in (0, 9):
+                    color = self.stone(g, color, surface="tiles" if k == 9 else "wall")
             if (city and entry["finish"] == 1) or (not city and k in (11, 12, 13)):
                 color = g.node("ShaderNodeGroup", color, node_tree=self.road).outputs[0]
             bright = (city and entry["finish"] in (5, 7, 9)) or (not city and k in (7, 10, 14, 15))
@@ -532,6 +542,39 @@ class Paint:
         g.node("ShaderNodeOutputMaterial", output)
         g.layout()
         return mat
+
+    def stone(self, g, color, surface):
+        """重建街面、屋瓦及砌体，保留外景的原有材质。使用世界投影，无需另做一套展开。"""
+        m = g.math
+        geo = g.node("ShaderNodeNewGeometry")
+        p = geo.outputs["Position"]
+        x, y, z = g.node("ShaderNodeSeparateXYZ", p).outputs
+        mask = 1.
+        if surface == "road":
+            coord, w, h = p, 1.33, .781
+            # 新城色带位于路沿与金线之间，不覆盖三条引导线。
+            dist = m("ABSOLUTE", x)
+            edge = m("MULTIPLY", g.ease(dist, 3.028, 3.057), g.ease(dist, 3.508, 3.55, 1., 0.))
+            color = g.mix(m("MULTIPLY", .446, edge), color, (.247, .592, .634, 1), "MULTIPLY")
+            trim = m("ABSOLUTE", m("SUBTRACT", m("ABSOLUTE", m("SUBTRACT", dist, 3.283)), .221))
+            color = g.mix(g.ease(trim, .017, .035, .61, 0.), color, (.938, .712, .376, 1))
+        else:
+            zz = g.node("ShaderNodeSeparateXYZ", geo.outputs["Normal"]).outputs[2]
+            flat = m("GREATER_THAN", m("ABSOLUTE", zz), .63)
+            wall = g.node("ShaderNodeCombineXYZ", m("ADD", x, y), z).outputs[0]
+            coord = g.mix(flat, wall, p)
+            aux = g.node("ShaderNodeUVMap", uv_map=WEIGHTS).outputs[0]
+            mask = m("LESS_THAN", g.node("ShaderNodeSeparateXYZ", aux).outputs[1], -.5)
+            w, h = (.355, .278) if surface == "tiles" else (.76, .40)
+        bricks = g.node("ShaderNodeTexBrick", coord, label="错缝石板" if surface == "road" else "明暗砖线")
+        for key, value in (("Scale", 1.), ("Mortar Size", .017 if surface == "road" else .008),
+                           ("Mortar Smooth", .761), ("Brick Width", w), ("Row Height", h)):
+            bricks.inputs[key].default_value = value
+        g.link(bricks.inputs["Color1"], g.vec("MULTIPLY", color, (1.10,) * 3))
+        g.link(bricks.inputs["Color2"], g.vec("MULTIPLY", color, (.897,) * 3))
+        g.link(bricks.inputs["Mortar"], g.vec("MULTIPLY", color, (.688, .716, .759)))
+        fade = g.ease(g.node("ShaderNodeCameraData").outputs["View Distance"], 13., 36., 1., 0.)
+        return g.mix(m("MULTIPLY", mask, fade), color, bricks.outputs["Color"])
 
     def patina(self, g, color, k):
         # 按世界坐标压入淡笔触。保留原贴图四个独立通道的数值，不做 sRGB 变换。
@@ -662,7 +705,7 @@ def layout_routes(scene, meta):
     return layers, parents
 
 
-def stage(scene, meta):
+def stage(scene, meta, textures):
     import bpy
     from mathutils import Vector
     scene.name = "风起蒙德 · 环城巡览"
@@ -686,6 +729,17 @@ def stage(scene, meta):
     coords = g.node("ShaderNodeTexCoord").outputs["Normal"]
     height = g.math("ABSOLUTE", g.node("ShaderNodeSeparateXYZ", coords).outputs[2])
     sky = g.mix(g.ease(height, .015, .52), (.532, .778, .995, 1), (.049, .27, .89, 1))
+    if RANGE in textures:
+        # 镜头以 +Y 为前方，水平按 180 度展开，与 CiderLake.Ridge 使用同一画布。
+        m = g.math
+        ray = g.node("ShaderNodeTexCoord").outputs["Generated"]
+        x, y, z = g.node("ShaderNodeSeparateXYZ", ray).outputs
+        u = m("ADD", .5, m("MULTIPLY", m("ARCTAN2", x, m("MAXIMUM", .001, y)), 1. / math.pi))
+        v = m("ADD", .1171875, m("MULTIPLY", 2.34375, z))
+        uv = g.node("ShaderNodeCombineXYZ", u, v).outputs[0]
+        art = g.node("ShaderNodeTexImage", uv, image=textures[RANGE], extension="EXTEND", label="自绘云海与远山")
+        upper = g.mix(g.ease(z, .308, .374), art.outputs["Color"], (.021, .213, .645, 1.))
+        sky = g.mix(g.ease(z, -.064, -.031), (.037, .462, .638, 1.), upper)
     camera = g.node("ShaderNodeLightPath").outputs["Is Camera Ray"]
     strength = g.math("MAXIMUM", camera, .012)
     g.node("ShaderNodeOutputWorld", g.shader("Background", sky, strength))
@@ -763,7 +817,7 @@ def build(folder, meta, dest):
         if b["surface"] in ("Airglow", "BoroughShade"):
             ob.visible_shadow = False
         animate(ob, part, b, pivot)
-    stage(scene, meta)
+    stage(scene, meta, paint.textures)
     bpy.data.texts.new("00 · 阅读与编辑").write(HELP)
     scene["UnityScene"] = meta["scene"]
     scene["UnityVersion"] = meta["unity"]
@@ -783,7 +837,7 @@ HELP = """风起蒙德 · 跑道总览
 按小键盘 0 离开镜头。
 可通过视图右上角「显示叠加层」查看选中轮廓与参考网格。
 
-每段有独立的起点空物体和集合。前五段可分别隐藏原街区或后加的装饰。
+每段有独立的起点空物体和集合。前五段可分别隐藏铺装或街区建筑与景观。
 水花、飞燕、星盘和浮石可展开子集合。帆叶与摆动部件保留自身转轴。
 动画可在曲线编辑器调整。花草、飘带和蝶翼的动画还使用物体数据中的形态键。
 第 04 个顶层集合为下一圈的远景实例，修改城镇时会联动。
@@ -805,7 +859,7 @@ def verify(folder, meta):
     scene = bpy.context.scene
     require(bpy.app.background and bpy.data.filepath and scene.get("RoutesFormat") == 1, "请先加载脚本生成的工程")
     require(scene.camera and scene.frame_end == LAST and len(scene.timeline_markers) == 13, "缺少镜头或标记")
-    for name in (ATLAS, PATINA):
+    for name in texture_names(meta):
         img = bpy.data.images.get(name)
         require(img and img.packed_file and img.packed_file.size == (folder/name).stat().st_size, "内嵌贴图异常 "+name)
     meshes = {ob.get("PartID"): ob for ob in scene.objects if ob.type == "MESH"}
