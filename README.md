@@ -90,6 +90,7 @@ $target = Join-Path $PWD ('Builds\Windows64\' + (Get-Date -Format 'yyyyMMdd-HHmm
 - **界面**　[风翼纹章图集](Tools/Interface/README.md)含 48 枚图案。换装页、指南、道具计时、展翼罗盘、暂停与结算共用。结算只读肖像使用独立渲染目标，关闭弹页时停用。
 - **城镇**　继续在 `Assets/Prefabs/TrackSegments` 编辑前五段原件。`.avenue` 通过原件 GUID 派生合批版本，修改后 Unity 会自动重导入。风车和碰撞节点保留独立层级。独立装饰在 `Assets/Prefabs/StreetDecorations`，不添加碰撞。
 - **森林和废墟**　`Assets/Editor/Wilds` 的几何脚本与 `.windscape` 种子决定八段地貌和植被。修改生成器后，先执行「工具 → 风起蒙德 → 重建野外八段跑道」再执行「重建五段城镇装饰」。这两个命令会更新对应的生成资源和预制体，手工修改生成结果前请保留副本。
+- **跑道巡览**　打开 `Windrise_Routes.blend`，按空格沿 520 米路线预览。时间轴第 1、601 和 1081 帧分别到达城镇、森林和废墟。该文件是可编辑的美术副本，改动不会自动回写 Unity。生成方法见[跑道编辑副本](Tools/Routes/README.md)。
 - **声音**　[环境声合成与校验](Tools/Soundscapes/README.md)记录四个独立循环的生成办法。现有主页和跑道配乐、动作音效都保留，音量沿用原设置。
 
 游戏和 Unity 项目均可直接使用已有资源。仅在重新生成美术和声音时才需要下列外部工具。
