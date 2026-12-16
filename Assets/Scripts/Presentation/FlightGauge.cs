@@ -15,7 +15,7 @@ public sealed class FlightGauge
     private readonly WindMark dial;
     private readonly RectTransform dialRoot,dash;
     private int lastCharge = -1;
-    private bool flying, ready;
+    private bool flying, riding, ready;
     private int second;
     private readonly bool touch;
 
@@ -80,16 +80,18 @@ public sealed class FlightGauge
             dial.fill = Mathf.Clamp01(ratio);
             dial.SetVerticesDirty();
         }
-        if (glider.Flying!=flying || lastCharge!=glider.Charge || glider.Ready!=ready)
+        // 自主展翼可以无缝进入风场，Flying 和能量都不一定改变。
+        if (glider.Flying!=flying || glider.Riding!=riding || lastCharge!=glider.Charge || glider.Ready!=ready)
         {
             flying = glider.Flying;
+            riding = glider.Riding;
             lastCharge = glider.Charge;
             second = -1;
             ready = glider.Ready;
             radiance.gameObject.SetActive(ready);
             feather.color = ready ? Gold : flying ? Jade : Cream;
             dial.color = ready ? Gold : Jade;
-            name.text = glider.Riding ? "乘风中" : flying ? "滑翔中" : ready ? (touch ? "点击展翼" : "F  展翼") : "晨风翼";
+            name.text = riding ? "乘风中" : flying ? "滑翔中" : ready ? (touch ? "点击展翼" : "F  展翼") : "晨风翼";
             value.text = ready ? "准备就绪" : lastCharge + " / " + glider.cost;
         }
         if (flying && second != Mathf.CeilToInt(glider.Remaining))

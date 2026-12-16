@@ -4,6 +4,8 @@ using UnityEngine;
 /// <summary>委托两段使用专门的谱面。所有可拾取物、车辆和路障继续复用原有对象池。</summary>
 public partial class TrackContentGenerator
 {
+    private const float WindwayHeight=3.42f;
+
     private bool PlaceCommission(int section,Transform props,Transform coins,List<SpawnedItem> items)
     {
         var game=GameManager.Instance;
@@ -92,7 +94,7 @@ public partial class TrackContentGenerator
             float local=1.25f+i*2.5f;
             float z=local+half*CommissionRoute.Tile;
             if (z<5 || z>76) continue;
-            float y=rising ? 3.42f : .77f;
+            float y=rising ? WindwayHeight : .77f;
             SpawnFromPool(coinPrefab,coins,new Vector3(route.LineAt(z)*laneWidth,y,local),items);
         }
         if (rising)

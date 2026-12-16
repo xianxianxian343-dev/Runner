@@ -147,8 +147,21 @@ public partial class TrackContentGenerator : MonoBehaviour
         }
         var prop=blessings!=null && blessings.Length>0 ? NextBlessing() : null;
         segmentNumber++;
-        if (prop) SpawnFromPool(prop.gameObject,coins,
-            new Vector3(score.Exit*laneWidth,.97f,isFirstTrack ? 8.9f : 2.55f),spawnedBuffer);
+        if (prop)
+        {
+            var spot = new Vector3(score.Exit*laneWidth,.97f,isFirstTrack ? 8.9f : 2.55f);
+            if (game && game.Journey!=null && game.Journey.Available)
+            {
+                var route=game.Journey.Schedule.OnSection(part,out int half);
+                // 风场后半段仍在空中。祝福插在前后两枚飞行星币之间，不必提前收翼。
+                if (route.Kind==Commission.Updraft && half==1)
+                {
+                    spot.x=route.LineAt(CommissionRoute.Tile+spot.z)*laneWidth;
+                    spot.y=WindwayHeight;
+                }
+            }
+            SpawnFromPool(prop.gameObject,coins,spot,spawnedBuffer);
+        }
 
         if (isFirstTrack)
         {
