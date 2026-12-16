@@ -25,33 +25,41 @@ VINE='68a643'
 
 
 def arch(m,center,w,h,frame,stone=CHALK,face=NAVY,glass=True,detail=1,point=0):
-    """完整的圆拱窗或尖拱窗。由独立内壁、窗芯、券顶与斜压条构成。"""
+    """一整圈连通的拱框。玻璃嵌在内槽，亮斑的一角也进入玻璃，避免空悬的高光片。"""
     x,y,z=center
     r=w*.5
     base=h-r-point
     sides=10 if detail else 6
-    def top(t,radius):
-        return V((x+radius*cos(t),y,z+base+radius*sin(t)+point*(1-abs(cos(t)))))
-    inner=[top(pi*i/sides, r-frame) for i in range(sides+1)]
-    outer=[top(pi*i/sides, r) for i in range(sides+1)]
-    m.panel([V((x-r+frame,y,z)), V((x+r-frame,y,z)), *inner],face,GLASS if glass else SOLID)
-    a=Y*(.02 if detail else .012)
-    for sign in (-1,1):
-        m.box((x+sign*(r-frame*.5),y-.025,z+base*.5),(frame,.09,base),stone)
-    for j in range(sides):
-        m.panel([inner[j]-a,outer[j]-a,outer[j+1]-a,inner[j+1]-a],
-                tint(stone,1 if j%2 else .94))
+    def path(radius):
+        points=[V((x+radius,y,z))]
+        for i in range(sides+1):
+            t=i*pi/sides
+            points.append(V((x+radius*cos(t),y,z+base+radius*sin(t)+point*(1-abs(cos(t))))))
+        return [*points,V((x-radius,y,z))]
+    inner,outer=path(r-frame),path(r)
+    m.panel(inner,face,GLASS if glass else SOLID)
+    pts,colors,faces=[],[],[(3,2,1,0)]
+    for j,(u,v) in enumerate(zip(outer,inner)):
+        pts.extend((u+Y*.048,v+Y*.048,v-Y*.064,u-Y*.086))
+        colors.extend((tint(stone,.67),tint(stone,.72),tint(stone,.876),tint(stone,1.107)))
+        if j:
+            for t in range(4):
+                a,b=4*(j-1)+t,4*(j-1)+(t+1)%4
+                faces.append((a,b,b+4,a+4))
+    faces.append(tuple(range(len(pts)-4,len(pts))))
+    m.patch(pts,faces,colors)
     if detail:
-        m.box((x,y-.055,z),(w+.12,frame+.16,frame*1.25),stone)
-        m.box((x,y-.07,z+base),(w-frame,.075,frame*.60),stone)
-        m.box((x,y-.064,z+h*.49),(frame*.65,.08,h*.92),stone)
+        m.box((x,y-.038,z),(w+.12,frame+.21,frame*1.25),stone)
+        m.box((x,y-.074,z+base),(w-frame,.089,frame*.60),stone)
+        m.box((x,y-.071,z+h*.49),(frame*.65,.104,h*.923),stone)
         if glass:
-            m.box((x,y-.075,z+base*.52),(w-frame,.05,frame*.38),TAN)
+            m.box((x,y-.063,z+base*.54),(w-frame,.085,frame*.42),TAN)
             for sign in (-1,1):
-                m.panel([(x+sign*.14*w,y-.01,z+base*.57),
-                         (x+sign*.30*w,y-.01,z+base*.78),
-                         (x+sign*.30*w,y-.01,z+base*.97),
-                         (x+sign*.14*w,y-.01,z+base*.97)], GLINT,GLASS)
+                m.panel([(x+sign*.106*w,y+.004,z+base*.564),
+                         (x+sign*.31*w,y-.017,z+base*.78),
+                         (x+sign*.31*w,y-.027,z+base*.974),
+                         (x+sign*.106*w,y-.011,z+base*.974)],
+                         [face,GLINT,'b1eeff','649fc5'],GLASS)
 
 
 def peak(m,x,y,z,h,scale=1,flag=False):
@@ -62,12 +70,24 @@ def peak(m,x,y,z,h,scale=1,flag=False):
     m.ball((x,y,z+h*.88),(.083*scale,.083*scale,.23*scale),SUNNY,GOLD,6,3)
     if flag:
         c=V((x,y,z+h*.71))
-        p=[c+V((a*.84*scale,.08*sin(a*4),b*.84*scale)) for a,b in
-           ((0,.11),(1.1,.24),(1.87,.12),(1.45,-.15),(1.91,-.45),(1.14,-.32),(0,-.53))]
-        m.panel(p,MINT,SILK,[0,.61,1,.82,1,.59,0])
+        # 旗面由同一排顶点描述折痕、金色经线和旗尾缺口，风动时不会把纹样拉离底布。
+        pts,cols,faces,free=[],[],[],[]
+        for i in range(9):
+            u=i/8
+            for j in range(5):
+                v=j/4
+                cut=u**5*(1-abs(2*v-1))*.433
+                x=1.69*u-cut
+                z=.159-.581*v+.077*sin(u*5.91)+.087*u
+                pts.append(c+V((x,.071*sin(u*7.74),z))*scale)
+                weight=abs(i-2)+abs(j-2)
+                cols.append((EDGE if weight<1 else SUNNY) if weight<2 else blend('199e92',MINT,v))
+                free.append(u**.87)
+                if i and j:
+                    k=len(pts)-1
+                    faces.append((k-6,k-5,k,k-1))
+        m.patch(pts,faces,cols,SILK,free)
         m.beam(c-X*.35*scale,c+X*scale,.048*scale,BRASS,GOLD)
-        m.panel([c+V((a,-.076,b))*scale for a,b in ((.25,-.1),(.40,.07),(.55,-.11),(.4,-.32))],
-                IVORY,SILK,[.14,.2,.31,.2])
 
 
 def cornice(m,w,d,z,wall,raised):
@@ -77,64 +97,193 @@ def cornice(m,w,d,z,wall,raised):
 
 
 def window(m,x,y,z,wide,high,show,trim,shutters=True):
-    """小镇窗户的深色洞口、反光窗格和花箱。"""
-    m.box((x,y-.018,z),(wide+.16,.11,high+.13),trim,OAK)
-    glass=R.choice(('659cc2','467396','487094','5a84a2','34638b','f7c76f'))
-    m.box((x,y-.08,z),(wide,.058,high),glass,GLASS)
-    m.box((x,y-.125,z-high*.53),(wide+.264,.23,.115),WOOD,OAK)
+    """内侧暖色窗灯和蓝色反射面共用同一圈木框，压条、窗扇和花箱向外逐层挑出。"""
+    m.box((x,y-.018,z),(wide+.172,.11,high+.151),trim,OAK)
+    glass=R.choice(('689ec2','326188','387290','5184a3','31577e','ffc774'))
+    # 窗顶映蓝天，最下面一排映着屋檐阴影。
+    half=wide*.5
+    h=high*.5
+    verts=[(x+i,y+j,z+k) for k in (-h,h) for i,j in
+           ((-half,-.111),(half,-.111),(half,-.043),(-half,-.043))]
+    m.patch(verts,BOX,[tint(glass,.759),tint(glass,.866),glass,glass,
+                       tint(glass,1.209),glass,glass,glass],GLASS)
+    m.box((x,y-.125,z-high*.53),(wide+.264,.231,.115),WOOD,OAK)
+    m.box((x,y-.121,z),(.067,.06,high+.039),IVORY)
+    m.box((x,y-.123,z+high*.153),(wide+.044,.069,.082),IVORY)
     if not show:return
-    m.box((x,y-.124,z),(.075,.058,high+.045),IVORY)
-    m.box((x,y-.13,z+high*.12),(wide+.044,.063,.078),IVORY)
-    m.box((x,y-.09,z+high*.54),(wide+.24,.21,.09),trim,OAK)
+    m.box((x,y-.102,z+high*.536),(wide+.256,.227,.112),trim,OAK)
+    m.box((x,y-.106,z+high*.579),(wide+.327,.286,.076),CREAM)
+    m.box((x,y-.135,z-high*.574),(wide+.131,.196,.076),trim,OAK)
     if shutters:
-        paint=R.choice(('6c896d','518583','a84e40','306c7a'))
+        paint=R.choice(('687e43','42877b','a84434','247188'))
         for s in (-1,1):
-            a=x+s*(wide*.74+.077)
-            m.box((a,y-.104,z),(wide*.36,.08,high*.94),paint,OAK)
-            for ratio in (-.3,.3):
-                m.box((a,y-.158,z+high*ratio),(wide*.4,.055,.071),trim,OAK)
+            a=x+s*(wide*.665+.042)
+            m.box((a,y-.122,z),(wide*.297,.094,high*.941),paint,OAK)
+            for ratio in (-.317,0,.317):
+                m.box((a,y-.17,z+high*ratio),(wide*.326,.052,.065),trim if ratio else tint(paint,.76),OAK)
     if R.random()<.37:
-        m.box((x,y-.27,z-high*.55),(wide+.21,.39,.21),WOOD,OAK)
+        m.box((x,y-.27,z-high*.581),(wide+.21,.39,.221),trim,OAK)
+        m.box((x,y-.323,z-high*.536),(wide+.261,.374,.091),TAN,OAK)
         m.ball((x,y-.29,z-high*.44),(wide*.61,.25,.21),'629439',LEAF,5,2,.15)
+        m.box((x,y-.339,z-high*.439),(wide*.94,.218,.162),VINE,LEAF)
         tint1=R.choice(('ff89b2','ef4b67','ffd857','bbe9ff'))
         for i in range(5):
-            m.ball((x+(i-2)*.22,y-.43,z-high*.36+R.random()*.07),.09,tint1,FLOWER,4,2)
+            m.ball((x+(i-2)*.22,y-.43,z-high*.36+R.random()*.07),.103,tint1,FLOWER,4,2)
 
 
-def pitched(m,w,d,z,h,wall,trim,roof,detail,side=False):
-    # 橘红双坡屋顶向墙外探出檐口，脊线上另有一整条形体高光。
-    a=w/2
-    b=d/2
-    for s in (-1,1):
-        m.panel([(-a,s*b,z),(a,s*b,z),(0,s*b,z+h-.14)],wall,PLASTER)
-        m.box((s*(a+.34),0,z-.018),(.16,d+.98,.24),trim,OAK)
-        for j in (-1,1):
-            m.beam((s*(a+.41),j*(b+.365),z-.138),(0,j*(b+.365),z+h-.078),.19,trim,OAK)
-        m.panel([(s*(a+.41),-b-.46,z+.06),(s*(a+.41),b+.46,z+.06),
-                 (0,b+.46,z+h+.14),(0,-b-.46,z+h+.14)],tint(roof,(.84,1.07)[s>0]),TILE)
-        m.beam((s*(a+.45),-b-.475,z+.04),(0,-b-.475,z+h+.12),.119,CLAY if roof!=NAVY else '7287a9',TILE)
-        if detail:
-            m.beam((s*(a+.22),-b-.31,z-.063),(0,-b-.31,z+h-.39),.14,IVORY)
-    m.box((0,0,z+h+.113),(.21,d+1.05,.21),roof,TILE)
-    if h>.9:
-        m.box((0,-b-.052,z+.5*h),(.15,.14,h-.25),trim,OAK)
-        m.box((0,-b-.06,z+.41*h),(w*.55,.14,.142),trim,OAK)
+def rose_light(m,y,z,r,trim):
+    """阁楼的小圆窗。斜十字压条与方形外箍的暗边让它在远景仍有清晰轮廓。"""
+    center=V((0,y,z))
+    for depth,rad,shade,kind in ((.086,r*1.21,trim,OAK),(.136,r,TAN,OAK),
+                                 (.166,r*.825,'337394',GLASS)):
+        m.tube(center+Y*(.178-depth),center-Y*depth,rad,shade,kind,n=12)
+    for j in (1,3):
+        v=ring(j*pi*.25,r*.883)
+        m.beam(center-v-Y*.187,center+v-Y*.187,.083,IVORY)
+    m.ball(center-Y*.207,.106,BRASS,GOLD,6,2)
+
+
+def gable(m,a,b,z,h,trim,level,style):
+    """在梁架内留出完整采光口。住宅分月窗、双联窗、尖顶窗与彩木山花。"""
+    y=-b-.066
+    # 主木撑只在窗侧受力；屋脊垂柱在窗楣上截止，避免木梁穿过窗芯。
+    if h<=1.61:
+        m.box((0,y,z+.437*h),(.102,.16,h*.851),trim,OAK)
+        return
+    slot=style%4
+    crown=z+h*.625
+    if slot==1:
+        crown=z+.714*h
+        rose_light(m,y-.036,z+h*.398,min(h*.188,.659),trim)
+    elif slot==2:
+        crown=z+min(h*.593,2.106)
         for s in (-1,1):
-            m.beam((s*a*.7,-b-.086,z+.02),(0,-b-.086,z+.53*h),.138,trim,OAK)
-    if detail and h>2.3:
-        arch(m,(0,-b-.17,z+.32),1.12,1.74,.14,trim)
+            arch(m,(s*.413,y-.115,z+.287),.757,crown-z-.389,.11,trim,
+                 '327294' if level else '36719c',True,level,.103)
+    else:
+        crown=z+min(h*.607,2.353)
+        arch(m,(0,y-.106,z+.347),1.176,crown-z-.425,.139,trim,
+             '2e527b' if slot==0 else 'f5bc63',True,level,.186)
+    # 横梁顺着两侧坡度收短，使迎光面的浅木刻边有完整的收头。
+    rail=2*a*(1-(crown-z)/h)+.157
+    m.box((0,y,crown),(rail,.181,.15),trim,OAK)
+    m.box((0,y+.008,(crown+z+h)*.5),(.147,.189,z+h-crown+.058),trim,OAK)
+    if slot==3:
+        m.box((0,y-.046,z+.227),(a*1.57,.164,.116),TAN,OAK)
+    for s in (-1,1):
+        u=min(a*.364,1.085)
+        upper=z+h*(1-u/(a+.164))
+        m.box((s*u,y-.019,(z+upper)*.5),(.117,.238,upper-z),trim,OAK)
+        p1,p2=(s*(a-.393),y-.043,z+.067),(s*u,y-.043,z+.405*h)
+        if slot==1 or slot==3:
+            p1=(s*a*.706,y-.044,z+.326*h)
+            p2=(s*u,y-.044,z+.046)
+        m.beam(p1,p2,.147,trim,OAK)
+    if level:
+        m.box((0,y-.173,crown-.102),(rail*.893,.275,.076),TAN,OAK)
+        m.box((0,y-.166,crown+(z+h-crown)*.192),(.262,.166,.262),BRASS,GOLD,slope=45)
+        for s in (-1,1):
+            m.box((s*u,y-.106,z+.211),(.272,.196,.386),WOOD,OAK)
+            m.ball((s*u,y-.228,z+.266),.074,BRASS,GOLD,5,2)
 
 
-def dwelling(m,loc,yaw,w=5.6,d=6.3,floors=2,detail=True,slate=False):
-    wall=R.choice((WALL,CREAM,CHALK,'ffe1b5','fcdeb0','f8e5be'))
-    trim=R.choice((BROWN,BEAM,'704338','6e4b45'))
-    roof=R.choice((CARMINE,'ca5437','e16138','f58044','c55040')) if not slate else NAVY
+def pitched(m,w,d,z,h,wall,trim,roof,detail,style=0):
+    """斜坡面下方的山墙按瓦片斜率封顶。屋檐向外挑，背面也有完整的收边。"""
+    a,b=w*.5,d*.5
+    small=h<1.61
+    edge=.246 if small else .428
+    height=z+.043+(h+.08)*edge/(a+edge)
+    for s in (-1,1):
+        m.panel([(-a,s*b,z),(a,s*b,z),(a,s*b,height),(0,s*b,z+h+.131),(-a,s*b,height)],
+                wall,PLASTER)
+        m.panel([(s*a,-b,z),(s*a,b,z),(s*a,b,height),(s*a,-b,height)],wall,PLASTER)
+        m.box((s*(a+edge-.057),0,z-.018),(.158,d+.986,.219),trim,OAK)
+        for j in (-1,1):
+            m.beam((s*(a+edge-.01),j*(b+.357),z-.165),(0,j*(b+.357),z+h-.085),.199,trim,OAK)
+        m.panel([(s*(a+edge),-b-.46,z+.06),(s*(a+edge),b+.46,z+.06),
+                 (0,b+.46,z+h+.14),(0,-b-.46,z+h+.14)],tint(roof,(.87,1.057)[s>0]),TILE)
+        m.beam((s*(a+edge+.033),-b-.542,z+.064),(0,-b-.542,z+h+.137),
+               .144,tint(roof,1.217),TILE)
+        if detail:
+            m.beam((s*(a+edge-.265),-b-.317,z-.038),(0,-b-.317,z+h-.316),.149,IVORY)
+            for j in (-1,0,1):
+                yy=j*(b-.431)
+                m.beam((s*(a-.051),yy,z-.468),(s*(a+edge-.072),yy,z-.036),.119,trim,OAK)
+            # 近屋加一排檐底阴影和横向铜饰。
+            m.box((s*(a+edge-.184),0,z+.018),(.389,d+.511,.128),DARK,OAK)
+            m.box((s*(a+edge+.026),0,z+.061),(.083,d+.999,.098),TAN,OAK)
+            m.ball((s*(a+edge-.105),-b-.45,z-.051),.139,BRASS,GOLD,6,3)
+    m.box((0,0,z+h+.112),(.222,d+1.04,.214),roof,TILE)
+    if detail and style%2!=0:
+        m.ball((0,-b-.537,z+h+.223),.183,BRASS,GOLD,8,3)
+        for s in (-1,1):
+            m.beam((0,-b-.517,z+h+.066),(s*.351,-b-.517,z+h+.581),.114,trim,OAK)
+    gable(m,a,b,z,h,trim,detail,style)
+
+
+def lintel(m,w,d,style,trim):
+    """临街窗下的挑台和短遮阳篷只给前排店铺，二层保留视线。"""
+    y=-d*.5
+    color=('30867c','ba483c','397ca2','ce6c30')[style%4]
+    if style%3!=1:
+        # 手工分色的八片帆布，外沿垂下圆弧状裙边。
+        r=w*.413
+        for i in range(9):
+            x=-r+2*r*i/9
+            x1=x+2*r/9
+            dye=color if i%2==0 else EDGE
+            out=V((0,y-.879,2.329))
+            a,b=out+X*x,out+X*x1
+            m.panel([(x,y-.019,2.674),a,b,(x1,y-.019,2.674)],
+                    [tint(dye,.81),dye,dye,tint(dye,.81)],SILK)
+            m.panel([a,a-Z*.079,(a+b)*.5-Z*.221,b-Z*.079,b],
+                    [dye,dye,tint(dye,.835),dye,dye],SILK)
+        m.beam((-r-.089,y-.828,2.318),(r+.089,y-.828,2.318),.099,trim,OAK)
+        for s in (-1,1):
+            m.beam((s*(r-.127),y-.027,1.954),(s*(r-.127),y-.821,2.325),.081,trim,OAK)
+    if style%2==0:
+        r=w*.46
+        z=3.252
+        m.box((0,y-.399,z),(2*r,.843,.16),trim,OAK)
+        m.box((0,y-.46,z+.087),(r*2+.058,.75,.102),TAN,OAK)
+        m.beam((-r,y-.768,z+.679),(r,y-.768,z+.679),.071,trim,OAK)
+        for i in range(11):
+            x=r*(i-5)*.195
+            m.box((x,y-.757,z+.348),(.086,.109,.654),BROWN,OAK)
+            if i%5==0:m.ball((x,y-.753,z+.702),.102,BRASS,GOLD,5,2)
+        for s in (-1,1):
+            m.beam((s*r*.81,y-.048,2.744),(s*r*.81,y-.743,3.221),.133,trim,OAK)
+
+
+def chimney_stack(m,p,h,style,trim):
+    """青石烟囱从后坡穿出，避开前半坡的老虎窗。压檐和烟管都坐落在实际承台上。"""
+    x,y,z=p
+    top=z+h*.465
+    m.box(p,(.743,.867,h*.93),ROCK,BRICK)
+    m.box((x,y,top-.273),(.779,.883,.164),TAN,OAK)
+    m.box((x,y,top-.037),(.924,.984,.18),trim)
+    m.box((x,y,top+.115),(.969,1.056,.177),CREAM)
+    for j in range(1+style%2):
+        dx=.218*(2*j-style%2)
+        height=.334+.171*(j==0)
+        m.lathe((x+dx,y,top+.16),[(0,.143),(height-.107,.142),(height-.09,.179),(height,.181)],
+                CARMINE,TILE,6)
+
+
+def dwelling(m,loc,yaw,w=5.6,d=6.3,floors=2,detail=True,slate=False,style=None):
+    # 从宅基地选择立面样式，而不额外消耗花田、树木与飞燕共用的随机序列。
+    if style is None:style=abs(round(2.31*loc[0]+loc[1]*1.71))%12
+    wall=R.choice((WALL,CREAM,CHALK,'f8c993','f0d0a5','f8e5be'))
+    trim=R.choice((BROWN,BEAM,'704338','633e38'))
+    roof=R.choice((CARMINE,'b74c31','d96136','ed763f','b85443')) if not slate else NAVY
     step=2.82
     top=floors*step
     h=min(4.4,w*.64)*R.uniform(.85,1.22)
     with m.at(loc,yaw):
         m.box((0,0,top*.5-.42),(w,d,top+.84),wall,PLASTER)
-        m.box((0,0,.23),(w+.23,d+.23,1.15),ROCK,BRICK)
+        # 梯田建筑的承台一直埋入山坡，背光侧的墙脚单独着色。
+        depth=min(5.1,loc[2]-.36)
+        m.box((0,0,.373-.5*depth),(w+.23,d+.23,.746+depth),ROCK,BRICK)
         for s in (-1,1):
             for j in (-1,1):
                 m.box((s*w*.5,j*d*.5,top*.5),(.22,.22,top-.043),trim,OAK)
@@ -142,34 +291,36 @@ def dwelling(m,loc,yaw,w=5.6,d=6.3,floors=2,detail=True,slate=False):
             z=step*level
             cornice(m,w,d,z+step-.04,trim,detail)
             for sign in (-1,1):
-                x=w*.27*sign
+                x=sign*min(w*.5-1.11,max(w*.279,1.668))
                 window(m,x,-d*.5,z+1.4,1.05,1.51,detail,trim,w>=5.5)
                 if level and detail:
-                    m.beam((sign*(w*.5-.1),-d*.5-.05,z+.1),
-                           (sign*w*.41,-d*.5-.05,z+step-.12),.142,trim,OAK)
+                    m.beam((sign*(w*.5-.137),-d*.5-.023,z+.119),
+                           (sign*w*.393,-d*.5-.023,z+step-.138),.126,trim,OAK)
             if level==0 and detail:
                 arch(m,(0,-d*.5-.14,z+.025),1.5,2.34,.125,TAN,trim,False)
+                for s in (-1,1):
+                    m.ball((s*.139,-d*.5-.185,.985),.085,BRASS,GOLD,7,3)
+                    m.box((s*.437,-d*.5-.166,.48),(.39,.122,.073),DARK,OAK)
+                m.box((0,-d*.5-.136,.011),(1.861,.811,.188),CREAM)
+                lintel(m,w,d,style,trim)
             else:
-                m.box((0,-d*.5-.06,z+step*.5),(.16,.125,step),trim,OAK)
+                m.box((0,-d*.5-.06,z+step*.5),(.16,.125,step-.067),trim,OAK)
             for s in (-1,1):
                 with m.at((s*w*.5,0,z),s*90):
-                    for j in (-1,1):
-                        if detail or s==(1 if yaw<21 else -1):
+                    if detail or s==(1 if yaw<21 else -1):
+                        for j in (-1,1):
                             window(m,j*d*.25,0,1.44,1.03,1.45,False,trim)
-        pitched(m,w,d,top,h,wall,trim,roof,detail)
+                        m.box((0,-.054,step*.491),(.131,.127,step-.122),trim,OAK)
+        pitched(m,w,d,top,h,wall,trim,roof,detail,style)
         if R.random()>.16:
-            chimney=(R.choice((-1,1))*w*.26,R.uniform(-.12,.35)*d,top+h*.68)
-            x,y,z=chimney
-            m.box(chimney,(.76,.85,h*.93),ROCK,BRICK)
-            for dz,col in ((0,trim),(.22,CREAM)):
-                m.box((x,y,z+h*.465+dz),(.92,.98,.20),col)
+            chimney=(R.choice((-1,1))*w*.26,R.uniform(.269,.352)*d,top+h*.68)
+            chimney_stack(m,chimney,h,style,trim)
         if detail:
-            # 小老虎窗朝着可见的坡面。
             for side in (-1,1):
-                with m.at((side*w*.305,d*.02,top+h*.35),side*90):
-                    m.box((0,0,.43),(1.56,1.58,1.1),wall,PLASTER)
-                    window(m,0,-.795,.44,.73,.84,False,trim)
-                    pitched(m,1.6,1.55,1.03,1.12,wall,trim,roof,False)
+                with m.at((side*w*.328,-d*.171,top+h*.314),side*90,.86 if h<3.18 else 1):
+                    m.box((0,.077,.141),(1.556,1.792,1.891),wall,PLASTER)
+                    window(m,0,-.826,.472,.73,.814,False,trim)
+                    pitched(m,1.6,1.55,1.036,.945,wall,trim,roof,False)
 
 
 def rails(m,x1,x2,y,z,splits,paint=BROWN):
@@ -220,6 +371,8 @@ def mill(loc,yaw=16,scale=1.0,name='Dawn',detail=True):
                         m.ball((x,-5.82,8.28+R.random()*.14),(.43,.31,.34),
                                R.choice(('58914b','94be52','65af58')),LEAF,5,3,.16)
                         length=R.randint(2,7)
+                        end=8.14-.215*(length-1)
+                        m.tube((x,-6.013,8.193),(x,-6.013,end-.02),.023,'6c953a',LEAF,n=5)
                         for t in range(length):
                             r=.17*(1-.59*t/length)
                             m.ball((x+.05*sin(t),-6.02,8.14-.215*t),(r,r,r*1.4),

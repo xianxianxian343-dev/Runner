@@ -1,4 +1,5 @@
 """湖岸、阶地和旧城街区。留出风车与钟楼之间的天空，沿崖缘安排矮屋和树群。"""
+from itertools import combinations
 from roofs import *
 from belfry import ramparts, cathedral, bastion
 
@@ -68,6 +69,32 @@ def ledge(m,c,rx,ry,top,base=-2.,n=32,grass='93bd42',rock='abb092',roughness=.08
     m.patch(verts,faces,cols,RIDGE)
 
 
+def plot(build,m,*args):
+    """静态合批前记录独立宅基，留给交叉检查。城墙本体和连体角楼仍是同一组。"""
+    first,face=len(m.v),len(m.f)
+    build(m,*args)
+    m.plots.append((first,len(m.v),face,len(m.f)))
+
+
+def check_plots():
+    """按实际面片建立包围盒层次结构。风车的转动部分另用连续扫掠体核验。"""
+    sites=[]
+    for m in FORMS:
+        ranges=m.plots
+        if m.name.startswith('Mill_') or m.name in ('Basilica','Lakeside_Stone'):
+            ranges=[(0,len(m.v),0,len(m.f))]
+        for index,(first,end,face,last) in enumerate(ranges):
+            panels=[tuple(k-first for k in f) for f in m.f[face:last]]
+            tree=BVHTree.FromPolygons(m.v[first:end],panels,epsilon=.01)
+            sites.append((m.name+' #'+str(index+1),tree))
+    tests=0
+    for (a,tree),(b,other) in combinations(sites,2):
+        if tree.overlap(other):
+            raise RuntimeError(f'检查 {a} 与 {b} 的檐口、地基或角楼，有两组面片相交。')
+        tests+=1
+    print(f'独立建筑 {len(sites)} 组，完成 {tests} 次交叉检查。',flush=True)
+
+
 def shore():
     land=Form('Cliffs_Rosebank','03 · 湖岸')
     plants=Form('Orchards','03 · 湖岸',smooth=True)
@@ -117,11 +144,16 @@ def shore():
              R.uniform(4.27,9.68),i%4==0)
     # 爬墙花和吊藤从城垛延伸到水面。
     with plants.at((-28.7,56.7,0),25):
-        for x in (-36,-23,-21,-18,-17,-13,-9,-7,-3.12,3,7.49,9.51,14.23,15.12,22):
+        for x in (-36,-23,-21,-18,-17,-13,-9,-7,-3.38,3.39,7.49,9.51,14.23,15.12,22):
             d=max(0,abs(x)-5.46)*.285-1.87
             for k in range(3):
                 p=V((x+R.uniform(-.66,.76),d+R.uniform(-.11,.65),R.uniform(5.81,6.74)))
-                thicket(plants,p,R.uniform(.72,1.41),k==1)
+                # 门边花枝托在铜灯上方，灯罩要能从湖对岸完整读出。
+                size=R.uniform(.72,1.41)
+                if abs(x)<4:
+                    p.z+=.316
+                    size*=.797
+                thicket(plants,p,size,k==1)
                 if k==1:
                     vine(plants,p,R.uniform(1,4.6),x>0)
             if abs(x)>6:
@@ -162,9 +194,9 @@ def shore():
         if x< -64:
             thicket(plants,V((x,d,5.94)),R.uniform(1.37,2.56),i%2==1)
             tree(plants,(x,d,6.26),R.uniform(3.81,7.36),False,i%2==0,i%5==0)
-    for x,d,h,yaw in ((54,118,14.56,19),(64,113,14.47,-17),(70,119,14.51,-33)):
-        dwelling(land,(x,d,h),yaw,6.74,6.66,2,True,False)
-    bastion(land,71,113.21,14.21,2.17,12.78,True,True)
+    for x,d,h,yaw in ((54.24,118.08,14.56,19),(64.89,113.23,14.47,-17),(70.34,120.53,14.51,-33)):
+        plot(dwelling,land,(x,d,h),yaw,6.74,6.66,2,True,False)
+    plot(bastion,land,73.5,112.53,14.21,2.17,12.78,True,True)
     R.setstate(previous)
     skiff('Lark',(-15.65,47.71,.05),-12,.74)
     skiff('Mallow',(33,82,.02),24,.86)
@@ -240,14 +272,24 @@ def neighborhood():
     # 近景的建筑保留窗框、花箱、瓦片和檐下细节。越过山脊后只保留外形。
     town=Form('Houses_Rosemarket')
     for i,(x,d,z,yaw,w,f) in enumerate((
-        (-51,64.5,6.5,27,6.8,2),(-46.4,70.5,6.5,64,5.7,2),
-        (-42.3,65.7,6.4,10,5.9,2),(-36.7,76,6.3,41,5.8,2),
-        (-23.1,74.6,5.86,27,5.7,2),(-15.4,73,5,34,6.2,2),
-        (-8.8,79,5.11,46,5.8,2),(-13.2,87.28,5.7,3,5.46,2),
-        (-23,83.5,6.02,0,5.75,2),(-32.2,93.3,6.82,53,5.84,2),
-        (-40.52,84.32,6.35,13,5.78,3),(-47.7,82.46,6,16,6.41,3))):
-        dwelling(town,(x,d,z-.1),yaw,w,R.uniform(5.45,6.3),f,True,False)
+        (-51.2,64.4,6.5,27,6.8,2),(-46.17,73.06,6.5,37,5.7,2),
+        (-41.83,65.23,6.4,10,5.9,2),(-34.81,79.29,6.3,28,5.8,2),
+        (-24.26,78.18,5.86,34,5.7,2),(-15.63,74.6,5,33,6.2,2),
+        (-8.59,80.62,5.11,36,5.8,2),(-14.88,93.31,5.7,30,5.46,2),
+        (-22.67,87.19,6.02,0,5.75,2),(-27.22,94.45,6.82,11,5.84,2),
+        (-39.58,85.98,6.35,13,5.78,3),(-47.46,83.42,6,16,6.41,3))):
+        # 依街景层次手选山花、窗型和雨篷颜色，移动宅基时仍保留各家立面。
+        style=(8,6,3,1,8,1,10,3,9,1,5,9)[i]
+        plot(dwelling,town,(x,d,z-.1),yaw,w,R.uniform(5.45,6.3),f,True,False,style)
     roofs=Form('Houses_Hill')
+    # 经过檐口投影检查的台地修正量（横向、纵深、指定主立面朝向）。
+    # 在旧街布局的基础上错开屋角，保留沿街自然起伏，也保留后续湖岸与花田的随机流。
+    setback=(
+        ((-1.07,.47,None),(-.25,.55,None),(-1.89,-2,None),(-1.32,-.4,17),(-.99,-1.89,None)),
+        ((-.37,.01,-1),(-.17,-1.22,14),(.45,-.06,-7),(-.75,.08,15),(.30,5.16,None),
+         (.05,1.25,None),(.01,6.56,None)),
+        ((-.26,2.07,4),(.73,-4.91,85),(0,0,48),(0,0,5),(0,0,-7),(0,0,None)),
+        ((-.27,-.1,19),(-.21,.8,81),(-.31,2.5,18),(-.3,-.05,79),(-.56,.24,76),(-2.04,-.53,7)))
     for tier in range(4):
         for i in range(9 if tier<3 else 11):
             x=-88+8.95*i+R.uniform(-.63,.63)
@@ -257,12 +299,14 @@ def neighborhood():
             if tier==1 and x>-27:continue
             z=6.28 if tier==0 else (9.88 if tier==1 else (13.96 if x<-49 else 10.12))
             if tier==2 and i in (2,3):
-                x,y=((-72.8,117.8),(-60.8,117.2))[i-2]
+                x,y=((-72.89,117.89),(-60.49,117.26))[i-2]
             # 顺坡布置相邻宅基，错开远景每家檐口和窗台的高度。
-            dwelling(roofs,(x,y,z-.319+.216*sin(i*1.62+tier*.71)),R.uniform(-33,91),R.uniform(5.5,7.42),6.78,
-                     R.choice((2,2,3)),False,(i+tier)%7==0)
-    for i in range(6):
-        x=38+(i%3)*10.75
-        dwelling(roofs,(x,113+14*(i//3),7.1),R.uniform(-68,22),6.19,5.61,2,False)
-    for x,d,z,sz in ((-52,91,7.32,1.9),(-81,112,10.37,2.73),(-6.5,93.72,5.55,1.9)):
-        bastion(roofs,x,d,z,sz,11.64,True,True)
+            dx,dy,face=setback[tier][i]
+            yaw=R.uniform(-33,91)
+            plot(dwelling,roofs,(x+dx,y+dy,z-.319+.216*sin(i*1.62+tier*.71)),face if face is not None else yaw,
+                     R.uniform(5.5,7.42),6.78,R.choice((2,2,3)),False,(i+tier)%7==0)
+    for x,y in ((34.46,121.21),(47.73,110.88),(57.08,107.46),(39.12,130.11),(48.75,127),(60.97,126.64)):
+        yaw=R.uniform(-68,22)
+        plot(dwelling,roofs,(x,y,7.1),24 if x<36 else yaw,6.19,5.61,2,False)
+    for x,d,z,sz in ((-52,91,7.32,1.9),(-81,112,10.37,2.73),(-6.5,95.83,5.55,1.9)):
+        plot(bastion,roofs,x,d,z,sz,11.64,True,True)

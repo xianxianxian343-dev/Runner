@@ -8,7 +8,7 @@ import bpy
 ROOT=Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
 from forms import *
-from island import neighborhood, shore
+from island import neighborhood, shore, check_plots
 from pasture import hillside, arbor
 from skies import cloud_banks, ridge
 from sail_sweep import verify as check_rotors
@@ -48,6 +48,7 @@ def create():
     FORMS.clear()
     neighborhood()
     shore()
+    check_plots()
     # 在岸边留出水面，用于倒影与反光。移动整片城区时连同每个风车轴心一起移动。
     for part in FORMS:
         offset=V((-2.81,7.55,0))

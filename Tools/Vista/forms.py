@@ -64,6 +64,7 @@ class Form:
         self.sun = sun
         self.mx = Matrix.Identity(4)
         self.v, self.f, self.col, self.uv = [], [], [], []
+        self.plots = []  # 在同一批网格里暂存各独立建筑的顶点与面范围，仅重建时使用。
         FORMS.append(self)
 
     @contextmanager
