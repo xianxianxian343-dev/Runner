@@ -215,7 +215,8 @@ class Form:
 def bake_shadows():
     pts,polys=[],[]
     for shape in FORMS:
-        if not shape.sun or shape.name.startswith(('Sails','Flags','Field','Buds','Lake','Crests')):
+        # 只跳过水面，保留水门 Lakeside_Stone 的投影和拱下遮蔽。
+        if not shape.sun or shape.name=='Lake' or shape.name.startswith(('Sails','Flags','Field','Buds','Crests')):
             continue
         n=len(pts)
         pts.extend(shape.v)

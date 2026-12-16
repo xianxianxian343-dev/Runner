@@ -229,90 +229,238 @@ def cathedral(point=(-28.8,126,12.85),yaw=-7,scale=.979):
     return m
 
 
-def archway(m,rise,r,wide,deep,stone=ROCK,detail=True,continuous=False):
-    """长方形拱跨的洞口与内壁按同一圈采样，镜头可从任一面看穿拱门。"""
-    steps=18
+def archway(m,rise,r,wide,deep,stone=LIME,continuous=False):
+    """拱跨内外沿共用圆心。石楔沿上半圆放射，券脚压入墩身，拱顶独留一枚锁石。"""
+    steps=19 if continuous else 15
+    top=rise+r+.59
     for i in range(steps):
         a,b=(pi*k/steps for k in (i,i+1))
         p,q=ring(a,r)+Z*rise,ring(b,r)+Z*rise
-        top=rise+r+.59
-        for s in (-1,1):
-            off=Y*(deep*.5*s)
-            m.panel([off+p,off+V((p.x,0,top)),off+V((q.x,0,top)),off+q],stone,BRICK)
-            if s<0 or detail:
-                f=off+Y*.012*s
-                m.panel([f+p,f+ring(a,.51)+p,f+ring(b,.51)+q,f+q],
-                        CHALK if i%2 else IVORY)
-        m.panel([p-Y*deep*.5,q-Y*deep*.5,q+Y*deep*.5,p+Y*deep*.5],'b69e8f',BRICK)
+        for sign in (-1,1):
+            front=Y*(deep*.5*sign)
+            m.panel([front+p,front+V((p.x,0,top)),front+V((q.x,0,top)),front+q],stone,BRICK)
+            if sign>0:continue
+            # 券石一块一块拼在灰缝底托上。楔形段的两头留缝，避免面片闪烁。
+            wide0=.54 if continuous else .469
+            backing=front-Y*.025
+            m.panel([backing+p,backing+p+ring(a,wide0),
+                     backing+q+ring(b,wide0),backing+q],REVEAL)
+            key=i==steps//2
+            width=wide0+(.126 if key else 0.)
+            shade=(IVORY,MARBLE,ROCK,LIME)[i%4]
+            shift=(.114,.153,.11)[i%3]+(.159 if key else 0.)
+            s=front+Z*rise
+            points=[]
+            for dep in (.019,shift):
+                for ang,rad in ((a,r),(b,r),(b,r+width),(a,r+width)):
+                    ang+=.016/r if ang==a else -.016/r
+                    inset=.007 if dep>.02 else 0
+                    points.append(s+ring(ang,rad+inset-.068*key)-Y*dep)
+            m.patch(points,[tuple(reversed(f)) for f in BOX],[BAND]*4+[MARBLE if key else shade]*4)
+        m.panel([p-Y*deep*.5,q-Y*deep*.5,q+Y*deep*.5,p+Y*deep*.5],'ae9586',BRICK)
     for s in (-1,1):
-        m.box((s*(r+wide*.5),0,(top-.9)*.5),(wide,deep,top+.9),stone,BRICK)
-        # 连拱的外沿在桥身处统一收口，避免两道石箍重合。
+        x=s*(r+wide*.5)
+        m.box((x,0,(top-.9)*.5),(wide,deep,top+.9),stone,BRICK)
         if continuous:continue
-        m.box((s*(r+wide*.5),0,rise-.09),(wide+.36,deep+.54,.36),IVORY,BRICK)
-        m.box((s*(r+wide*.5),0,-.17),(wide+.57,deep+.65,1.72),ROCK,BRICK)
-    if not continuous:m.box((0,0,top+.13),(2*(r+wide),deep+.51,.34),IVORY,BRICK)
+        m.box((x,0,rise-.09),(wide+.36,deep+.54,.36),IVORY)
+        m.box((x,0,-.17),(wide+.57,deep+.65,1.72),ROCK,BRICK)
+    if not continuous:m.box((0,0,top+.13),(2*(r+wide),deep+.51,.34),IVORY)
 
 
-def bastion(m,x,y,z,r,h,roof,flags=False):
+def oriflamme(m,r,h):
+    """圆塔正中的燕尾旌。布纹在铜杆固定，双侧金边和风星随同一顶点风场摆动。"""
+    depth=-r*1.197
+    top=h-.856
+    for s in (-1,1):
+        m.beam((s*.74,-r+.08,top),(s*.74,depth,top),.098,BROWN,OAK)
+        m.ball((s*.91,depth,top),.124,BRASS,GOLD,6,3)
+    m.tube((-.92,depth,top),(.92,depth,top),.065,COPPER,GOLD,n=6)
+    pts=[]
+    uv=[]
+    faces=[]
+    colors=[]
+    columns=(-1,-.91,-.81,-.53,0,.53,.81,.91,1)
+    for i in range(9):
+        v=i/8
+        for j,u in enumerate(columns):
+            z=top-v*3.21+.51*(1-abs(u))*v**7
+            wave=(.084*cos(u*4+4.9*v)-.101)*v
+            pts.append((u*.68,depth+wave,z))
+            uv.append(v*.416)
+            colors.append(IVORY if j in (1,7) or i==8 else blend('146170','20bbad',v))
+            if i and j:
+                k=len(pts)-1
+                faces.append((k-10,k-9,k,k-1))
+    m.patch(pts,faces,colors,SILK,uv)
+    center=V((0,depth-.172,top-1.34))
+    for i in range(4):
+        a=pi*.5*i
+        scale=.413 if i%2==0 else .787
+        m.panel([center,center+ring(a-.74,.147),center+ring(a,scale),
+                 center+ring(a+.74,.147)],EDGE,SILK,[.183,.166,.214,.162])
+    m.ball(center-Y*.017,(.103,.054,.116),BRASS,GOLD,6,2,sway=.186)
+
+
+def bastion(m,x,y,z,r,h,roof,flags=False,banner=False):
     m.lathe((x,y,z),[(-.6,r*1.12),(.92,r*1.12),(1.29,r),(h-1.04,r),
-                 (h-.66,1.12*r),(h,1.12*r)],CREAM,BRICK,16)
+                 (h-.66,1.12*r),(h,1.12*r)],LIME,BRICK,20)
+    # 模制石带的下沿留一圈暗槽，明暗分区在远处仍能读清。
     for height,rad,col in ((1.24,1.09,ROCK),(h*.54,1.027,IVORY),(h-.64,1.16,ROCK),(h,1.16,IVORY)):
-        m.trim((x,y,z+height),r*rad,.25,col,BRICK)
+        m.trim((x,y,z+height),r*rad,.25,col,SOLID,20)
+    for level,radius in ((h-.838,1.111),(h-.143,1.124),(h*.54-.166,1.018)):
+        m.lathe((x,y,z+level),[(-.07,r*radius),(.053,r*(radius+.01))],REVEAL,SOLID,20)
+    if banner:
+        with m.at((x,y,z)):oriflamme(m,r,h)
     for k in range(10):
         with m.at((x,y,z),36*k):
-            m.box((0,-r*1.054,h-.44),(r*.077,.53,.91),ROCK,BRICK)
+            m.box((0,-r*1.054,h-.44),(r*.117,.53,.91),ROCK)
+            m.box((0,-r*1.1,h-.285),(r*.161,.391,.156),LIME)
             if not roof:
-                m.box((0,-r*1.03,h+.44),(.98,.65,.87),IVORY,BRICK)
-            if k%2==0:
-                arch(m,(0,-r-.033,h*.61),.62,1.13,.12,TAN,DEEP,False,0)
+                m.box((0,-r*1.03,h+.44),(.98,.65,.87),LIME,BRICK)
+                m.box((0,-r*1.031,h+.88),(1.036,.712,.133),MARBLE)
+            if (k%2==0 or (banner and k in (1,9))) and (k!=0 or not banner):
+                pointed(m,0,-r-.044,h*.61,.653,1.28,.126,BAND,DEEP)
+                m.box((0,-r-.044,h*.61),(.732,.333,.14),IVORY)
+                m.box((0,-r-.032,h*.61+.453),(.492,.126,.081),TAN)
+            if k in (0,1,9):
+                for j in range(2):
+                    # 一对斜托臂埋入塔身，末端抵住石腰带的底槽。
+                    u=(.167-j*.334)*r
+                    m.beam((u,-r*.937,h*.418),(u,-r*.987,h*.525),r*.102,ROCK)
+                    m.box((u,-r*.983,h*.505),(.141*r,.176,.136),BAND)
     if roof:
-        m.lathe((x,y,z+h+.03),[(0,r*1.25),(.42,r*1.04),(1.25,r*.81),(r*2.02,.05)],CARMINE,TILE,16)
-        m.trim((x,y,z+h+.08),r*1.26,.16,BEAM,OAK)
+        m.lathe((x,y,z+h+.03),[(0,r*1.25),(.42,r*1.04),(1.25,r*.81),(r*2.02,.05)],CARMINE,TILE,20)
+        m.trim((x,y,z+h+.08),r*1.26,.16,BEAM,OAK,20)
+        m.trim((x,y,z+h+.216),r*1.212,.12,CLAY,TILE,20)
+        m.trim((x,y,z+h+r*1.89),.197,.22,COPPER,GOLD,8)
         peak(m,x,y,z+h+2*r,1.68,.84,flags)
 
 
+def lamp(m,point,scale=1.):
+    """石墩上的六角铜灯，朝画面一侧的暖色玻璃更亮。"""
+    with m.at(point,0,scale):
+        m.lathe((0,0,0),[(-.161,.286),(.127,.353),(.219,.207),(.335,.185)],
+                DARK,OAK,6)
+        m.trim((0,0,.287),.26,.108,COPPER,GOLD,6)
+        m.lathe((0,0,0),[(.313,.172),(.503,.32),(.984,.396)],SUNNY,GLASS,6)
+        for j in range(6):
+            a=j*pi/3
+            m.beam(circle(a,.327)+Z*.483,circle(a,.40)+Z*.99,.049,DEEP)
+        m.lathe((0,0,0),[(.957,.482),(1.08,.478),(1.292,.17),(1.51,.06)],SLATE,TILE,6)
+        m.ball((0,0,1.529),.119,BRASS,GOLD,6,3)
+
+
+def water_gate(m):
+    """水门的深蓝内膛后退半米，前方留铜栅、拱圈和徽章石。"""
+    archway(m,1.18,1.94,1.96,3.15)
+    arch(m,(0,-.899,-.24),4.18,3.59,.21,'8a7165','193649',False,0)
+    for i in range(-4,5):
+        m.tube((i*.429,-1.24,-.12),(i*.429,-1.24,3.26-.067*i*i),.056,'704738',n=6)
+    for z in (.561,1.693):
+        m.box((0,-1.28,z),(3.92,.143,.128),BROWN,OAK)
+        for i in range(-4,5):
+            m.ball((i*.429,-1.36,z),.061,COPPER,GOLD,6,2)
+    m.box((0,0,5.43),(7.83,3.21,3.10),LIME,BRICK)
+    for z,width,depth,hue,height in ((4.01,7.81,3.56,BAND,.143),(6.62,7.91,3.38,ROCK,.234),
+                                      (6.841,7.87,3.46,REVEAL,.166),(7.05,7.97,3.64,IVORY,.35)):
+        m.box((0,0,z),(width,depth,height),hue)
+    for i in range(-2,3):
+        m.box((i*1.28,-1.24,7.581),(.761,.74,.836),LIME,BRICK)
+        m.box((i*1.28,-1.24,8.015),(.89,.855,.157),MARBLE)
+    for i in range(6):
+        m.box(((i-2.5)*1.11,-1.657,6.446),(.294,.321,.673),BAND)
+    for s in (-1,1):
+        x=2.608*s
+        m.box((x,-1.558,2.803),(.33,.324,3.052),ROCK,BRICK)
+        m.box((x,-1.754,3.951),(.652,.587,.256),IVORY)
+        lamp(m,(x,-1.79,4.062),.878)
+    # 风轮纹以凸起的四芒铜星收束。两翼的短筋顺着城墙砌块向外展开。
+    c=V((0,-1.68,5.045))
+    for level,rr,col in ((.051,.879,ROCK),(.154,.777,BRASS),(.189,.68,'176878')):
+        m.tube(c+Y*(.184-level*.372),c-Y*level,rr,col,GOLD if col==BRASS else SOLID,n=8)
+    for k in range(4):
+        a=pi*.5*k
+        p=c-Y*.278
+        m.panel([p,p+ring(a-.81,.196),p+ring(a,.652),p+ring(a+.81,.196)],
+                [SUNNY,IVORY,EDGE,BRASS],GOLD)
+    m.ball(c-Y*.297,.163,SUNNY,GOLD,8,3)
+    for s in (-1,1):
+        for i in range(2):
+            p=c+X*s*(.63+.202*i)+Z*(-.25+.33*i)
+            m.beam(p,p+X*s*(.516+.139*i)+Z*.153,.123,BAND)
+
+
+def curtain(m,s):
+    """相邻城垛共享墙面，只有顶端压檐与窗垛分段。"""
+    bays=2 if s>0 else 5
+    with m.at((10.67*s,1.84,.02),s*15.85):
+        length=7.505*bays
+        center=s*(length-7.505)*.5
+        m.box((center,0,2.92),(length+.141,2.44,6.79),'eedbbc',BRICK)
+        for level,depth,height,color in ((1.16,2.53,.326,ROCK),(4.871,2.62,.24,BAND),
+                                          (5.064,2.82,.193,IVORY),(6.243,2.681,.152,REVEAL),
+                                          (6.45,2.891,.282,IVORY)):
+            m.box((center,0,level),(length+.186,depth,height),color)
+        for j in range(bays):
+            with m.at((s*j*7.505,0,0)):
+                for k in range(5):
+                    x=(k-2)*1.501
+                    m.box((x,-.953,6.878),(.768,.68,.777),LIME,BRICK)
+                    m.box((x,-.965,7.27),(.872,.788,.138),MARBLE)
+                    m.box((x,-1.288,5.985),(.267,.277,.614),ROCK)
+                if j%2==1:
+                    bastion(m,s*2.6,0,.15,1.81,7.46,True)
+                x=.81*s
+                m.box((x,-1.27,2.161),(.721,.663,5.25),ROCK,BRICK)
+                m.box((x,-1.31,1.19),(1.016,.896,.336),BAND)
+                m.box((x,-1.31,4.683),(.867,.872,.409),MARBLE)
+                for a in (-1,1):
+                    pointed(m,x+a*1.16,-1.294,3.086,.562,1.162,.136,ROCK,DEEP)
+
+
+def causeway(m):
+    """六跨石桥，空心栏板、桥墩和桥灯在水面的倒影中也有轮廓。"""
+    spans=6
+    length=11.94*spans
+    center=11.94*(spans-1)*.5
+    m.box((center,0,6.82),(length+.112,4.52,.34),IVORY,BRICK)
+    m.box((center,0,6.652),(length+.048,4.266,.172),REVEAL)
+    for s in (-1,1):
+        m.box((center,2*s,7.251),(length-.019,.38,.561),WALL,BRICK)
+        m.box((center,2*s,8.17),(length+.07,.54,.158),IVORY)
+        for i in range(spans*14):
+            x=-5.97+i*11.94/14
+            m.box((x,2*s,7.821),(.229,.312,.616),ROCK)
+    for j in range(spans+1):
+        x=11.94*(j-.5)
+        if j==0:x+=.585
+        if j==spans:x-=.585
+        width=1.17 if j in (0,spans) else 2.34
+        m.box((x,0,1.21),(width+.36,4.55,.36),IVORY,BRICK)
+        m.box((x,0,-.17),(width+.57,4.66,1.72),ROCK,BRICK)
+        if 0<j<spans:
+            m.box((x,-2.011,3.862),(1.53,.527,4.961),ROCK,BRICK)
+            m.box((x,-2.034,6.282),(1.759,.748,.48),BAND)
+            m.box((x,-2.279,4.796),(.811,.137,.811),IVORY,SOLID,slope=45)
+            m.box((x,-2.312,4.795),(.496,.177,.496),AQUA,GLASS,slope=45)
+    for j in range(spans):
+        with m.at((j*11.94,0,0)):
+            archway(m,1.3,4.8,1.17,4.01,LIME,True)
+            m.box((-5.94,-2.07,7.82),(.85,.93,1.82),IVORY,BRICK)
+            m.box((-5.94,-2.07,8.728),(1.029,1.089,.221),MARBLE)
+            if j%3==1:
+                m.ball((-5.94,-2.09,9.04),.36,TAN,GOLD)
+                peak(m,-5.94,-2.09,9.16,3.12,1.11,True)
+            else:
+                lamp(m,(-5.94,-2.09,8.828),1.046)
+
+
 def ramparts():
-    a=Form('Lakeside_Stone')
-    with a.at((-28.7,56.7,0),25):
-        # 水门主体放在风车前方的低处，石拱下仍能看见一线水光。
-        archway(a,1.18,1.94,1.96,3.15,CREAM)
-        arch(a,(0,-1.38,-.24),4.18,3.59,.21,'8a7165','193649',False,0)
-        for i in range(-3,4):
-            a.tube((i*.47,-1.42,-.12),(i*.47,-1.42,3.12-.1*i*i),.046,'493839',n=5)
-        a.box((0,0,5.43),(7.83,3.21,3.10),CREAM,BRICK)
-        a.box((0,0,7.05),(7.97,3.44,.42),IVORY)
-        for i in range(-2,3):
-            a.box((i*1.28,-1.24,7.59),(.76,.74,.94),IVORY,BRICK)
+    wall=Form('Lakeside_Stone')
+    with wall.at((-28.7,56.7,0),25):
+        water_gate(wall)
         for s in (-1,1):
-            bastion(a,5.33*s,.28,0,2.20,8.64,s>0,True)
-            for j in range(2 if s>0 else 5):
-                with a.at(((10.67+j*7.22)*s,1.84+j*2.05,.02),s*16):
-                    a.box((0,0,2.92),(7.66,2.44,6.79),WALL,BRICK)
-                    a.box((0,0,4.96),(7.9,2.83,.33),ROCK)
-                    a.box((0,0,6.45),(7.98,2.88,.28),IVORY)
-                    for k in range(5):
-                        a.box(((k-2)*1.52,-.95,6.89),(.76,.68,.88),IVORY,BRICK)
-                    if j%2==1: bastion(a,s*2.6,0,.15,1.81,7.46,True)
-    with a.at((-10.5,87,0),30):
-        # 一整块桥面跨过六个拱，桥墩共用完整的基石与压顶。
-        spans=6
-        length=11.94*spans
-        center=11.94*(spans-1)*.5
-        a.box((center,0,6.82),(length,4.52,.34),IVORY,BRICK)
-        for s in (-1,1):
-            a.box((center,2*s,7.59),(length,.38,1.23),WALL,BRICK)
-            a.box((center,2*s,8.17),(length+.07,.56,.14),IVORY)
-        for j in range(spans+1):
-            x=11.94*(j-.5)
-            if j==0:x+=.585
-            if j==spans:x-=.585
-            width=1.17 if j in (0,spans) else 2.34
-            a.box((x,0,1.21),(width+.36,4.55,.36),IVORY,BRICK)
-            a.box((x,0,-.17),(width+.57,4.66,1.72),ROCK,BRICK)
-        for j in range(spans):
-            with a.at((j*11.94,0,0)):
-                archway(a,1.3,4.8,1.17,4.01,CREAM,False,True)
-                a.box((-5.94,-2.07,7.82),(.85,.93,1.82),IVORY,BRICK)
-                a.ball((-5.94,-2.09,9.04),.36,TAN,GOLD)
-                if j%3==1:peak(a,-5.94,-2.09,9.16,3.12,1.11,True)
-    return a
+            bastion(wall,5.33*s,.28,0,2.20,8.64,s>0,True,True)
+            curtain(wall,s)
+    with wall.at((-10.5,87,0),30):causeway(wall)
+    return wall

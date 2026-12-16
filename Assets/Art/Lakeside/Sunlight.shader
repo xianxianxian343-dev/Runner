@@ -24,18 +24,19 @@ Shader "Mondstadt/Lakeside/Sunlight"
             {
                 float2 uv=GetNormalizedScreenSpaceUV(positionCS.xy);
                 half3 original=SampleSceneColor(uv);
-                // 按高度设定笔触宽度，避免在 4K 和窄屏上改变景深。
-                float2 radius=float2(_ScaledScreenParams.y/_ScaledScreenParams.x,1)/820.;
+                // 按高度设定笔触宽度。只让靠边的树梢和湖面散开，中央石缝与彩窗保留原始细节。
+                float2 radius=float2(_ScaledScreenParams.y/_ScaledScreenParams.x,1)/1110.;
                 float2 a=radius*float2(.94,.47);
                 float2 b=radius*float2(-.47,.94);
                 half3 glow=(SampleSceneColor(uv+a)+SampleSceneColor(uv-a)
                            +SampleSceneColor(uv+b)+SampleSceneColor(uv-b))*.25h;
-                half strength=.24h+.37h*smoothstep(.11,.38,abs(uv.x-.46));
+                half edge=smoothstep(.155h,.419h,abs(uv.x-.5h));
+                half strength=.074h+.339h*edge;
                 half3 ink=lerp(original,glow,strength);
                 half light=dot(ink,half3(.24h,.67h,.09h));
                 ink=max(0,lerp(light.xxx,ink,1.19h));
                 ink=ink*(1.09h-.125h*light);
-                ink+=half3(.088h,.062h,.028h)*smoothstep(.51h,1.h,dot(glow,half3(.24h,.67h,.09h)));
+                ink+=half3(.068h,.048h,.019h)*smoothstep(.51h,1.h,dot(glow,half3(.24h,.67h,.09h)));
                 // 中央帆叶与木梁留一些硬边，画幅两侧的枝叶稍虚。
                 half opacity=.59h+.4h*smoothstep(.105h,.35h,abs(uv.x-.46h));
                 return half4(ink,opacity);
