@@ -24,11 +24,12 @@ public sealed class FieldGuide
         var left = Box(card,"Controls",-308,0,536,484);
         Print(left,WindPrint.Compass,-126,198,44,44,Green);
         ui.Title(left,"奔跑与闪避",18,198,436,62,37,Green);
-        Control(left,111,"A","D","向左或向右换道");
-        Control(left,37,"空格","W","跳起，越过矮栏");
-        Control(left,-37,"S",null,"翻滚，穿过低门");
-        Control(left,-111,"空中按 S",null,"速降并接翻滚");
-        Control(left,-185,"Esc","R","暂停，暂停后可重开");
+        Control(left,116,"A","D","向左或向右换道");
+        Control(left,55,"空格","W","跳起，越过矮栏");
+        Control(left,-6,"S",null,"翻滚，空中按下速降");
+        Control(left,-67,"Shift",null,"消耗 12 点破风冲刺");
+        Control(left,-128,"F",null,"消耗 24 点展翼飞行");
+        Control(left,-189,"Esc","R","暂停，暂停后可重开");
 
         var right = Box(card,"Blessings",310,0,574,484);
         Print(right,WindPrint.Glide,-114,198,52,52,Green);
@@ -36,9 +37,9 @@ public sealed class FieldGuide
         Treasure(right,109,WindPrint.Feather,Jade,"引风之羽","8 秒内吸取附近的星币");
         Treasure(right,17,WindPrint.Shield,new Color32(154,223,255,255),"晶风护盾","抵挡一次碰撞，破裂后短暂无敌");
         Treasure(right,-75,WindPrint.Twins,new Color32(238,193,255,255),"双倍星辉","10 秒内获得双倍星币");
-        Treasure(right,-167,WindPrint.Glide,Gold,"晨风翼","拾取 24 枚星币后按 F 展翼");
+        Treasure(right,-167,WindPrint.Glide,Gold,"晨风翼","飞行时按 S 或再次按 F 收翼");
 
-        ui.Label(card,"方向键与滑动同样有效。滑翔时能左右换道，按 S 或向下滑动提前降落。",0,-268,1150,48,25,Muted);
+        ui.Label(card,"方向键与滑动同样有效。每枚星币充能 1 点，破风和展翼期间只得分。",0,-268,1150,48,25,Muted);
         ui.Action(card,"Guide Start","出 发",0,-343,312,85,()=>{ Close(); run(); },true,34);
         Close();
     }

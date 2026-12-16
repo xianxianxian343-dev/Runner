@@ -92,6 +92,7 @@ public sealed class WindHud
             flightGauge = new FlightGauge(ui,root,glider);
             glider.Charged += OnReady;
             glider.Launched += OnLaunch;
+            glider.Rushed += OnRush;
         }
 
         scoreGroup = Box(root,"Run",0,0,0,0,0,1);
@@ -156,6 +157,7 @@ public sealed class WindHud
         {
             glider.Charged -= OnReady;
             glider.Launched -= OnLaunch;
+            glider.Rushed -= OnRush;
         }
     }
 
@@ -186,8 +188,8 @@ public sealed class WindHud
             string line = metres < 8 ? (touch ? "左右滑动    切换车道" : "A / D    左右换道") :
                           metres < 19 ? (touch ? "上滑    跳过矮栏" : "空格    跳过矮栏") :
                           metres < 31 ? (touch ? "下滑    翻滚穿过低门" : "S    翻滚穿过低门") :
-                          metres < 42 ? (touch ? "空中下滑    速降翻滚" : "空中按 S    速降翻滚") :
-                          metres < 55 ? (touch ? "集满星币    点击右下角展翼" : "集满星币    按 F 展翼") : null;
+                          metres < 44 ? (touch ? "点击破风    撞开障碍" : "Shift    破风撞开障碍") :
+                          metres < 58 ? (touch ? "攒满 24 点    点击展翼" : "攒满 24 点    按 F 展翼") : null;
             if (glider && glider.Flying) line = null;
             if (hint!=line)
             {
@@ -246,6 +248,7 @@ public sealed class WindHud
     }
 
     private void OnReady() => Announce(touch ? "晨风翼就绪  ·  点击展翼" : "晨风翼就绪  ·  按 F 起飞",Gold);
+    private void OnRush() => Announce("破风冲刺  ·  破障额外得 2 星币",Jade);
     private void OnLaunch() => Announce(touch ? "乘风滑翔  ·  下滑速降" : "乘风滑翔  ·  S 提前速降",Jade);
     private void OnBreak() => Announce("护盾破裂  ·  短暂保护",Blue);
 

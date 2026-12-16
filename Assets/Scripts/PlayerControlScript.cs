@@ -50,7 +50,9 @@ public sealed class PlayerControlScript : MonoBehaviour
 
     public int Lane { get; private set; }
     public bool Grounded { get; private set; } = true;
-    public float Pace => Mathf.SmoothStep(1,topPace,Mathf.InverseLerp(80,fullSpeedMetres,Distance));
+    // 破风加速与原里程加速共用空间尺度，跳跃、换道的落点不会被额外速度拉长。
+    public float Pace => Mathf.SmoothStep(1,topPace,Mathf.InverseLerp(80,fullSpeedMetres,Distance))
+                         * (Glider && Glider.Rushing ? 1.34f : 1f);
     public float Speed => speedMove * .5f * Pace;
     public float Distance => driver ? Mathf.Max(0, driver.position.z - startZ) : 0;
     public float VerticalSpeed => verticalSpeed;
@@ -77,6 +79,7 @@ public sealed class PlayerControlScript : MonoBehaviour
     {
         if (!Running) { swipe.Reset(); return; }
         if (Input.GetKeyDown(KeyCode.F) && Glider) Glider.Request();
+        if (Glider && (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))) Glider.Rush();
         var gesture = swipe.Poll();
         bool left = gesture.x < 0 || Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow);
         bool right = gesture.x > 0 || Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow);
@@ -284,6 +287,7 @@ public sealed class PlayerControlScript : MonoBehaviour
         if (!Running) return;
         if (other.CompareTag("Obstacle"))
         {
+            if (Glider && Glider.Rushing) { Glider.BreakThrough(other); return; }
             if (Glider && Glider.Protected) return;
             if (!blessings || !blessings.Protect()) GameManager.Instance.GameOver();
         }

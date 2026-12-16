@@ -7,7 +7,10 @@ using static WindUI;
 public sealed class FlightGauge
 {
     private readonly RunnerGlide glider;
-    private readonly Text name, value;
+    private readonly Text name, value, dashLabel;
+    private readonly Image dashLight;
+    private readonly WindMark dashDial;
+    private int dashDisplay=int.MinValue;
     private readonly Image feather, radiance;
     private readonly WindMark dial;
     private readonly RectTransform dialRoot;
@@ -34,10 +37,42 @@ public sealed class FlightGauge
         name.alignByGeometry = true;
         value = ui.Label(frame.transform,"",-55,-16,173,42,22,Jade,true);
         value.alignByGeometry = true;
+
+        // 冲刺按钮位于羽翼上方，两个热区留有间隔，窄屏也不占用角色脚下区域。
+        var dash=Box(root,"Rush",-198,248,330,118,1,0);
+        var hit=Mark(dash,Shape.Panel,0,0,330,110,Color.clear,0);
+        hit.name="Dash";
+        Click(hit,glider.Rush);
+        Print(hit.transform,WindPrint.FlightTag,-42,0,243,83);
+        dashLight=Print(hit.transform,WindPrint.Sunbeam,90,0,149,149);
+        Print(hit.transform,WindPrint.Jewel,90,0,114,114);
+        dashDial=Mark(hit.transform,Shape.Trail,90,0,91,91,Jade,-1,5);
+        Print(hit.transform,WindPrint.Back,80,0,43,46,Jade);
+        Print(hit.transform,WindPrint.Back,99,0,43,46,Cream);
+        dashLabel=ui.Label(hit.transform,"",-40,1,155,53,25,Cream,true);
+        dashLabel.alignByGeometry=true;
     }
 
     public void Tick()
     {
+        int shown=glider.Rushing ? 100+Mathf.CeilToInt(glider.RushRemaining*10) :
+            glider.Flying ? -2 : glider.RushReady ? -1 : Mathf.Min(RunnerGlide.RushCost,glider.Charge);
+        if (shown!=dashDisplay)
+        {
+            dashDisplay=shown;
+            dashLight.gameObject.SetActive(shown==-1 || shown>100);
+            dashLabel.text=shown>100 ? "破风 "+((shown-100)*.1f).ToString("0.0")+"s" :
+                shown==-2 ? "滑翔中" : shown==-1 ? (touch ? "点击破风" : "Shift  破风") : "破风 "+shown+"/12";
+            dashLabel.color=shown==-1 ? Gold : shown>100 ? Jade : Cream;
+            dashDial.color=shown==-1 ? Gold : Jade;
+        }
+        float rush=glider.Rushing ? glider.RushRemaining/glider.RushDuration :
+            Mathf.Clamp01(glider.Charge/(float)RunnerGlide.RushCost);
+        if (!Mathf.Approximately(dashDial.fill,rush))
+        {
+            dashDial.fill=rush;
+            dashDial.SetVerticesDirty();
+        }
         float ratio = glider.Flying ? glider.Remaining/glider.seconds : glider.Charge/(float)glider.cost;
         if (!Mathf.Approximately(dial.fill,ratio))
         {

@@ -12,9 +12,18 @@ public sealed class RunnerGlide : MonoBehaviour
     public TreasurePickup starPrefab;
 
     public int Charge { get; private set; }
-    public bool Ready => Charge >= cost && !Flying && !landing;
+    public const int RushCost=12;
+    public float RushDuration { get; set; } = 2.15f;
+    public float RushRemaining { get; private set; }
+    public bool Rushing => RushRemaining>0;
+    public bool RushReady => !Rushing && !Flying && !landing && request<=0 && Charge>=RushCost;
+    public float RushStrength { get; private set; }
+    public int ObstaclesCleared { get; private set; }
+    public bool Ready => Charge >= cost && !Flying && !landing && !Rushing;
+    public event Action Rushed;
+    private GaleStream wake;
     public bool Flying { get; private set; }
-    public bool Protected => Flying || landing || grace > 0;
+    public bool Protected => Flying || landing || Rushing || grace > 0;
     public float Remaining => Flying ? seconds - elapsed : 0;
     public float AnimationPhase => elapsed/1.60f;
     public event Action Charged;
@@ -31,6 +40,7 @@ public sealed class RunnerGlide : MonoBehaviour
     private void Awake()
     {
         pilot = GetComponent<PlayerControlScript>();
+        wake = new GaleStream(transform);
         wings = Instantiate(wingPrefab,transform,false);
         wings.gameObject.SetActive(false);
     }
@@ -49,8 +59,29 @@ public sealed class RunnerGlide : MonoBehaviour
     public void Collect()
     {
         // 双倍只加分。滑翔中自动收取的星币不能循环触发下一次飞行。
-        if (Flying || landing || Charge >= cost) return;
+        if (Flying || landing || Rushing || Charge >= cost) return;
         if (++Charge == cost) Charged?.Invoke();
+    }
+
+    /// <summary>两种能力共享实体星币。破风耗一半，留在地面可以继续换道和完成技巧动作。</summary>
+    public void Rush()
+    {
+        var game=GameManager.Instance;
+        if (!game || game.isGameOver || game.isPaused || !RushReady) return;
+        Charge-=RushCost;
+        RushRemaining=RushDuration;
+        Rushed?.Invoke();
+    }
+
+    public void BreakThrough(Collider obstacle)
+    {
+        if (!Rushing || !obstacle.gameObject.activeInHierarchy) return;
+        // 障碍仍由原路段持有，回收时与普通物件走同一条路径。一次冲刺不重复计同一件。
+        Vector3 contact=obstacle.ClosestPoint(transform.position+Vector3.up);
+        obstacle.gameObject.SetActive(false);
+        ++ObstaclesCleared;
+        var game=GameManager.Instance;
+        game.AddImpact(contact);
     }
 
     public void Request()
@@ -90,6 +121,11 @@ public sealed class RunnerGlide : MonoBehaviour
     public bool Step(ref Vector3 position, float dt, bool diveRequested)
     {
         grace = Mathf.Max(0,grace-dt);
+        if (Rushing)
+        {
+            RushRemaining=Mathf.Max(0,RushRemaining-dt);
+            if (!Rushing) grace=Mathf.Max(grace,.25f);
+        }
         if (request > 0)
         {
             request = Mathf.Max(0,request-dt);
@@ -125,6 +161,8 @@ public sealed class RunnerGlide : MonoBehaviour
 
     public void Pose(Quaternion bank,float dt)
     {
+        RushStrength=Mathf.MoveTowards(RushStrength,Rushing ? 1 : 0,dt*6.4f);
+        wake.Tick(RushStrength,dt);
         openness = Mathf.MoveTowards(openness,Flying ? 1 : 0,dt*(Flying ? 4.2f : 6.2f));
         if (openness>0) wings.Pose(Mathf.SmoothStep(0,1,openness),AnimationPhase,bank);
         else if (wings.gameObject.activeSelf) wings.gameObject.SetActive(false);
@@ -132,6 +170,7 @@ public sealed class RunnerGlide : MonoBehaviour
 
     private void OnDestroy()
     {
+        wake?.Release();
         if (cache) Destroy(cache.gameObject);
     }
 }

@@ -40,7 +40,11 @@ public sealed class AudioManager : MonoBehaviour
         wardrobe = FindObjectOfType<TravelerWardrobe>();
         if (wardrobe) wardrobe.Changed += Outfit;
         glider = FindObjectOfType<RunnerGlide>();
-        if (glider) glider.Launched += Wings;
+        if (glider)
+        {
+            glider.Launched += Wings;
+            glider.Rushed += Dash;
+        }
         effects = FindObjectOfType<WindBlessings>();
         if (effects)
         {
@@ -66,6 +70,8 @@ public sealed class AudioManager : MonoBehaviour
     public void Roll() => Play(tumble,.29f);
     private void Outfit() => Play(silk,.36f);
     private void Wings() => Play(soar,.56f);
+    private void Dash() => Play(soar,.37f);
+    public void Impact() => Play(shatter,.22f);
     private void Break() => Play(shatter,.40f);
 
     private void Pickup(TreasureKind kind)
@@ -131,7 +137,11 @@ public sealed class AudioManager : MonoBehaviour
     private void OnDestroy()
     {
         if (wardrobe) wardrobe.Changed -= Outfit;
-        if (glider) glider.Launched -= Wings;
+        if (glider)
+        {
+            glider.Launched -= Wings;
+            glider.Rushed -= Dash;
+        }
         if (effects)
         {
             effects.Picked -= Pickup;

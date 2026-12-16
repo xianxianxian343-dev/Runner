@@ -81,6 +81,16 @@ public sealed class GameManager : MonoBehaviour
         if (EffectManager.Instance) EffectManager.Instance.PlayCoinEffect(position);
     }
 
+    /// <summary>撞散路障额外得两枚星币，不为下一次能力充能。</summary>
+    public void AddImpact(Vector3 position)
+    {
+        if (isGameOver || isPaused || leaving) return;
+        Coins+=2;
+        UIManager.Instance.UpdateCoinText(Coins);
+        if (EffectManager.Instance) EffectManager.Instance.PlayCoinEffect(position);
+        if (AudioManager.Instance) AudioManager.Instance.Impact();
+    }
+
     public void GameOver()
     {
         if (isGameOver || isPaused || leaving) return;
