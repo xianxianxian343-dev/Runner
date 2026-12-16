@@ -193,7 +193,7 @@ namespace Mondstadt.Wilds
             solid.Patch(id,id+1,id+2,id+3,true);
             int lead=warm?0x98694c:0x805a47;
             Block(center+n*.13f+up*(arch?w*.176f:0),u*.052f,up*(h-.042f),n*.057f,lead,Finish.Timber);
-            Block(X(0,arch?.94f:.61f)+n*.028f,u*w,up*.052f,n*.059f,lead,Finish.Timber);
+            Block(X(0,arch?.94f:.61f)+n*.035f,u*w,up*.052f,n*.059f,lead,Finish.Timber);
             Block(p+n*.128f-up*.037f,u*(w+.322f),up*.109f,n*.319f,Shade(frame,1.18f),Finish.Timber);
             if(flowers==0)return;
             var box=p+n*.236f-up*.169f;

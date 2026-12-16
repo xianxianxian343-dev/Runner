@@ -45,7 +45,7 @@ namespace Mondstadt.Wilds
             context.DependsOnArtifact(path);
             foreach (string script in new[] {"WildShapes","WildFlora","WildDetails"})
                 context.DependsOnSourceAsset("Assets/Editor/Wilds/"+script+".cs");
-            foreach (string script in new[] {"BoroughBuilder","BoroughImporter","BoroughLight","StreetGarden","StreetShops",
+            foreach (string script in new[] {"BoroughBuilder","BoroughImporter","BoroughFaces","BoroughLight","StreetGarden","StreetShops",
                                             "StreetStone","MarketRoad","PlazaRoad","BridgeRoad","VintageRoad","CitadelRoad"})
                 context.DependsOnSourceAsset("Assets/Editor/Borough/"+script+".cs");
             GameObject road = AssetDatabase.LoadAssetAtPath<GameObject>(path);

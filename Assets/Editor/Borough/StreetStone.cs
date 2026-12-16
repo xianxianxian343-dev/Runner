@@ -103,7 +103,7 @@ namespace Mondstadt.Wilds
 
         void Rosette(Vector3 p,Vector3 axis,Vector3 face,float r)
         {
-            Lathe(p-face*.1f,p+face*.042f,r,r,0x2e6879,Finish.Cloth,20);
+            Lathe(p-face*.1f,p+face*(segment==3?.0791f:.0595f),r,r,0x2e6879,Finish.Cloth,20);
             Arch(p,axis,up,r*.92f,r*1.09f,0,Tau,.216f,Capstone,Finish.Stone,20);
             Arch(p+face*.1f,axis,up,r*.862f,r*.945f,0,Tau,.033f,Brass,Finish.Brass,20);
             p+=face*.061f;
@@ -147,7 +147,8 @@ namespace Mondstadt.Wilds
             for(int i=0;i<=7;i++)
             {
                 int id=Point(i/7f,true);
-                Point(i==7?.84f:i/7f,false);
+                // 尾沿始终越过倒数第二节，避免两片三角形翻面。
+                Point(i==7?.924f:i/7f,false);
                 if(i==0) continue;
                 solid.Patch(id-2,id-1,id+1,id);
                 solid.Patch(id-2,id-1,id+1,id,true);

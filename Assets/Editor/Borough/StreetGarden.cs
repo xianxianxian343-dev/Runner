@@ -33,6 +33,7 @@ namespace Mondstadt.Wilds
                 case 5: CityRamparts();break;
             }
             var land=solid.Bake();
+            BoroughFaces.Trim(land);
             new BoroughLight().Bake(land);
             yield return land;
             yield return plants.Bake();

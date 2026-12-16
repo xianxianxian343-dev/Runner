@@ -117,15 +117,16 @@ namespace Mondstadt.Wilds
                 Bar(a,a+up*1.992f,.136f,.127f,OakBrown);
                 if(i==bays)continue;
                 var b=Post(i+1);
-                Bar(a+up*.971f,b+up*.971f,.074f,.071f,Maple);
-                Bar(a+up*1.786f,b+up*1.786f,.064f,.086f,OakBrown);
+                var inset=(b-a).normalized*.053f;
+                Bar(a+inset+up*.971f,b-inset+up*.971f,.074f,.071f,Maple);
+                Bar(a+inset+up*1.786f,b-inset+up*1.786f,.064f,.086f,OakBrown);
                 var p=(a+b)*.5f;
                 Crown(p+up*1.529f,V(.644f,.733f,1.323f),Pick(0x63832e,0x819d32,0x9eb534),1,9);
                 for(int j=0;j<4;j++)
                 {
                     var q=Vector3.Lerp(a,b,(j+.5f)/4)+left*(s*.614f);
                     Bunch(q+up*.123f,R(.417f,.734f),j==0?5:4,0xe6eba5);
-                    Trailer(q+up*1.516f,.967f,R(.647f,1.039f),3,PI*.5f);
+                    Trailer(q+up*1.516f,.964f,R(.647f,1.039f),3,PI*.5f+.166f*Sin((i*4+j)*2.031f));
                 }
                 if(x<10 && i%2==0) Grape(p+left*(s*.572f)+up*.937f);
             }
