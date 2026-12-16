@@ -14,7 +14,8 @@ namespace Mondstadt.Wilds
     /// 从原始城市预制体派生运行时版本。仅合并静止表面，其他节点、碰撞、风车转轴和三条车道照旧。
     /// .avenue 只记录原件 GUID，原建筑或布局修改后由 AssetDatabase 自动重编。
     /// </summary>
-    [ScriptedImporter(1,"avenue")]
+    // 将导入队列排到预制体之后，避免在空 Library 的第一轮读到空对象。
+    [ScriptedImporter(2,"avenue",1000)]
     public sealed class StreetBatchImporter : ScriptedImporter
     {
         const string ShaderPath = "Assets/Art/Presentation/WindCity.shader";
@@ -83,14 +84,30 @@ namespace Mondstadt.Wilds
             }
         }
 
+        private static string OriginalPath(string assetPath)
+        {
+            var source = AssetDatabase.GUIDToAssetPath(File.ReadAllText(assetPath).Trim());
+            if (string.IsNullOrEmpty(source) || !source.EndsWith(".prefab",StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("找不到旧城源预制体 "+assetPath);
+            return source;
+        }
+
+        // 冷启动时先构建旧城预制体及其 FBX 依赖，再读取网格。着色器也要先导入，
+        // 否则合并材质首次构造时可能取到空引用。路径始终从原始 GUID 解析。
+        private static string[] GatherDependenciesFromSourceFile(string assetPath)
+        {
+            return new[] { OriginalPath(assetPath), ShaderPath };
+        }
+
         public override void OnImportAsset(AssetImportContext context)
         {
-            var source = AssetDatabase.GUIDToAssetPath(File.ReadAllText(context.assetPath).Trim());
-            if (string.IsNullOrEmpty(source) || !source.EndsWith(".prefab",StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("找不到旧城源预制体 "+context.assetPath);
+            var source = OriginalPath(context.assetPath);
             context.DependsOnArtifact(source);
             context.DependsOnArtifact(ShaderPath);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(source);
+            if (!prefab) throw new FileNotFoundException("原始跑道未就绪，无法合并街景",source);
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath);
+            if (!shader) throw new FileNotFoundException("缺少旧城着色器",ShaderPath);
             var root = Object.Instantiate(prefab);
             root.name = prefab.name;
             // 避免把临时对象的复制名或隐藏标志写入运行时资产。
@@ -120,7 +137,7 @@ namespace Mondstadt.Wilds
                 var batch = root.AddComponent<StreetBatch>();
                 batch.sources = colors.ToArray();
                 var renders = new List<MeshRenderer>();
-                var basePaint = new Material(AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath)) {name="石材底色"};
+                var basePaint = new Material(shader) {name="石材底色"};
                 context.AddObjectToAsset("BasePaint",basePaint);
                 foreach (var pair in sheets)
                 {
