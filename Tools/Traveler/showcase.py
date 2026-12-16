@@ -79,8 +79,12 @@ def spread_fingers(rig, side, sign, pose, hand, style, flex):
     for j in range(3):
         name = digit(rig, side, 0, j)
         a = radians((-5 if style == 'fringe' else 25 if style == 'summon' else 11) - 4*j - 3*flex)
-        rig.bone(name, Quaternion(inward, sign*a)
-                 @ Quaternion(direction, sign*radians(8 + 4*j + flex*2)) @ pose)
+        joint = Quaternion(inward, sign*a) @ Quaternion(direction, sign*radians(8 + 4*j + flex*2)) @ pose
+        if style == 'fringe':
+            # 大拇指顺着不同的额发轮廓向外收。头部局部轴随视线转动，指节与发丝留有描边间隙。
+            sweep = rx(23) if rig.alt else rz(-28) @ ry(30)
+            joint = rig.head_q @ sweep @ rig.head_q.inverted() @ joint
+        rig.bone(name, joint)
 
 
 def reach(rig, s, goal, pole, fingers, inside, style, flex, lift, protract):
@@ -132,8 +136,8 @@ def present(rig, t):
         rig.plant(1, -.162, .088, 0, 7, cross=6)
         rig.plant(-1, .078, .088, 0, 5, cross=-5)
         head = position(rig, 'Head')
-        reach(rig, -1, head+rig.head_q @ V((-.102+.043*push, -.161, .112+.012*push)),
-              V((-1, -.28, -.22)), rig.head_q @ V((1, .115, .35)), rig.head_q @ V((-.05, 1, -.45)), 'fringe', flex, 29, 26)
+        reach(rig, -1, head+rig.head_q @ V((-.102+.043*push, -.170, .112+.012*push)),
+              V((-1, -.28, -.22)), rig.head_q @ V((1, .185, .35)), rig.head_q @ V((-.05, 1, -.45)), 'fringe', flex, 29, 26)
         reach(rig, 1, V((.274+.016*push, -.313-.06*push, 1.097+.034*push+.010*breath)),
               V((.37, .08, -.34)), (.35, -.58, -.98+.14*push),
               (-.68, -1, .76), 'invite', flex, -5, 10+4*push)
@@ -144,18 +148,29 @@ def present(rig, t):
         rig.plant(1, .125, .081, 0, 7, cross=-5)
         rig.plant(-1, -.205, .081, 0, 7, cross=5)
         head = position(rig, 'Head')
-        reach(rig, 1, head+rig.head_q @ V((.128, -.094+.022*push, .056+.035*push)),
-              V((.95, -.40, -.26)), (-.65, .28, 1), (-1, .1, -.33), 'fringe', flex, 21, 18)
+        reach(rig, 1, head+rig.head_q @ V((.111-.004*push, -.134+.022*push, .066+.035*push)),
+              V((.95, -.40, -.26)), rig.head_q @ V((-.67, -.01, 1)),
+              rig.head_q @ V((-1, .98, -.33)), 'fringe', flex, 21, 18)
         reach(rig, -1, V((-.220+.058*push, -.429-.099*push, 1.069+.038*push+.009*breath)),
               V((-.96, .45, -.60)), (.63, -1, .52+.13*push),
               (.83, -.23, 1), 'summon', flex, 6, 13+5*push)
 
     rig.fabric(angle, .65+.17*breath, (-1 if rig.alt else 1) * (1.08+.25*sin(angle)))
+    # 连接至肩侧的发束比后发更短，受前伸、抬臂和歪头的影响也不对称。
+    # 让摆动由上向下依次滞后，头部转动时按各侧姿态预留肩甲和围巾的空间。
+    mid, tip, tail = (sin(2*angle-d) for d in (.7, 1.25, 1.8))
     if rig.alt:
+        rig.side_hair(1, (-5+breath, -9+3*mid, -6+4*tip), (2, 4, 6))
+        rig.side_hair(-1, (-7+breath, -22+2*mid, -13+5*tip), (.3, -7, -8))
+        # 前脚上方抬高裙甲，另一侧随腿回落，保持前襟中缝的覆盖。
+        rig.front_skirt(1, (-7.7, -19+breath, -22+2*breath), (-5.4, -14+breath, -14+breath))
+        rig.front_skirt(-1, (-7.7, -12+breath, -14+2*breath), (-5.4, -10+breath, -9+breath))
         # 垂在额前的细发随发梢摆动，上端仍留在指腹下。
         rig.bone('Bone_HairFA02_L', rig.head_q @ ry(2.4*sin(3*angle-.4)) @ rx(-2+1.4*breath))
         rig.bone('Bone_HairFB01_L', rig.head_q @ ry(1.8*sin(3*angle-.7)))
     else:
+        rig.side_hair(1, (-4+breath, -9+2*mid, -9+3*tip, -8+5*tail), (1.2, 4, 7, 7))
+        rig.side_hair(-1, (-11+breath, -26+1.7*mid, -24+3*tip, -16+5*tail), (2, 1, 3, 4))
         # 花饰的两段飘带长度不同，波峰依次传到尾端。
         for k, length in ((1,5), (2,4)):
             for j in range(length):

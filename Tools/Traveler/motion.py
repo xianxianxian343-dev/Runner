@@ -241,12 +241,14 @@ class Performer:
             (.71, 297, .96, 18), (.81, 338, .87, -16), (.91, 356, .53, -41),
             (1, 360, 0, 14)))
         fold = sat(fold)
-        self.body_pose((-.058*sin(t*2*pi),0,-.25*fold), 17+fold*18, -4+8*t, -6*fold,
-                       5*fold, pitch=6+fold*49, curl=fold*37, roll=roll, tilt=12*fold)
+        # 以前髋屈超过 120° 时会把大腿压进腰甲。把收紧动作分给胸椎、小腿与脚踝，
+        # 蜷起时双膝略分开，保持过肩旋转的节拍和原地接地求解。
+        self.body_pose((-.058*sin(t*2*pi),0,-.25*fold), 17-20*fold, -4+8*t, -6*fold,
+                       5*fold, pitch=6+fold*34, curl=fold*60, roll=roll, tilt=12*fold)
         for s in (1,-1):
             stance = s*(1-2*t)
-            self.leg(s, mix(-25+stance*21,-120-s*3,fold),
-                     mix(25+stance*19, 15-s*5,fold), mix(20+stance*18, 41,fold), 3+9*fold)
+            self.leg(s, mix(-25+stance*21,-76-s*3,fold),
+                     mix(25+stance*19, 66-s*5,fold), mix(20+stance*18, 41,fold), 3+9*fold)
             self.arm_pose(s, arm+(7*s+25*(1-fold)*stance), 36+18*fold, 19+13*fold, 5, -9,.48)
         self.fabric(2*pi*t, .72*(1-fold), 0, fold)
 
@@ -271,9 +273,33 @@ class Performer:
         self.arm_pose(-1, mix(34,-5,breath), 53-31*breath, 28-12*breath, grip=.35)
         self.fabric(2*pi*t, .84*(1-breath))
 
+    def side_hair(self, s, bends, spreads):
+        """头侧每段都相对头部设角，避免逐节累积让发梢折回肩甲。"""
+        letter = 'L' if s > 0 else 'R'
+        for j, (bend, spread) in enumerate(zip(bends, spreads), 1):
+            name = f'Bone_HairSB{j:02d}_{letter}' if self.alt else f'HairS_{letter}_B{j:02d}'
+            self.bone(name, self.head_q @ ry(-s*spread) @ rx(bend))
+
+    def front_skirt(self, s, front, flank, rise=0, flare=0):
+        """复地重天的裙腰连在上身，沿用腰部扭转并向髋部过渡。左右前襟在原模型上分属 FA / FB。"""
+        letter, panel = ('L', 'FA') if s > 0 else ('R', 'FB')
+        # 提膝时下摆减少随髋部转动的幅度，侧片轻轻向外撑开。
+        hem = self.hips.slerp(self.basis, .48*rise)
+        waist = self.desired[self.names['Spine']].slerp(hem, .35+.6*rise)
+        for j, base in enumerate((waist, hem, hem)):
+            edge = (3, 6, 7)[j] + (12, 3, 14)[j]*rise
+            side = (4, 6, 7)[j] + (1., .8, .45)[j]*flare
+            self.bone(f'Bone_Skirt{panel}{j+1:02d}_{letter}', base @ ry(-s*edge) @ rx(front[j]))
+            self.bone(f'Bone_SkirtSS{j+1:02d}_{letter}', base @ ry(-s*side) @ rx(flank[j]))
+
     def fabric(self, phase, wind, sidewind=0, tuck=0):
         """上部缎带随肩运动，波形沿骨链递延。前裙响应抬膝，后摆让开蹬地腿。"""
         wave = sin(phase*2-.3)
+        # 按头部相对胸口的俯角让开围巾。卷身和起身时向内收发，避开抬起的前臂。
+        bend = max(0., degrees((self.torso.inverted() @ self.head_q).to_euler('XYZ').x))
+        fan = -18*sin(pi*tuck)
+        mid = -bend + 2*sin(phase-.6)
+        tip = -bend + 3*sin(phase-1.3)
         for s, letter in ((1, 'L'), (-1, 'R')):
             count = 5 if self.alt else 18
             for j in range(count):
@@ -284,23 +310,26 @@ class Performer:
                 spread = 4+7*wind+(4+4*wind)*sin(phase-3*u+.8*s)
                 q = self.basis @ ry(-s*spread-sidewind*(5+u*16)) @ rx(x)
                 self.bone(key, q)
-            for j in range(3 if self.alt else 4):
-                name = f'Bone_HairSB{j+1:02d}_{letter}' if self.alt else f'HairS_{letter}_B{j+1:02d}'
-                self.bone(name, self.head_q @ ry(-s*(2+j*1.3)) @ rx(
-                    3*sin(phase-.6*j)+wind*(6+2.5*j+4*sin(2*phase-.7*j))))
             if self.alt:
+                self.side_hair(s, (-7-bend*.45, -17+mid, -18+tip), (2+fan*.6, fan, 1+fan))
                 self.bone('Bone_HairBA02_'+letter, self.head_q @ rx(8*wind+5*wave))
             else:
+                self.side_hair(s, (-8-bend*.45, -18+mid, -20+tip, -20-bend+4*sin(phase-2)),
+                               (2+fan*.6, 1+fan, 1+fan, 1+fan))
                 self.bone('HairB_'+letter+'_A02', self.head_q @ rx(10*wind+4*wave))
         if self.alt:
             self.bone('Bone_SkirtBB02_M', self.basis @ rx(mix(19*wind+3*wave, -4, tuck)))
-            for s, letter, front in ((1, 'L', 'FA'), (-1, 'R', 'FB')):
-                forward = min(0., self.pitch[s]+9)
+            high = max(0., -min(self.pitch.values()))
+            for s, letter in ((1, 'L'), (-1, 'R')):
+                # 前襟共用一条中缝，另一侧提膝时要一起抬起；侧片主要随同侧大腿摆动。
+                up = max(0., -self.pitch[s])
+                lift = mix(up, high, .82)
+                outer = up + min(10., .15*(high-up))
+                self.front_skirt(s, (-max(7, .51*lift), -max(14, 1.17*lift), -max(17, .84*lift)),
+                                 (-max(5, .25*outer), -max(8, .74*outer), -max(10, outer)),
+                                 sat((up-30)/50), .25*up)
                 for j in range(3):
-                    name = f'Bone_Skirt{front}{j+1:02d}_{letter}'
-                    self.bone(name, self.basis @ ry(-s*5) @ rx(forward*(.12, .62, .99)[j]))
                     self.bone(f'Bone_SkirtSB{j+1:02d}_{letter}', self.basis @ ry(-s*(6+7*wind)) @ rx(wing_angle(wind,j,wave,tuck)))
-                    self.bone(f'Bone_SkirtSS{j+1:02d}_{letter}', self.basis @ ry(-s*(3+6*wind)) @ rx(forward*(.06,.18,.36)[j]))
                 for j in (3,4):
                     self.bone(f'Bone_SkirtBB{j:02d}_{letter}', self.basis @ rx(mix(27*wind+4*wave, -54, tuck)))
         else:
