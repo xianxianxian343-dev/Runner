@@ -7,38 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Mat_Banner_Teal
-    second: {fileID: 2100000, guid: 9385a8af1fd2e4d41b71e0811045d49b, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Mat_Emblem_Gold
-    second: {fileID: 2100000, guid: 51132bb275db7e74292423dd0ac9eca7, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Mat_Iron_Dark
-    second: {fileID: 2100000, guid: a303d839165b3264aba4ea161d517fd7, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Mat_Timber_Dark
-    second: {fileID: 2100000, guid: 03c4775077428784681548c10eb3caff, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Mat_Wall_Plaster
-    second: {fileID: 2100000, guid: 9b5d68548886c1843a073f92b0bca5cd, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Mat_Window_Warm
-    second: {fileID: 2100000, guid: 25d1a59ae689d9c49b20ee888b1d7e52, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Mat_Wood_Medium
-    second: {fileID: 2100000, guid: 5b642f813601bf947b399934b3429dcc, type: 2}
+      name: M_WanderGoods
+    second: {fileID: 2100000, guid: f0dcc1d8642f5d98845b95913d851184, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

@@ -3,9 +3,14 @@ guid: 0a0a2139c3d919642aa5762fd966ecae
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_WanderGoods
+    second: {fileID: 2100000, guid: f0dcc1d8642f5d98845b95913d851184, type: 2}
   materials:
-    materialImportMode: 2
+    materialImportMode: 1
     materialName: 0
     materialSearch: 1
     materialLocation: 1
