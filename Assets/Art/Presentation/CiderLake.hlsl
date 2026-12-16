@@ -25,7 +25,8 @@ half3 Ridge(float3 ray)
     float gust=smoothstep(.166,.252,y)*.009*sin(_Time.y*.047);
     float2 uv=float2(u+gust+water*.0024*bend,saturate(.1171875+2.34375*y));
     half3 sky=SKY_AT(uv);
-    sky=lerp(sky,half3(.021,.213,.645),smoothstep(.341,.527,y));
+    // 顶行在仰角约 22 度处。提前与天顶色融合，避免边缘像素被垂直拉成长条。
+    sky=lerp(sky,half3(.021,.213,.645),smoothstep(.308,.374,y));
     return lerp(sky,half3(.039,.467,.704),water*.43);
 }
 

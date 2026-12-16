@@ -6,41 +6,263 @@ namespace Mondstadt.Wilds
 {
     internal sealed partial class Region
     {
-        void Eaves(Vector3 p,string house)
+        // 每栋长屋都用临街坐标系建造。挑檐、楼板、窗套和门前空间分别有进深，
+        // 跑过街角或展开风翼时能看见侧墙、勒脚、屋脊和老虎窗，而非一堵平面。
+        void Lodge(int s,float x,float z,float width,int roof,int type,
+                   int levels=1,float turn=.09f,float lift=0,float depth=5.3f)
         {
-            bool inn=house=="Mondstadt_Tavern", blue=house=="Mondstadt_House_Teal";
-            Vector3 front=left*Sign(p.x);
-            Vector3 P(float x,float h,float z) => p+front*x+up*h+forward*z;
-            float width=inn?3.73f:blue?1.96f:2.36f;
-            float depth=inn?2.77f:blue?2.78f:2.24f;
-            int blossom=inn?3:blue?15:12;
-            PoolShade(V(p.x,Walk,p.z),4.38f,width*1.55f,.56f);
-            float sill=blue?3.00f:inn?2.92f:4.22f;
-            // 屋檐、阳台与窗下三处高差分开安排，保留正门和拱窗轮廓。
-            for(int s=-1;s<=1;s+=2)
+            var n=left*(s*Cos(turn))+back*Sin(turn);
+            var u=Cross(n,up);
+            var p=Side(s,x,z,lift);
+            var core=p-n*(depth*.5f);
+            int beam=Pick(0x704334,0x71413b,0x654334,0x694039);
+            int plaster=Pick(0xffeec8,0xf9dfa9,0xffdfb8,0xfbe8c0);
+            int frame=Pick(0x387076,0x447461,0x95534b,0x388486);
+            int flower=Pick(6,7,8,9);
+            float floor=3.18f,height=3.18f+levels*2.64f;
+            Vector3 P(float a,float y,float d=0)=>p+u*a+up*y+n*d;
+            void Band(float y,float h,float extension,int c,Finish mat=Finish.Timber)
+                =>Block(core+up*y,u*(width+extension),up*h,n*(depth+extension),c,mat);
+            if(lift<=.001f)
             {
-                var a=P(depth,sill,s*width*.96f);
-                var b=P(depth,sill,s*width*(inn?.46f:.12f));
-                Bar(a-front*.41f,a,.135f,.16f,0x765045);
-                Garlands(a,b,.19f,.77f,blossom);
-                if(s==1 || inn)
+                PoolShade(p-n*.72f,2.04f,width*.81f,.72f);
+                PoolShade(core,3.65f,width*.82f,.63f);
+            }
+            // 主体与侧山墙。深色楼板夹在石质商铺与外挑的灰泥楼层之间。
+            Band(.30f-lift*.5f,.82f+lift,.11f,0xac9989,Finish.Stone);
+            Band(1.84f,2.43f,0,type<2?0xd2b094:0xd9c7ae,Finish.Stone);
+            Band(.63f,.142f,.203f,Capstone,Finish.Stone);
+            Band(floor-.19f,.33f,.202f,beam);
+            for(int i=0;i<levels;i++)
+            {
+                float y=floor+2.64f*i;
+                Band(y+1.305f,2.66f,.37f,i>0?Shade(plaster,.963f):plaster,Finish.Cloth);
+                Band(y,.194f,.62f,beam);
+                Band(y+.20f,.067f,.498f,Shade(Maple,.958f));
+                Band(y+2.47f,.112f,.473f,beam);
+            }
+            Band(height,.219f,.645f,beam);
+            for(int a=-1;a<=1;a+=2)
+            {
+                var g=core+u*(a*(width*.5f+.188f))+up*height;
+                float e=depth*.5f+.202f;
+                float h=depth*.50f+.57f;
+                var zAxis=u*a;
+                solid.Triangle(g-n*e,g+up*h,g+n*e,plaster,Finish.Cloth,zAxis);
+                for(int b=-1;b<=1;b+=2)
                 {
-                    float height=blue?5.38f:5.61f;
-                    var corner=P(depth-.11f,height,width*s*.97f);
-                    Trailer(corner,1.23f,1.97f,blossom,PI*.5f);
-                    Garlands(corner,corner-front*2.84f,.32f,.91f,blossom);
+                    var corner=n*(e-.065f)*b;
+                    Bar(g+corner,g+up*h,.16f,.15f,beam);
+                    Bar(g+corner,g+corner-up*(height-floor+.12f),.171f,.179f,beam);
+                    var foot=g-zAxis*.166f+corner-n*(.14f*b)-up*height;
+                    Bar(foot,foot+up*floor,.209f,.196f,beam);
                 }
-                for(int i=0;i<4;i++)
+                // 三角山墙偏向来路的一端做玻璃窗和交叉撑。
+                if(a!=s) continue;
+                var face=g+zAxis*.06f;
+                for(int b=-1;b<=1;b+=2)
                 {
-                    var q=P(depth+R(.014f,.21f),.016f,s*width+R(-.52f,.43f));
-                    Bunch(q,R(.43f,.9f),Pick(5,6,7),0xffffff,2);
+                    var axis=n*b;
+                    Bar(face+axis*.728f,face+axis*.728f+up*h*.70f,.104f,.106f,beam);
+                    Bar(face+axis*.704f,face+axis*1.85f+up*.971f,.088f,.078f,beam);
+                    for(int i=0;i<levels;i++)
+                    {
+                        var origin=g+axis*(depth*.215f)-up*(i*2.64f+2.06f);
+                        Pane(origin,zAxis,1.015f,1.37f,Chance(.43f),i==0,beam,b>0?flower:0);
+                    }
+                    Pane(g-up*(height-.86f)+axis*1.097f-zAxis*.184f,zAxis,1.17f,1.62f,true,false,beam,0);
+                }
+                Bar(g+zAxis*.041f,g+zAxis*.041f-up*(height-floor),.15f,.139f,beam);
+                Pane(g+up*.28f,zAxis,.84f,1.28f,true,true,beam,0);
+                Kite(g+up*(h*.668f)+zAxis*.059f,n*.216f,up*.314f,zAxis*.155f,Brass);
+            }
+            // 弧顶玻璃入口下沉一层，挑出的楼檐由斜撑承托。
+            int bays=width>6.5f?3:2;
+            float pitch=(width-.42f)/bays;
+            int door=bays==3&&type>=2?1:(type%2==0?bays-1:0);
+            for(int i=0;i<=bays;i++)
+            {
+                float d=(i-bays*.5f)*pitch;
+                var q=P(d,0,.096f);
+                Bar(q,q+up*3.05f,.129f,.161f,beam);
+                Bar(q+up*2.43f,q+up*3.064f+n*.344f,.097f,.115f,beam);
+                Block(q+up*.351f,u*.332f,up*.698f,n*.287f,0xb6a49a);
+                Block(q+up*.704f,u*.403f,up*.107f,n*.373f,Capstone);
+                if(i>0 && i<bays)
+                    Bar(P(d,floor,.218f),P(d,height,.218f),.137f,.136f,beam);
+                if(i==bays) break;
+                float pos=d+.5f*pitch;
+                if(i==door) Entry(P(pos,.004f,.056f),n,frame,beam);
+                else Pane(P(pos,.905f,.063f),n,Min(pitch-.44f,1.71f),1.60f,true,false,beam,flower);
+                for(int j=0;j<levels;j++)
+                {
+                    float sill=floor+2.64f*j+.647f;
+                    var window=P(pos,sill,.212f);
+                    bool arch=(type+i+j)%2==0;
+                    Pane(window,n,1.025f,1.358f,Chance(.32f),arch,beam,i==door?flower:0);
+                    for(int b=-1;b<=1;b+=2)
+                    {
+                        // 半木构小斜撑与染色栅板采用两种不同的重复节奏。
+                        var edge=window+u*(b*(pitch*.5f-.044f));
+                        Bar(edge-up*.53f,window+n*.019f,.102f,.103f,beam);
+                        if(arch && pitch>1.97f)
+                        {
+                            var shutter=window+u*(b*.741f)+up*.547f;
+                            Block(shutter,u*.296f,up*1.183f,n*.088f,frame,Finish.Timber);
+                            for(int k=-1;k<=1;k+=2)
+                                Block(shutter+up*(k*.399f)+n*.057f,u*.309f,up*.068f,n*.061f,
+                                    Shade(frame,.77f),Finish.Timber);
+                        }
+                    }
                 }
             }
-            if (inn || (!blue && segment==1))
-                TavernSign(P(depth-.36f,4.14f,-width*.81f),front,inn);
+            if(type<=1)
+            {
+                int tint=type==0?0xbc4942:0x228f8b;
+                float offset=door==0?pitch*.5f:-pitch*.5f;
+                Canopy(P(offset,2.842f,.189f),n,pitch*(bays-1)-.069f,1.32f,tint);
+                TavernSign(P((door==0?-1:1)*(width*.5f-.32f),3.18f,.144f),n,type==0);
+            }
+            else if(type==2) Garlands(P(-width*.47f,floor,.414f),P(width*.47f,floor,.414f),.45f,.655f,3);
+            Pitched(core+up*height,u,n,width,depth,roof,beam);
+            var smoke=core+u*(width*.276f)+up*(height+2.218f)-n*.87f;
+            Block(smoke,u*.61f,up*2.65f,n*.546f,0xb4a499);
+            Block(smoke+up*1.32f,u*.827f,up*.19f,n*.741f,beam,Finish.Timber);
+            Block(smoke+up*1.46f,u*.736f,up*.122f,n*.686f,Capstone);
+            var dome=P(-width*.186f,height+.168f,-.276f);
+            Block(dome+up*.45f-n*.668f,u*1.586f,up*1.17f,n*1.358f,plaster,Finish.Cloth);
+            solid.Triangle(dome-u*.8f+up,dome+up*1.856f,dome+u*.8f+up,plaster,Finish.Cloth,n);
+            for(int a=-1;a<=1;a+=2)
+            {
+                var top=dome+up*1.92f+n*.123f;
+                var end=dome+up*.851f+n*.123f+u*(a*1.038f);
+                Bar(top,end,.136f,.14f,beam);
+                Block((top+end)*.5f-n*.886f,end-top,(up+u*a).normalized*.102f,n*1.68f,
+                    Shade(roof,.89f),Finish.Roof);
+            }
+            Pane(dome+up*.157f,n,.821f,.92f,Chance(.48f),false,beam,0);
         }
 
-        // 圆形铜框的木招牌。两枚吊扣挂于铸铁挑臂，下方的杯盏和花瓣靠实体剪影辨认。
+        void Pitched(Vector3 p,Vector3 u,Vector3 n,float width,float depth,int roof,int beam)
+        {
+            float dx=width+.98f,dz=depth*.5f+.674f;
+            var summit=p+up*(depth*.50f+.76f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                var edge=p+n*(side*dz)-up*.119f;
+                var slope=edge-summit;
+                var normal=(up*dz+n*(-slope.y*side)).normalized;
+                Block((summit+edge)*.5f,slope,normal*.163f,u*dx,roof,Finish.Roof);
+                Block(edge-up*.072f,u*(dx+.064f),up*.187f,n*.158f,beam,Finish.Timber);
+                for(int a=-1;a<=1;a+=2)
+                {
+                    var cornice=u*(a*(dx*.5f+.064f));
+                    Bar(summit+cornice,edge+cornice,.157f,.163f,beam);
+                }
+            }
+            Block(summit+up*.102f,u*(dx+.33f),up*.147f,n*.244f,Shade(roof,.874f),Finish.Timber);
+        }
+
+        // 分层玻璃、铅框和花台。窗格在近处仍看得到玻璃色阶和窗框厚度。
+        void Pane(Vector3 p,Vector3 n,float w,float h,bool warm,bool arch,int frame,int flowers)
+        {
+            var u=Cross(n,up);
+            int light=warm?0xffd98a:0x6ca3b6;
+            int dark=warm?0xdf8a50:0x365570;
+            float body=h-(arch?w*.42f:0);
+            var m=warm?Finish.Light:Finish.Cloth;
+            var center=p+up*(body*.50f);
+            Block(center,u*(w+.154f),up*(body+.074f),n*.185f,frame,Finish.Timber);
+            if(arch)
+            {
+                var a=p+up*body+n*.023f;
+                Arch(a,u,up,w*.468f,w*.5f+.079f,0,PI,.166f,frame,Finish.Timber,7);
+                for(int i=0;i<7;i++)
+                {
+                    float t=PI*i/7;
+                    Vector3 Q(float angle)=>a+n*.061f+(u*Cos(angle)+up*Sin(angle))*(w*.47f);
+                    solid.Triangle(a+n*.061f,Q(t),Q(t+PI/7),light,m,n);
+                }
+            }
+            var q=p+n*.101f;
+            Vector3 X(float a,float y)=>q+u*(a*w)+up*(y*body);
+            int id=solid.DotAt(X(-.462f,.033f),n,dark,m);
+            solid.DotAt(X(.462f,.033f),n,Mix(dark,light,.32f),m);
+            solid.DotAt(X(.462f,.99f),n,light,m);
+            solid.DotAt(X(-.462f,.99f),n,light,m);
+            solid.Patch(id,id+1,id+2,id+3,true);
+            int lead=warm?0x98694c:0x805a47;
+            Block(center+n*.13f+up*(arch?w*.176f:0),u*.052f,up*(h-.042f),n*.057f,lead,Finish.Timber);
+            Block(X(0,arch?.94f:.61f)+n*.028f,u*w,up*.052f,n*.059f,lead,Finish.Timber);
+            Block(p+n*.128f-up*.037f,u*(w+.322f),up*.109f,n*.319f,Shade(frame,1.18f),Finish.Timber);
+            if(flowers==0)return;
+            var box=p+n*.236f-up*.169f;
+            Block(box,u*(w+.028f),up*.235f,n*.33f,0xa85d39,Finish.Timber);
+            Block(box+n*.168f,u*(w+.044f),up*.054f,n*.073f,0xda9955,Finish.Timber);
+            for(int j=0;j<6;j++)
+            {
+                var f=p+n*.362f+up*.018f+u*((j/5f-.5f)*w*.90f);
+                Bunch(f,R(.29f,.395f),j%2==0?flowers:5,0xffffff,2);
+                if(j==1 || j==4) Trailer(f+n*.09f,.42f,.47f,12,Atan2(u.z,u.x));
+            }
+        }
+
+        void Entry(Vector3 p,Vector3 n,int paint,int beam)
+        {
+            var u=Cross(n,up);
+            var middle=p+up*1.204f;
+            Block(middle,u*1.589f,up*2.453f,n*.231f,beam,Finish.Timber);
+            Block(middle+n*.123f,u*1.331f,up*2.32f,n*.097f,paint,Finish.Timber);
+            for(int a=-1;a<=1;a+=2)
+            {
+                var q=middle+u*(a*.309f)+n*.187f;
+                Block(q-up*.522f,u*.508f,up*.825f,n*.072f,Shade(paint,.781f),Finish.Timber);
+                Block(q-up*.52f+n*.045f,u*.419f,up*.731f,n*.044f,Shade(paint,1.19f),Finish.Timber);
+                Kite(q+up*.234f,u*.251f,up*.276f,n*.055f,0xf3bb63);
+            }
+            Pane(middle+up*.594f+n*.104f,n,.921f,.433f,true,false,beam,0);
+            var latch=middle+n*.25f+u*.43f-up*.15f;
+            Lathe(latch,latch+n*.084f,.047f,.073f,Brass,Finish.Brass);
+            Block(p+up*.046f+n*.348f,u*1.878f,up*.10f,n*.606f,Capstone);
+            Block(p+up*.131f+n*.226f,u*1.629f,up*.083f,n*.419f,0xc8b39d);
+        }
+
+        // 可变条纹帆布沿三段弧线下垂，边缘剪出圆弧的独立垂片。
+        void Canopy(Vector3 p,Vector3 n,float width,float reach,int tint)
+        {
+            var u=Cross(n,up);
+            int stripes=2*CeilToInt(width/.927f)+1;
+            float span=width/stripes;
+            Vector3 Q(float left,float t)=>p+u*left+n*(reach*t)-up*(t*(.54f-.16f*t));
+            for(int i=0;i<stripes;i++)
+            {
+                int swatch=i%2==0?tint:0xffebbc;
+                float a=i*span-width*.5f;
+                Vector3 U(float f)=>Q(a+f*span,1);
+                for(int j=0;j<3;j++)
+                {
+                    float f=j/3f,g=(j+1)/3f;
+                    var v0=Q(a,f);
+                    var v1=Q(a,g);
+                    solid.Quad(v0,v1,v1+u*span,v0+u*span,swatch,Finish.Cloth,up);
+                    solid.Quad(v0,v1,v1+u*span,v0+u*span,Shade(swatch,.71f),Finish.Cloth,down);
+                }
+                for(int j=0;j<4;j++)
+                {
+                    float t=j*.25f;
+                    Vector3 End(float f)=>U(f)-up*(.142f+.116f*Sin(PI*f));
+                    solid.Quad(U(t),U(t+.25f),End(t+.25f),End(t),swatch,Finish.Cloth,n);
+                }
+            }
+            var root=Q(width*.491f,1)-n*.041f-up*.062f;
+            Bar(root-u*(width*.982f),root,.071f,.079f,OakBrown);
+            for(int s=-1;s<=1;s+=2)
+            {
+                var a=Q(s*width*.451f,0);
+                Bar(a-up*1.26f,Q(s*width*.451f,1)-up*.088f,.05f,.049f,Pewter,Finish.Cloth);
+            }
+        }
+
         void TavernSign(Vector3 p,Vector3 front,bool cup)
         {
             var end=p+front*1.98f;
@@ -88,181 +310,6 @@ namespace Mondstadt.Wilds
                 {
                     var d=XY(Tau*i/6);
                     Kite(q+d*.21f,d*.147f,Cross(d,back)*.081f,back*.05f,cream);
-                }
-            }
-        }
-
-        void Merchant(Vector3 p,Vector3 front,Vector3 across)
-        {
-            PoolShade(p,1.54f,2.42f,.66f);
-            var lip=p+front*.925f+up*2.09f;
-            Garlands(lip-across*1.29f,lip+across*1.29f,.089f,.39f,15);
-            for(int i=-1;i<=1;i+=2)
-            {
-                var pick=p+front*.99f+across*i*.805f;
-                FruitBox(pick,i==1?0xe05f37:0xf3ae41);
-            }
-        }
-
-        void FruitBox(Vector3 p,int fruit)
-        {
-            PoolShade(p,.8f,.86f,.52f);
-            Box(p+up*.172f,.57f,.31f,.68f,0x7d4938,Finish.Timber);
-            for (int s=-1;s<=1;s+=2)
-            {
-                Box(p+V(.302f*s,.311f,0),.058f,.129f,.716f,0xb88152,Finish.Timber);
-                Box(p+V(0,.31f,.354f*s),.63f,.129f,.054f,0xcf9857,Finish.Timber);
-            }
-            for (int row=-1;row<=1;row++)
-            for (int col=-1;col<=1;col++)
-            {
-                var a=p+V(.18f*row,.384f+R(0,.039f),.212f*col);
-                Boulder(a,V(.095f,.094f,.101f),Shade(fruit,R(.9f,1.1f)),Finish.Cloth,5,.035f);
-                if(Chance(.44f)) Bunch(a+up*.062f,.118f,1,0x79a748,1);
-            }
-        }
-
-        void MillGallery(Vector3 p)
-        {
-            PoolShade(p,4.68f,4.38f,.68f);
-            // 外廊顶面低于风车现有叶片的最低点，随风转动时也不穿过栏杆。
-            for (int i=0;i<14;i++)
-            {
-                Vector3 a=XZ(Tau*i/14), b=XZ(Tau*(i+1)/14);
-                var start=p+up*3.79f;
-                var post=start+a*2.54f;
-                Bar(start+a*1.72f,post,.124f,.159f,0x704538);
-                Bar(start+a*1.92f-up*.74f,post,.104f,.104f,0x734634);
-                Bar(post,start+b*2.54f,.176f,.171f,0x8b5942);
-                Bar(post,post+up*.78f,.082f,.082f,0x704337);
-                Bar(post+up*.78f,start+b*2.54f+up*.78f,.076f,.076f,0xb07950);
-                solid.Quad(start+a*1.73f,start+b*1.73f,start+b*2.55f,post,0x89624d,Finish.Timber,up);
-                if (a.x>-.43f) Garlands(post+.048f*a,start+b*2.57f,.08f,1.03f,3);
-            }
-            for(int i=0;i<15;i++)
-            {
-                var q=p+XZ(R(-.45f,1.9f))*R(2.21f,2.52f);
-                int cell=Pick(4,6,8);
-                Bunch(q,R(.55f,.97f),cell,cell==4?0x86ba48:0xffffff,3);
-            }
-            // 湖畔栏杆收住广场边缘，留出中央看水的空隙。
-            for (int side=-1;side<=1;side+=2)
-            {
-                Box(V(19.1f*side,.58f,20),.51f,.66f,40,0xbabac2);
-                Box(V(19.1f*side,.92f,20),.63f,.11f,40,0xe5d7bb);
-                for(int j=0;j<10;j++)
-                {
-                    var q=V(19.1f*side,.92f,2+4*j);
-                    Box(q,.78f,.56f,.78f,0xbdc0c7);
-                    Box(q+up*.31f,.92f,.123f,.92f,0xf2dcbe);
-                    Bunch(q-up*.64f+left*side*.54f,.93f,7);
-                }
-            }
-        }
-
-        void Fountain(Vector3 p)
-        {
-            PoolShade(p,4.07f,4.04f,.64f);
-            // 原喷泉已有四束水柱，在中层池沿补一圈分段落水和飞沫。
-            for(int i=0;i<8;i++)
-            {
-                float angle=(i+.5f)*Tau/8;
-                Vector3 n=XZ(angle), side=Cross(n,up);
-                Vector3 top=p+up*1.645f;
-                for(int step=0;step<=6;step++)
-                {
-                    float t=step/6f;
-                    var q=top+n*(.779f+.526f*t)-up*(1.25f*t*t-.048f*t);
-                    float w=.109f+.05f*t;
-                    int id=solid.DotAt(q-side*w,n,0x96ecf5,Finish.Cascade,new Vector4(.71f*i,6*(1-t),t*t*.61f,0));
-                    solid.DotAt(q+side*w,n,0x96ecf5,Finish.Cascade,new Vector4(.71f*i+1,6*(1-t),t*t*.61f,0));
-                    if(step==0) continue;
-                    solid.Patch(id-2,id-1,id+1,id);
-                    solid.Patch(id-2,id-1,id+1,id,true);
-                }
-                for(int j=0;j<7;j++)
-                {
-                    var q=p+n*R(1.23f,1.58f)+side*R(-.18f,.18f)+up*R(.48f,.74f);
-                    var motion=new Vector4(R(0,Tau),R(.079f,.19f),.045f,R(3.74f,6.4f));
-                    Kite(q,right*.036f,up*.075f,back*.026f,0xe4ffff,Finish.Float,motion);
-                }
-            }
-            for(int i=0;i<3;i++) Swallow(p+V(-2.71f,5.51f+.69f*i,-1.9f+1.62f*i),.91f,2.69f*i);
-        }
-
-        void Vineyard(int s)
-        {
-            // 矮篱一带的蒲公英、紫穗与葡萄错开。路旁木棚沿行进方向开口，便于看见庄园和葡萄田。
-            for (int j=0;j<10;j++)
-            {
-                int herb=Pick(6,7,8,9);
-                float z=.75f+j*3.85f;
-                for(int k=0;k<16;k++)
-                {
-                    var q=V(s*R(7.55f,8.36f),.222f,z+R(.01f,3.83f));
-                    bool grass=Chance(.54f);
-                    Bunch(q,R(.31f,.79f),grass?4:herb,grass?0x91be50:0xffffff,2);
-                }
-                Garlands(V(s*7.82f,1.054f,z),V(s*7.82f,1.054f,z+3.85f),R(.039f,.23f),.58f,12);
-                if(j%3!=0) Butterfly(V(s*7.35f,1.22f,z+R(.8f,3.2f)),.139f);
-            }
-            float[] arches=s<0 ? new[] {10.44f,24.57f,34.3f} : new[] {6.2f,31.65f};
-            foreach(float z in arches)
-            {
-                var p=V(s*6.61f,Walk,z);
-                Vector3 P(float x,float y,float d) => p+V(x*s,y,d);
-                for(int d=-1;d<=1;d+=2)
-                {
-                    for(int t=-1;t<=1;t+=2)
-                    {
-                        var q=P(.922f*t,0,1.84f*d);
-                        PoolShade(q,.61f,.65f,.6f);
-                        Box(q+up*1.59f,.137f,3.18f,.14f,0x7e4938,Finish.Timber);
-                        Box(q+up*.214f,.293f,.43f,.29f,0xaba191);
-                        Box(q+up*.466f,.26f,.086f,.23f,Brass,Finish.Brass);
-                        Bar(q+up*2.47f,q+up*3.16f-forward*d*.76f,.106f,.092f,0x925435);
-                        Bar(q+up*2.58f,q+up*3.12f+left*s*t*.51f,.085f,.082f,0x925435);
-                        Bunch(q+forward*(d*.16f),.71f,Pick(5,7));
-                    }
-                    Box(P(.922f*d,3.21f,0),.186f,.207f,4.22f,0x7f4736,Finish.Timber);
-                }
-                for(int i=-3;i<=3;i++)
-                {
-                    var q=P(0,3.36f,i*.629f);
-                    Box(q,2.62f,.154f,.148f,0x995b38,Finish.Timber);
-                    Boulder(q,V(1.25f,.224f,.374f),Pick(0x648d3c,0x78a341),Finish.Leaf,6);
-                    for(int j=0;j<3;j++)
-                        Bunch(q+right*R(-.98f,.98f),.56f,1,0x84b941,2);
-                    Grape(q+left*(s*R(.71f,1.13f))-up*.21f);
-                }
-                Garlands(P(-1.13f,3.38f,-1.92f),P(-1.13f,3.38f,1.92f),.174f,.67f,12);
-                Garlands(P(-1.23f,3.41f,-1.99f),P(1.23f,3.41f,-1.99f),.214f,.66f,12);
-            }
-            // 远处的坡顶用几层果树带压住草地边界，仅在庄园出现。
-            for(int j=0;j<9;j++)
-            {
-                var q=V(s*R(20.2f,23.4f),R(-1.33f,-.91f),4.61f+3.84f*j);
-                Boulder(q,V(R(4.8f,5.7f),R(3.15f,4.47f),4.41f),0x739f54,Finish.Cliff,8);
-                if(j%2==0)
-                {
-                    Crown(q+up*3.14f,V(2.82f,R(1.49f,2.06f),2.47f),Pick(0x619d57,0x508e54),1,18);
-                    Crown(q+up*3.36f+right*(s*1.36f),V(2.48f,1.73f,2.41f),0x5da052,1,16);
-                }
-            }
-        }
-
-        void Grape(Vector3 p)
-        {
-            Lathe(p+up*.16f,p-up*.28f,.021f,.014f,0x596735,Finish.Bark,5);
-            for(int i=0;i<3;i++)
-            {
-                int grapes=i==0?4:i==1?3:1;
-                for(int j=0;j<grapes;j++)
-                {
-                    var q=p-up*(i*.109f)+XZ(Tau*j/grapes+.5f*i)*(grapes-1)*.037f;
-                    int hue=Pick(0x8457ad,0x674392,0xa567bd);
-                    Lathe(q+up*.096f,q,0,.09f,hue,Finish.Cloth,5,0,false);
-                    Lathe(q,q-up*.079f,.09f,0,Shade(hue,.83f),Finish.Cloth,5,0,false);
                 }
             }
         }

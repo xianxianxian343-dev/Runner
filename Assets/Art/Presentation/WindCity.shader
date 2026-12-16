@@ -52,6 +52,7 @@ Shader "Mondstadt/WindCity"
                 half3 n : TEXCOORD1;
                 half fog : TEXCOORD2;
                 nointerpolation half4 pigment : TEXCOORD3;
+                float2 station : TEXCOORD4;
             };
             Output Vert(Input v)
             {
@@ -60,6 +61,8 @@ Shader "Mondstadt/WindCity"
                 o.world = TransformObjectToWorld(v.p);
                 o.clip = TransformWorldToHClip(o.world);
                 o.n = TransformObjectToWorldNormal(v.n);
+                // 使用段内里程绘制砖缝，避免数千米后世界坐标的精度影响细线。
+                o.station = float2(v.p.z,_Kind<0?v.lookup.y:0);
                 o.fog = ComputeFogFactor(o.clip.z);
                 // 旧城静态网格按三角面取色。独立转动的帆叶和玩法物体保持各自的材质。
                 o.pigment = _Kind < 0 ? SAMPLE_TEXTURE2D_LOD(_Pigments,sampler_Pigments,v.lookup,0)
@@ -108,6 +111,73 @@ Shader "Mondstadt/WindCity"
                 return pigment * (1+benefit*(.15*noise-.105*groove));
             }
 
+            // 五区石径沿用同一车道宽度，切换砖块长宽、矿物色和两侧的嵌边。
+            // 亮缝与阴缝取自同一倒角，不给连续的障碍物路线增加高反差格线。
+            half3 districtStone(float3 p,half3 c,int type,half area,half detail)
+            {
+                float x=abs(p.x), z=p.z;
+                float2 q=float2(p.x,z);
+                int id=(int)round(area);
+                half3 dye=id==1?half3(.302,.576,.571):
+                          id==2?half3(.333,.622,.569):
+                          id==3?half3(.211,.526,.695):
+                          id==4?half3(.63,.334,.232):half3(.243,.382,.549);
+                float2 uv=q*float2(.67,1.15);
+                if(id==2) uv=q*float2(1.17,1.32);
+                if(id==3) uv=q*float2(.55,1.44);
+                if(id==4) uv=q*float2(.95,1.71);
+                if(id==5) uv=q*float2(.68,.90);
+                if (type!=1) uv=float2(z*1.68, (x-4.5)*2.23);
+                if (type==2) uv=float2(z*.92,.5);
+                float aa=max(.002,max(fwidth(uv.x),fwidth(uv.y))*.52);
+                uv.x+=frac(floor(uv.y)*.5);
+                float2 grid=floor(uv);
+                float blend=random21(grid);
+                float2 a=frac(uv);
+                float2 b=min(a,1-a);
+                float edge=min(b.x,b.y);
+                float bevel=min(a.x,a.y);
+                float border=1-smoothstep(.009-aa,.017+aa,edge);
+                float light=1-smoothstep(.018-aa,.034+aa,bevel);
+                half strength=detail*(1-smoothstep(.036,.128,aa));
+                float wash=random21(floor(q*.51))+random21(floor(q*.81+3.3));
+                c *= (id==1 ? half3(1.03,.99,.923) : id==2 ? half3(1,.996,.968) :
+                      id==3 ? half3(.875,.94,1.054) : id==4 ? half3(1.058,.909,.749) : half3(.92,.981,1.078));
+                c *= 1 + ((blend-.5)*.248+(wash-1)*.061+light*.102-border*.345)*strength;
+                c *= 1-.235*(1-smoothstep(.02,.69,abs(x-4)))*((type==1 || type==11)?1:0);
+                if (type==1)
+                {
+                    float z0=abs(frac(z*.25)-.5)*4;
+                    float d=abs(x-3.283);
+                    float band=smoothstep(3.02,3.06,x)*(1-smoothstep(3.51,3.55,x));
+                    half cell=stripe(d-.227,.029)+stripe(d-.175,.010);
+                    float gleam=abs(d*2.7+z0-.286);
+                    half pattern=saturate(cell+stripe(gleam,.036)+stripe(d,.016)*smoothstep(.38,.55,z0));
+                    half3 metal=half3(.938,.712,.376);
+                    c=lerp(c,c*dye*1.21,.65*band);
+                    c=lerp(c,metal,pattern*strength*.64);
+                    // 广场铺面与城门门槛在石板中镶入风向菱，色调偏浅，保留障碍与星币对比度。
+                    if(id==2 || id==5)
+                    {
+                        float2 site=float2(x,abs(z-(id==2?14.7:22.8)));
+                        float r=length(site);
+                        half ring=stripe(r-2.443,.038)+stripe(r-2.321,.015)+stripe(r-1.982,.019);
+                        float2 wing=float2(max(site.x,site.y),min(site.x,site.y));
+                        float2 diagonal=abs(float2(wing.x+wing.y,wing.x-wing.y)*.707107);
+                        float needle=max(wing.x+wing.y*5.7,(.714-wing.x)*3.0+wing.y*3.8);
+                        float spoke=max(diagonal.x+diagonal.y*4.8,(.713-diagonal.x)*3.0+diagonal.y*3.6);
+                        half emblem=max(1-smoothstep(2.02,2.14,needle),1-smoothstep(1.457,1.56,spoke));
+                        c=lerp(c,c*dye*1.26,.228*strength*emblem);
+                        c=lerp(c,metal,.49*strength*saturate(ring));
+                    }
+                    float joint=min(z,40-z);
+                    c=lerp(c,half3(.412,.366,.281),1-smoothstep(.205,.245,joint));
+                    c=lerp(c,metal,stripe(joint-.16,.026)*.67*detail);
+                    c*=1-.35*stripe(joint-.222,.022)*detail;
+                }
+                return c;
+            }
+
             half4 Frag(Output i) : SV_Target
             {
                 float3 p=i.world;
@@ -120,8 +190,16 @@ Shader "Mondstadt/WindCity"
                 float nearDetail=1-smoothstep(9,32,p.z-_WorldSpaceCameraPos.z);
                 float2 wall = float2(abs(n.x)>.68 ? p.z : p.x,p.y);
                 int k=(int)round(i.pigment.a);
-                if(k==1 && n.y>.66) pigment=road(p,pigment);
-                if(k==2 && abs(n.y)<.5)
+                if(i.station.y>.75)
+                {
+                    if(k==1 || k==11 || k==2)
+                    {
+                        pigment=districtStone(float3(p.xy,i.station.x),pigment,k,i.station.y,nearDetail);
+                        if (k==1) pigment=road(p,pigment);
+                    }
+                }
+                else if(k==1 && n.y>.66) pigment=road(p,pigment);
+                if(k==2 && i.station.y<.75 && abs(n.y)<.5)
                 {
                     // 临湖堤岸的大块砌石、压顶和潮痕。避开路沿与桥上栏杆。
                     if(p.y<.24 && abs(p.x)>7.46)
@@ -158,7 +236,7 @@ Shader "Mondstadt/WindCity"
                     float roof=frac((p.x+p.z)*1.61+floor(p.y*3)*.5);
                     pigment *= 1 - .11*nearDetail*(1-smoothstep(.016,.05,roof));
                 }
-                if(k==11 && n.y>.76) pigment=masonry(p.xz*.65,pigment,nearDetail);
+                if(k==11 && i.station.y<.75 && n.y>.76) pigment=masonry(p.xz*.65,pigment,nearDetail);
                 half3 open = pigment*half3(1.065,1.015,.943);
                 half3 shade = pigment*half3(.397,.501,.733)+half3(.016,.026,.046);
                 half occlusion = (.85 + .15*saturate(p.y*1.21));

@@ -6,36 +6,99 @@ namespace Mondstadt.Wilds
 {
     internal sealed partial class Region
     {
-        const int Limestone=0xb9c1cd, Capstone=0xe4dcc7;
-
-        // 六瓣花窗只占拱柱本身，闸门净空和风之翼飞行走廊仍保持原宽。
-        void FlowerGate(float z)
+        // 街道树池压在人行道外缘。生长方向朝建筑退线，树梢能伸过路缘，
+        // 但树干与近处花枝始终在三车道之外。
+        void Chestnut(int s,float x,float z,float h,bool planted=true,int hue=0)
         {
-            for(int s=-1;s<=1;s+=2)
+            var p=Side(s,x,z);
+            if(planted)
             {
-                var foot=V(s*5.27f,Walk,z);
-                var front=V(s*5.27f,2.78f,z-1.21f);
-                PoolShade(foot,1.92f,2.18f,.74f);
-                Box(foot+up*.432f,1.82f,.186f,2.47f,0xa7aaba);
-                Box(foot+up*.536f,1.84f,.047f,2.52f,Capstone);
-                for(int i=-1;i<=1;i+=2)
+                PoolShade(p,1.61f,1.71f,.71f);
+                Lathe(p,p+up*.24f,.739f,.865f,0xbfb5a7);
+                Lathe(p+up*.24f,p+up*.35f,.926f,.918f,Capstone);
+                Lathe(p+up*.35f,p+up*.362f,.804f,.803f,0x574036,Finish.Bark);
+                for(int j=0;j<14;j++)
                 {
-                    var pillar=front+right*(.696f*i);
-                    Box(pillar-up*.295f,.115f,3.312f,.178f,Limestone);
-                    Box(pillar+up*1.38f,.193f,.17f,.19f,Capstone);
-                    Box(pillar-up*1.93f,.204f,.16f,.198f,Capstone);
+                    var plant=p+XZ(Tau*j/14)*R(.41f,.704f)+up*.346f;
+                    Bunch(plant,R(.41f,.68f),j%2==0?5:Pick(6,7,8));
                 }
-                Rosette(front,right,back,.61f);
-                Kite(front-up*.94f,right*.12f,up*.28f,back*.102f,Brass);
-                Kite(front+up*.94f,right*.12f,up*.28f,back*.102f,Brass);
-                var start=V(s*6.18f,8.28f,z-1.26f);
-                Garlands(start,start+left*(2.46f*s),.29f,1.01f,3);
-                Trailer(start+back*.02f,1.11f,3.03f,12);
-                Garlands(start,start+forward*2.22f,.17f,1.55f,12);
-                var q=foot+back*1.36f;
-                for(int i=0;i<7;i++)
-                    Bunch(q+right*R(-.57f,.59f),R(.39f,.77f),Pick(5,6,7));
             }
+            else p=V(p.x,TownHeight(p.x,z),p.z);
+            if(hue==0) hue=Pick(0x669e42,0x78a635,0x689e43,0x599350);
+            if(h>7)
+            {
+                AvenueTree(p,left*s,hue);
+                return;
+            }
+            var trunk=p+up*h*.46f;
+            var peak=p+up*h*.79f+right*(s*.26f);
+            peak.x=s*Max(3.78f+.422f*h,Abs(peak.x));
+            Sweep(new[]{p-up*.11f,p+up*h*.27f+right*(s*.105f),trunk,peak},
+                new[]{h*.067f,h*.043f,h*.039f,.081f},0x74523a,Finish.Bark,8);
+            for(int i=0;i<4;i++)
+            {
+                float t=i*PI*.5f+.19f;
+                var branch=XZ(t)*h*.16f;
+                var b=trunk+branch+up*h*R(.112f,.285f);
+                // 叶片最远点也留在车道外，避免野外树冠的净空保护把单片叶子抬到空中。
+                b.x=s*Max(3.78f+.399f*h,Abs(b.x));
+                Sweep(new[]{trunk,trunk+branch*.57f+up*h*.059f,b},
+                    new[]{.127f,.088f,.05f},0x81563a,Finish.Bark,6);
+                Crown(b+up*.343f,V(.24f,.194f,.217f)*h,Shade(hue,R(.884f,1.12f)),0,18);
+            }
+            Crown(peak,V(.254f,.259f,.281f)*h,Mix(hue,0xc5db35,.36f),1,24);
+        }
+
+        // 高树的侧枝越过路沿后才向横向舒展。利用真实投影在石面形成树荫，
+        // 以免将树影画在路面后，光照或风向变化时与树木分离。
+        void AvenueTree(Vector3 p,Vector3 n,int hue)
+        {
+            var trunk=p+up*4.083f+n*.231f;
+            var fork=p+up*6.373f+n*.448f;
+            Sweep(new[]{p,trunk,fork,fork+up*2.34f+n*.136f},
+                  new[]{.372f,.257f,.224f,.12f},0x775033,Finish.Bark,8);
+            var end=fork+up*2.246f+n*2.773f+forward*.484f;
+            Sweep(new[]{trunk,fork+n*.435f,fork+n*1.569f+up*1.427f,end},
+                  new[]{.167f,.172f,.148f,.081f},0x855330,Finish.Bark,7);
+            Crown(end+up*.729f,V(1.993f,1.348f,1.938f),hue,0,52);
+            for(int k=-1;k<=1;k+=2)
+            {
+                var branch=fork+up*2.19f+forward*(k*1.882f)+n*1.223f;
+                Sweep(new[]{fork,fork+up*.985f+forward*(1.145f*k),branch},
+                    new[]{.164f,.118f,.074f},0x7e4d36,Finish.Bark,7);
+                Crown(branch+up*.819f,V(1.626f,1.604f,1.86f),Shade(hue,1.12f),1,37);
+            }
+            Crown(fork+up*2.683f,V(1.841f,2.557f,1.867f),Shade(hue,1.047f),1,38);
+            Crown(fork+up*4.089f+n*1.159f,V(1.946f,1.626f,2.229f),
+                Mix(hue,0xd4db23,.38f),1,43);
+        }
+
+        void GardenSeat(int s,float x,float z)
+        {
+            var p=Side(s,x,z);
+            var n=left*s;
+            PoolShade(p,.94f,1.74f,.66f);
+            for(int a=-1;a<=1;a+=2)
+            {
+                var q=p+forward*(a*.781f);
+                Block(q+up*.411f,forward*.086f,up*.102f,n*.634f,Pewter,Finish.Cloth);
+                Bar(q+n*.338f,q+n*.229f+up*.397f,.071f,.076f,Pewter,Finish.Cloth);
+                Bar(q-n*.306f,q-n*.217f+up*.428f,.071f,.076f,Pewter,Finish.Cloth);
+                Bar(q-n*.217f+up*.395f,q-n*.397f+up*.973f,.057f,.075f,Pewter,Finish.Cloth);
+                Arch(q+up*.487f,n,up,.159f,.194f,0,PI,.064f,Pewter,Finish.Cloth,6);
+            }
+            for(int k=-1;k<=1;k++)Box(p+n*(k*.175f)+up*.499f,.151f,.074f,1.91f,0xaf6636,Finish.Timber);
+            for(int k=0;k<2;k++)
+                Block(p-n*(.211f+k*.066f)+up*(.733f+k*.176f),n*.068f,up*.151f,forward*1.98f,
+                    0xb9733b,Finish.Timber);
+        }
+
+        void WaterRim(Vector3 p,float r,int tint,float h)
+        {
+            Lathe(p,p+up*(h*.25f),r,r*.98f,0xa29d98,Finish.Stone,16);
+            Lathe(p+up*(h*.25f),p+up*h*.8f,r*.944f,r*.988f,tint,Finish.Stone,16);
+            Arch(p+up*(h*.905f),right,forward,r*.897f,r*1.045f,0,Tau,.22f*h,Capstone,Finish.Stone,16);
+            Lathe(p+up*(h*.803f),p+up*(h*.902f),r*.912f,r*.916f,0x48bdc5,Finish.Pool,16);
         }
 
         void Rosette(Vector3 p,Vector3 axis,Vector3 face,float r)
@@ -70,70 +133,6 @@ namespace Mondstadt.Wilds
             Kite(p,axis*(r*.17f),up*(r*.22f),face*.11f,0xffe5a3);
         }
 
-        void Parapet(int s)
-        {
-            Dapple(V(7.18f*s,Walk,20),right*.61f,forward*20,.42f,true);
-            for(int i=0;i<3;i++)
-            {
-                float z=10+i*10;
-                var q=V(7.18f*s,1.31f,z);
-                Box(q-up*.416f,.74f,1.33f,.93f,0xb2bbcb);
-                Box(q+up*.23f,.854f,.161f,1.09f,Capstone);
-                Box(q+up*.326f,.71f,.072f,.86f,0x867574);
-                Lathe(q+up*.37f,q+up*.52f,.305f,.247f,0xc8c5b3);
-                Lathe(q+up*.52f,q+up*.62f,.257f,.18f,Brass,Finish.Brass);
-                Lathe(q+up*.62f,q+up*1.13f,.194f,.0f,0x4eaaab,Finish.Brass,6);
-                var near=q+left*(.36f*s);
-                for(int d=-1;d<=1;d+=2)
-                {
-                    var a=near+forward*d*.47f;
-                    var b=near+forward*d*3.39f;
-                    Box((a+b)*.5f+up*.047f,.33f,.16f,2.94f,0xb09578,Finish.Timber);
-                    Garlands(a+up*.102f,b+up*.102f,.089f,.78f,15);
-                    for(int j=0;j<8;j++)
-                        Bunch(Vector3.Lerp(a,b,R(.04f,.95f))+up*.115f,R(.28f,.546f),Pick(6,7,8));
-                }
-            }
-            for(int i=0;i<4;i++)
-                Swallow(V(s*R(9.62f,13.11f),R(2.62f,5.74f),R(9.2f,31f)),R(.83f,1.23f),R(0,Tau));
-
-            // 桥头外墙原先只有一层灰石，抬高两侧山墙轮廓并留下看湖的缺口。
-            var p=V(s*9.98f,4.82f,1.62f);
-            for (int j=-1;j<=1;j++)
-            {
-                var q=p+right*(j*2.47f);
-                Garlands(q-right*1.16f,q+right*1.16f,.31f,R(.89f,1.82f),12);
-                if(j==0) Rosette(q-up*2.08f,right,back,.826f);
-            }
-        }
-
-        void LakeSail(Vector3 p,Vector3 x,Vector3 z)
-        {
-            // 帆面沿桅杆分片，弧度与缝边在网格中生成，旗尾的风动权重单独烘焙。
-            Lathe(p+up*.34f,p+up*5.52f,.073f,.038f,0x79513d,Finish.Timber);
-            var boom=p+up*1.28f;
-            var axis=(z+x*.68f).normalized;
-            var n=Cross(axis,up);
-            Bar(boom-axis*1.74f,boom+axis*1.71f,.074f,.074f,0x9a613b);
-            for(int side=-1;side<=1;side+=2)
-            {
-                var a=boom+axis*(side*.12f);
-                var b=boom+axis*(side*1.61f);
-                var c=a+up*(side<0?3.68f:2.83f);
-                int tint=side<0 ? 0xffedc7 : p.x>0?0xe67549:0x36aaad;
-                Vector3 Q(float t) => Vector3.Lerp(a,b,t)+n*(Sin(PI*t)*.28f);
-                for(int i=0;i<6;i++)
-                {
-                    var u=Q(i/6f); var v=Q((i+1)/6f);
-                    int color=i%2==0?tint:Shade(tint,.946f);
-                    solid.Triangle(u,v,c,color,Finish.Cloth,n);
-                    solid.Triangle(u,v,c,color,Finish.Cloth,-n);
-                }
-                Lathe(c,b,.019f,.018f,0x905c44,Finish.Timber,4);
-            }
-            Pennon(p+up*5.42f,axis,.77f,p.x>0?0xf08759:0x3eb7b1);
-        }
-
         void Pennon(Vector3 p,Vector3 axis,float size,int tint)
         {
             var phase=R(0,Tau);
@@ -153,105 +152,6 @@ namespace Mondstadt.Wilds
                 solid.Patch(id-2,id-1,id+1,id);
                 solid.Patch(id-2,id-1,id+1,id,true);
             }
-        }
-
-        void WestWall(int s)
-        {
-            var inward=left*s;
-            Dapple(V(s*7.89f,Walk,20),right*1.56f,forward*20,.61f,true);
-            for(int j=0;j<5;j++)
-            {
-                var q=V(s*7.73f,4.64f,4+8*j);
-                for(int i=-1;i<=1;i+=2)
-                {
-                    var a=q+forward*(i*3.73f);
-                    Garlands(a,a-forward*i*1.54f,.203f,R(1.06f,2.52f),12);
-                    if(Chance(.48f)) Trailer(a,.86f,3.47f,12,PI*.5f);
-                }
-                if(j==2) continue;
-                // 新花窗居于原有两幅旗帜之间。下方让出长凳与横幅底座的位置。
-                var basePoint=q-up*1.66f;
-                Arch(basePoint,forward,up,.706f,.885f,0,PI,.231f,Limestone,Finish.Stone,10);
-                Arch(basePoint+inward*.119f,forward,up,.682f,.725f,0,PI,.037f,0xf1d193,Finish.Brass,10);
-                Lathe(basePoint-inward*.116f,basePoint+inward*.04f,.717f,.717f,0x344a69,Finish.Cloth,20);
-                Box(basePoint-up*.671f,.084f,1.353f,1.399f,0x364b67,Finish.Cloth);
-                for(int i=-2;i<=2;i++)
-                {
-                    var a=basePoint+forward*(.37f*i)+inward*.092f;
-                    if(Abs(i)==2) Box(a-up*.72f,.173f,1.44f,.171f,Limestone);
-                    else
-                    {
-                        Box(a-up*.672f,.043f,1.166f,.289f,0xedb763,Finish.Light);
-                        Box(a-up*.599f+inward*.037f,.052f,.042f,.34f,Pewter,Finish.Cloth);
-                    }
-                }
-                Box(basePoint-up*1.439f,.39f,.226f,1.79f,Capstone);
-                Rosette(basePoint+up*.011f+inward*.103f,forward,inward,.482f);
-                var shelf=basePoint-up*1.377f+inward*.243f;
-                Garlands(shelf+forward*.819f,shelf-forward*.819f,.131f,.803f,15);
-                for(int i=0;i<6;i++)
-                    Bunch(shelf+forward*R(-.74f,.74f),R(.29f,.49f),Pick(6,7,8));
-            }
-            for (int i=1;i<=4;i++)
-            {
-                var a=V(7.73f*s,Walk,i*8);
-                Box(a+up*2.36f,.71f,4.71f,.77f,Limestone);
-                Box(a+up*.34f,.93f,.68f,1.12f,0x979fab);
-                Box(a+up*.71f,.964f,.092f,1.29f,Capstone);
-                Box(a+up*4.58f,.96f,.19f,1.15f,Capstone);
-                Box(a+up*4.39f,.84f,.19f,.89f,0x9a9fab);
-                Kite(a+inward*.37f+up*3.37f,forward*.224f,up*.592f,inward*.12f,0x58a5a4);
-                Kite(a+inward*.38f+up*2.42f,forward*.101f,up*.19f,inward*.069f,Brass);
-            }
-            for(int j=0;j<70;j++)
-            {
-                float z=R(.46f,39.58f);
-                var q=V(s*7.619f,.212f,z);
-                Bunch(q,R(.24f,.69f),Pick(5,6,7,8));
-            }
-            // 门楼藏在两侧墙后，屋顶形成剪影，远处便能识别城防路段。
-            WatchTower(V(s*11.59f,0,20+(s>0?.52f:-.58f)),s);
-        }
-
-        void WatchTower(Vector3 p,int s)
-        {
-            void Rise(float a,float b,float r,float w,int hue,Finish kind=Finish.Stone)
-            {
-                Lathe(p+up*a,p+up*b,r,w,hue,kind,10,PI*.1f);
-            }
-            Rise(.21f,6.32f,2.192f,1.98f,Limestone);
-            Rise(6.31f,6.64f,2.01f,2.29f,0xaca9ad);
-            Rise(6.64f,6.85f,2.36f,2.36f,Capstone);
-            Rise(6.85f,9.34f,2.023f,2.023f,0xf1e1c9,Finish.Cloth);
-            Rise(6.848f,7.021f,2.12f,2.11f,0x754936,Finish.Timber);
-            Rise(9.115f,9.304f,2.082f,2.115f,0x734334,Finish.Timber);
-            Rise(9.31f,9.58f,2.46f,2.49f,0x794735,Finish.Timber);
-            Rise(9.58f,10.11f,2.51f,1.77f,0xb94b32,Finish.Roof);
-            Rise(10.11f,13.96f,1.78f,.073f,0xd96043,Finish.Roof);
-            Rise(10.09f,10.159f,1.835f,1.792f,0xca6141,Finish.Timber);
-            Rise(9.55f,9.63f,2.52f,2.49f,0xdeb369,Finish.Brass);
-            for(int i=0;i<10;i++)
-            {
-                var n=XZ(Tau*i/10);
-                var q=p+n*1.952f+up*8.06f;
-                var rib=XZ((i+.5f)*Tau/10);
-                Bar(p+rib*2.03f+up*6.94f,p+rib*2.03f+up*9.31f,.148f,.145f,0x754738);
-                Lathe(p+rib*1.773f+up*10.107f,p+rib*.163f+up*13.734f,.041f,.028f,0xad543e,Finish.Timber,4);
-                if(n.x*s>.27f || n.z>.83f)continue;
-                var u=Cross(n,up);
-                var center=q+n*.024f;
-                Block(center,u*.68f,up*1.24f,n*.081f,Pewter,Finish.Cloth);
-                Block(center+n*.046f,u*.5f,up*1.115f,n*.068f,0xffca72,Finish.Light);
-                Block(center+n*.106f,u*.063f,up*1.24f,n*.064f,0x9c6543,Finish.Timber);
-                Block(center+n*.106f,u*.68f,up*.08f,n*.064f,0x9c6543,Finish.Timber);
-                Block(center+n*.072f-up*.636f,u*.89f,up*.11f,n*.207f,0x6f4535,Finish.Timber);
-                var arch=center+up*.58f;
-                Arch(arch,u,up,.246f,.348f,0,PI,.133f,0x804635,Finish.Timber,7);
-                Lathe(arch,arch+n*.054f,.249f,.247f,0xffca72,Finish.Light,12);
-            }
-            Rise(13.84f,15.47f,.046f,.039f,Brass,Finish.Brass);
-            Rise(13.43f,13.89f,.29f,.18f,Brass,Finish.Brass);
-            Pennon(p+up*15.37f,V(.91f,0,.414f),2.13f,0x32b898);
         }
     }
 }

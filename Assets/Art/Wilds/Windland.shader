@@ -151,6 +151,35 @@ Shader "Mondstadt/Wilds/Windland"
                 return c;
             }
 
+            // 静态街区把未使用的 UV.w 设为 -1。砌块与陶瓦在物体表面投影，
+            // 覆盖的像素过少时按足迹淡出砖线，远处按石块平均色呈现。
+            half3 CityBrush(half3 c,float2 uv,int k,half detail,half4 wash)
+            {
+                if(k==TIMBER)
+                {
+                    half grain=Wash(uv*float2(.024,.522)+.17).g;
+                    return c*(1+(grain-.51)*.21*detail);
+                }
+                float2 brick=uv*(k==ROOF?float2(2.82,3.60):float2(1.315,2.50));
+                float aa=max(.001,.59*max(fwidth(brick.x),fwidth(brick.y)));
+                brick.x+=.5*frac(floor(brick.y)*.5)*2;
+                float2 id=floor(brick);
+                float2 h=frac(id*float2(.1631,.1175));
+                h+=dot(h,h.yx+17.91);
+                half hash=frac(h.x*h.y*11.6);
+                float2 edges=frac(brick);
+                float2 d=min(edges,1-edges);
+                float t=min(d.x*1.6,d.y);
+                float facing=min((1-edges.x)*1.6,edges.y);
+                half mask=(1-smoothstep(.06,.24,aa))*(.41+.59*detail);
+                half cut=1-smoothstep(.013-aa,.043+aa,t);
+                half lip=1-smoothstep(.04-aa,.069+aa,facing);
+                half contrast=k==ROOF?.225:.186;
+                c*=1+mask*(.083*lip-contrast*cut+(hash-.5)*.095);
+                c+=mask*.071*(wash.g-.5);
+                return c;
+            }
+
             half4 Frag(Painted i) : SV_Target
             {
                 float3 p=i.world;
@@ -186,7 +215,7 @@ Shader "Mondstadt/Wilds/Windland"
                         c=lerp(c,lerp(half3(.286,.477,.314),half3(.702,.771,.337),wash.r),moss);
                         c *= 1-.15*(1-smoothstep(.037,.14,wash.b))*smoothstep(.46,.64,wash.g)*detail;
                     }
-                    if(k==STONE && abs(n.y)<.46)
+                    if(k==STONE && abs(n.y)<.46 && i.data.w>=0)
                     {
                         c *= 1-.112*Ashlar(wall)*detail;
                         half moss=smoothstep(.59,.71,.56*wash.r+.44*wash.g+.17*saturate(1-p.y));
@@ -245,10 +274,15 @@ Shader "Mondstadt/Wilds/Windland"
                 }
                 if(k==RIBBON || k==CLOTH)
                     c *= .98+.064*sin(p.x*7+p.z*3+p.y*5);
-                if(k==ROOF)
+                if(k==ROOF && i.data.w>=0)
                 {
                     float2 shingles=float2((p.x+p.z)*2,p.y*4);
                     c *= 1-.121*Ashlar(shingles)*detail;
+                }
+                if(i.data.w<-.5 && (k==STONE || k==ROOF || k==TIMBER))
+                {
+                    float2 surfaceUV = k==ROOF ? float2(abs(n.x)>abs(n.z) ? p.z:p.x,p.y) : plane;
+                    c=CityBrush(c,surfaceUV,k,detail,wash);
                 }
                 half3 rgb=LitPigment(c,sunlight);
                 if(k==GLOW)
