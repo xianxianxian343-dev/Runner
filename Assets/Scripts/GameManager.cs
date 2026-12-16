@@ -33,7 +33,11 @@ public sealed class GameManager : MonoBehaviour
         BestMetres = PlayerPrefs.GetInt(BestDistanceKey);
     }
 
-    private void Start() => UIManager.Instance.UpdateCoinText(Coins);
+    private void Start()
+    {
+        if (Player) WindGoods.Prepare(Ledger,Blessings,Player.Glider);
+        UIManager.Instance.UpdateCoinText(Coins);
+    }
 
     private void Update()
     {

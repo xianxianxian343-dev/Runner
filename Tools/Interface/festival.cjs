@@ -107,7 +107,7 @@ add('Crystal',pair(pathOf('M-33 14L-32-18-15-7-6 19-11 27Z',blue)+
 add('Post',pathOf('M-5 12H6V35H-5Z',metal)+pathOf('M-32-11 Q-30-37-4-32 L20-30 Q32-29 32-10 V20H-32Z',ruby)+
     pathOf('M7-11Q10-31 24-29Q39-24 35-11V20H7Z',sand)+pathOf('M-28-8H3V-1H-28Z',teal)+
     line('M-27 14H2',metal,2)+glint(-12,6,5)+pathOf('M19 4L20-34 39-30 32-25 39-17 20-22',metal));
-add('Rush',pair(at(pathOf('M-13-25L16 0-13 25 0 0Z',mint),-14,0,0,.9))+glint(0,0,7));
+add('Breeze',pinion(mint,blue));
 add('Grape',at(pair(wing(leaf)),0,-9,0,1.1)+[[-13,-6],[0,-8],[14,-6],[-7,6],[8,6],[1,19]].map(([x,y])=>circle(x,y,10,iris,navy,1.3)+glint(x-3,y-4,3)).join('')+flares);
 add('Perfect',shield(34,teal)+dotted(26,15)+pathOf('M-21 0L-14-7-4 2 21-19 25-14-3 18Z',light)+flares);
 add('Closed',line('M-16-4V-13 C-16-38 16-38 16-13V-4',navy,13)+line('M-16-4V-13 C-16-38 16-38 16-13V-4',metal,9)+

@@ -5,6 +5,16 @@ public sealed class BreezeWings : MonoBehaviour
 {
     public Transform left, right;
 
+    /// <summary>只有这两只翅膀采用染色参数，场景里共用切面材质的星币和道具保持原色。</summary>
+    public void Dye(WindItem finish)
+    {
+        if (finish==WindItem.Breeze) return;
+        var ink = new MaterialPropertyBlock();
+        ink.SetFloat("_Dye",1 + (int)finish - (int)WindItem.Dusk);
+        foreach (Renderer piece in GetComponentsInChildren<Renderer>(true))
+            piece.SetPropertyBlock(ink);
+    }
+
     public void Pose(float open, float phase, Quaternion tilt)
     {
         float flap = 3.4f * Mathf.Sin(phase * Mathf.PI * 2 + .5f);

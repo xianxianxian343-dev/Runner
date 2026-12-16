@@ -12,16 +12,20 @@ public sealed class WindFront
     private readonly TravelerWardrobe wardrobe;
     private readonly RectTransform identity, selector, top, footer;
     private readonly Image[] pips;
-    private readonly Text outfit;
+    private readonly Text outfit, balance;
+    private readonly FestivalLedger ledger;
+    private int shownBalance = -1;
     private readonly Image crest, sparkle, glint;
     private readonly bool touch;
     private float swap = -10;
 
     public WindFront(WindUI style,RectTransform root,TravelerWardrobe actor,SettingsManager settings,
-                     LoginManager login,SceneLoadManager loader,UnityAction start,UnityAction help,float actorX=.734f)
+                     LoginManager login,SceneLoadManager loader,UnityAction start,UnityAction help,
+                     FestivalLedger book,UnityAction shop,float actorX=.734f)
     {
         ui = style;
         wardrobe = actor;
+        ledger = book;
         touch = Input.touchSupported && Application.isMobilePlatform;
 
         // 左侧略压亮度，给中景的风车和右侧人物留出无色遮挡的空间。
@@ -47,6 +51,15 @@ public sealed class WindFront
             ui.Key(identity,"空格",-67,-290,84,42,22);
             ui.Label(identity,"快速出发",49,-288,154,45,25,Cream,true);
         }
+
+        var store=Print(identity,WindPrint.Silk,0,-393,443,84);
+        store.name="Market";
+        Click(store,shop);
+        FestivalIcons.Draw(store.transform,FestivalArt.Market,-143,1,78);
+        ui.Title(store.transform,"商店",-64,0,92,49,30,Cream,true);
+        if (!touch) ui.Key(store.transform,"B",0,0,36,35,21);
+        FestivalIcons.Draw(store.transform,FestivalArt.Mark,66,1,53);
+        balance=Fit(ui.Label(store.transform,"",131,1,87,43,27,Gold,true),15);
 
         // 菜单贴右上角呈书签形。窄屏等比收拢，避让右侧近景的头发和手势。
         top = Box(root,"Options",0,0,0,0,1,1);
@@ -140,6 +153,11 @@ public sealed class WindFront
 
     public void Tick(float time)
     {
+        if (shownBalance!=ledger.Balance)
+        {
+            shownBalance=ledger.Balance;
+            balance.text=shownBalance.ToString();
+        }
         float reveal = Mathf.Clamp01((time-swap)/.30f);
         float rest = (1-reveal)*(1-reveal);
         outfit.rectTransform.anchoredPosition = new Vector2(0,1-rest*11);

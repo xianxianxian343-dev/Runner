@@ -46,6 +46,12 @@ public sealed class WindBlessings : MonoBehaviour
         return true;
     }
 
+    public void GrantWard()
+    {
+        Shielded = true;
+        ShowWard(0);
+    }
+
     private void ShowWard(float burst)
     {
         if (!ward) return;
@@ -88,8 +94,7 @@ public sealed class WindBlessings : MonoBehaviour
                 WindRemaining = windSeconds;
                 break;
             case TreasureKind.CrystalWard:
-                Shielded = true;
-                ShowWard(0);
+                GrantWard();
                 break;
             case TreasureKind.TwinStars:
                 TwinRemaining = twinSeconds;

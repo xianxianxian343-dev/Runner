@@ -21,7 +21,7 @@ public enum FestivalArt
     Gate,
     Crystal,
     Post,
-    Rush,
+    Breeze,
     Grape,
     Perfect,
     Closed,

@@ -56,6 +56,16 @@ public sealed class RunnerGlide : MonoBehaviour
         }
     }
 
+    public void Dye(WindItem finish) => wings.Dye(finish);
+
+    // 赠送的能量只补到指定值，不能冲掉玩家已经攒好的能量。
+    public void ChargeAtLeast(int amount)
+    {
+        int before=Charge;
+        Charge=Mathf.Clamp(amount,before,cost);
+        if (Charge==cost && before<cost) Charged?.Invoke();
+    }
+
     public void Collect()
     {
         // 双倍只加分。滑翔中自动收取的星币不能循环触发下一次飞行。

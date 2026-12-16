@@ -12,6 +12,30 @@ public sealed class FestivalLedger
     public const int Rate = 5;
     [SerializeField] private int balance;
     public int Balance => balance;
+    [SerializeField] private int owned;
+    [SerializeField] private WindItem wing, relic;
+    public WindItem Wing => wing;
+    public WindItem? Relic => relic==WindItem.Breeze ? (WindItem?)null : relic;
+
+    public bool Owns(WindItem item) => item == WindItem.Breeze || (owned & (1 << (int)item))!=0;
+    public bool Wearing(WindItem item) => WindGoods.IsFinish(item) ? wing==item : relic==item;
+
+    /// <summary>购买与装备在同一次存档内完成。已拥有的装备只切换状态，扣款不受渲染状态影响。</summary>
+    public bool Exchange(int slot)
+    {
+        if (slot<0 || slot>=WindGoods.Shelf.Length) return false;
+        WindGoods item = WindGoods.Shelf[slot];
+        if (!Owns(item.Id))
+        {
+            if (balance<item.Price) return false;
+            balance-=item.Price;
+            owned|=1 << (int)item.Id;
+        }
+        if (item.IsWing) wing = item.Id;
+        else relic = relic==item.Id ? WindItem.Breeze : item.Id;
+        Save();
+        return true;
+    }
 
     public static FestivalLedger Load()
     {
@@ -28,6 +52,10 @@ public sealed class FestivalLedger
             }
         }
         book.balance = Mathf.Max(0,book.balance);
+        if (!WindGoods.IsFinish(book.wing) || book.wing>WindItem.Frost || !book.Owns(book.wing))
+            book.wing=WindItem.Breeze;
+        if (book.relic<WindItem.Pin || book.relic>WindItem.Compass || !book.Owns(book.relic))
+            book.relic=WindItem.Breeze;
         return book;
     }
 

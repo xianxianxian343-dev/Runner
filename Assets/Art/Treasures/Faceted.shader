@@ -1,5 +1,6 @@
 Shader "Mondstadt/Faceted"
 {
+    Properties { [PerRendererData] _Dye("羽翼染色",Float) = 0 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
@@ -26,6 +27,24 @@ Shader "Mondstadt/Faceted"
                 half2 phase : TEXCOORD0;
                 half fog : TEXCOORD1;
             };
+            CBUFFER_START(UnityPerMaterial)
+                half _Dye;
+            CBUFFER_END
+
+            // 把原有青色调的切面作为染色遮罩。保留金色翼弓、白色高光与各羽片的明暗。
+            half3 Feathers(half3 c)
+            {
+                if (_Dye<.5h || c.r>=min(c.g,c.b)) return c;
+                half deep = max(c.g,c.b);
+                half tip = smoothstep(.19h,.89h,c.r);
+                half3 body = _Dye<1.5h ? half3(1,.29h,.19h) :
+                             _Dye<2.5h ? half3(.66h,.45h,1) : half3(.21h,.64h,1);
+                half3 edge = _Dye<1.5h ? half3(1,.87h,.50h) :
+                             _Dye<2.5h ? half3(.46h,1,.94h) : half3(.95h,1,1);
+                half3 tint = lerp(body,edge,tip);
+                return saturate(lerp(c,tint*deep+.064h*tip,smoothstep(.015h,.17h,deep-c.r)));
+            }
+
             Output Vert(Input v)
             {
                 UNITY_SETUP_INSTANCE_ID(v);
@@ -34,7 +53,7 @@ Shader "Mondstadt/Faceted"
                 float3 n = TransformObjectToWorldNormal(v.normal);
                 half light = dot(n, half3(-.46h,.58h,-.66h));
                 // Blender 写出的 FBX 顶点颜色采用 sRGB，进线性管线后保留切面的原色。
-                o.color = SRGBToLinear(v.color.rgb) * (.77h + .34h * smoothstep(-.22h,.52h,light));
+                o.color = SRGBToLinear(Feathers(v.color.rgb)) * (.77h + .34h * smoothstep(-.22h,.52h,light));
                 o.phase = half2(v.position.x*.9h+v.position.y*1.18h, GetObjectToWorldMatrix()._m23 * .059);
                 o.fog = ComputeFogFactor(o.clip.z);
                 return o;

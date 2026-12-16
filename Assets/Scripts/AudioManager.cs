@@ -84,6 +84,7 @@ public sealed class AudioManager : MonoBehaviour
         }
     }
 
+    public void Trade(bool purchased) => InterfaceCue(purchased ? twins : silk,purchased ? .30f : .22f);
     public void TurnPage(bool opening) => InterfaceCue(opening ? pageOpen : pageClose, .21f);
 
     private void InterfaceCue(AudioClip clip, float volume)
