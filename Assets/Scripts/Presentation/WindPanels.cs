@@ -95,7 +95,9 @@ public sealed class WindPanels
         record.text = "最高星币 "+game.BestCoins+"     最远距离 "+game.BestMetres+" m";
         bool newBest = result && game.NewRecord;
         recordSeal.gameObject.SetActive(newBest);
-        message.text = result ? (newBest ? "刷新个人纪录" : "风还在吹，再试一次吧") : "返回主页可更换衣装";
+        // 只在结算时显示本局评语，暂停时保留纪录和操作区之间的留白。
+        message.gameObject.SetActive(result);
+        message.text = result ? (newBest ? "刷新个人纪录" : "风还在吹，再试一次吧") : string.Empty;
         message.color = newBest ? Bronze : Green;
         primaryText.text = result ? "再跑一局" : "继续跑酷";
         again.gameObject.SetActive(!result);
