@@ -1,0 +1,124 @@
+using UnityEngine;
+
+/// <summary>
+/// 委托的一局状态。只有实际的物理步能改变进度。美术、提示和计分读取同一状态，
+/// 渲染帧率、暂停、吸币、预铺或回收路段都不会代替玩家触发目标。
+/// </summary>
+public sealed class CommissionRun
+{
+    public const int Reward=12, PerfectBonus=6, Discovery=6;
+    public readonly CommissionSchedule Schedule;
+    public CommissionRoute Route { get; private set; }
+    public bool Available { get; private set; }
+    public bool Announced => Route.Kind!=Commission.None && Position>=-18;
+    public int Bonus { get; private set; }
+    public int Completions { get; private set; }
+    public int PerfectCount { get; private set; }
+    public int Earned { get; private set; }
+    public bool FirstStamp { get; private set; }
+    public bool Done { get; private set; }
+    public Commendation Result { get; private set; }
+    public float Position { get; private set; }
+    public float Width => player.laneWidth;
+    public int Score { get; private set; }
+    public float FeedbackAt { get; private set; } = -20;
+    private readonly PlayerControlScript player;
+    private readonly FestivalLedger book;
+    private readonly CommissionLights lights;
+    private bool entered;
+    private int resolved, success, preparedTile=int.MinValue;
+
+    public CommissionRun(FestivalLedger ledger,PlayerControlScript pilot,Transform parent)
+    {
+        book=ledger;
+        player=pilot;
+        Schedule=new CommissionSchedule(book);
+        lights=new CommissionLights(parent);
+    }
+
+    // 只在三地 13 段的完整行程启用。单独预览一座桥或调试自定义长度时继续用常规道路。
+    public void Enable() => Available=true;
+    public void Release() => lights.Release();
+    public void Draw() => lights.Draw(this);
+    public bool Taken(int i) => (success & (1<<i))!=0;
+    public bool Passed(int i) => (resolved & (1<<i))!=0;
+
+    private void Prepare(float z)
+    {
+        var route=Schedule.Nearby(z);
+        if (route.Start==Route.Start && route.Kind==Route.Kind) return;
+        Route=route;
+        resolved=success=Score=Earned=0;
+        Result=Commendation.None;
+        FirstStamp=entered=Done=false;
+        FeedbackAt=-20;
+    }
+
+    public void Step(Vector3 p)
+    {
+        if (!Available) return;
+        int tile=Mathf.FloorToInt((p.z+54)/CommissionRoute.Tile);
+        if (tile!=preparedTile || (Route.Kind!=Commission.None && p.z>Route.Start+102))
+        {
+            preparedTile=tile;
+            Prepare(p.z);
+        }
+        if (Route.Kind==Commission.None) return;
+        Position=p.z-Route.Start;
+        if (Done || Position<0) return;
+        if (!entered)
+        {
+            entered=true;
+            book.Visit(Route.Region);
+            if (AudioManager.Instance) AudioManager.Instance.BeginCommission();
+        }
+
+        for (int i=0;i<4;i++)
+        {
+            if (Passed(i)) continue;
+            float offset=Position-Route.Depth(i);
+            if (offset < -1.2f) break;
+            if (offset>1.4f) { resolved |= 1<<i; continue; }
+            if (Mathf.Abs(p.x-Route.Lane(i)*Width)>.87f || !PoseFits(i,p.y)) continue;
+            Hit(i);
+        }
+        if (Position>=76) Finish();
+    }
+
+    private bool PoseFits(int i,float y)
+    {
+        bool flying=player.Glider && player.Glider.Flying;
+        switch (Route.Kind)
+        {
+            case Commission.Chimes:
+                return Route.Upper(i) ? !flying && y>.65f : player.Rolling;
+            default: return !flying && y<1.92f;
+        }
+    }
+
+    private void Hit(int index)
+    {
+        int flag=1<<index;
+        success |= flag;
+        resolved |= flag;
+        ++Score;
+        FeedbackAt=Time.time;
+        lights.Burst(Route,index,Width);
+        if (AudioManager.Instance) AudioManager.Instance.Stamp();
+    }
+
+    private void Finish()
+    {
+        Done=true;
+        if (Score<Route.Info.Goal || Route.Kind==Commission.Post && !Taken(3)) return;
+        bool perfect=Score>=Route.Info.Perfect;
+        Result=perfect ? Commendation.Perfect : Commendation.Completed;
+        FirstStamp=book.Stamp(Route.Kind)==Commendation.None;
+        book.Mark(Route.Kind,Result);
+        Earned=Reward+(perfect ? PerfectBonus : 0)+(FirstStamp ? Discovery : 0);
+        Bonus+=Earned;
+        Completions++;
+        if (perfect) PerfectCount++;
+        if (AudioManager.Instance) AudioManager.Instance.CompleteCommission(perfect);
+    }
+}

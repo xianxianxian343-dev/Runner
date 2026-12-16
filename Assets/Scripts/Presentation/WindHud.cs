@@ -70,6 +70,7 @@ public sealed class WindHud
     private readonly Status feather, shield, twins;
     private readonly RunnerGlide glider;
     private readonly FlightGauge flightGauge;
+    private readonly CommissionRibbon assignment;
     private readonly CanvasGroup flash, arrival;
     private readonly PlayerControlScript player;
     private readonly WindBlessings effects;
@@ -113,6 +114,7 @@ public sealed class WindHud
         shield = new Status(ui,scoreGroup,WindPrint.Shield,"晶风护盾",Blue);
         twins = new Status(ui,scoreGroup,WindPrint.Twins,"双倍星辉",Lilac);
 
+        assignment = new CommissionRibbon(ui,root);
         bottom = Box(root,"Tip",0,61,575,78,.5f,0);
         guidePlate = Print(bottom,WindPrint.Notice,0,0,503,66);
         guidePlate.name = "Guide";
@@ -215,7 +217,9 @@ public sealed class WindHud
         float appear = Mathf.SmoothStep(0,1,elapsed/.28f);
         float remaining = Mathf.SmoothStep(0,1,(2.1f-elapsed)/.51f);
         float alpha = appear*remaining;
-        float notice = Mathf.Clamp01((fadeAt-Time.time)*3.3f);
+        bool quest=assignment.Tick(GameManager.Instance.Journey,root.rect.width);
+        if (quest) alpha=0;
+        float notice = quest ? 0 : Mathf.Clamp01((fadeAt-Time.time)*3.3f);
         if (flash.alpha != notice) flash.alpha = notice;
         if (arrival.alpha != alpha) arrival.alpha = alpha;
         if (alpha>0)

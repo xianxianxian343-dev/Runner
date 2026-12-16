@@ -187,7 +187,7 @@ public sealed class PlayerControlScript : MonoBehaviour
             Grounded = wasOnRamp = false;
             verticalSpeed = jumpBuffer = landTime = 0;
             airTime = .44f;
-            driver.MovePosition(p);
+            CommitPosition(p);
             return;
         }
         UpdateRoll(dt);
@@ -201,7 +201,14 @@ public sealed class PlayerControlScript : MonoBehaviour
         }
         jumpBuffer = Mathf.Max(0, jumpBuffer - dt);
         MoveVertically(ref p, dt);
+        CommitPosition(p);
+    }
+
+    // 在物理轨迹上采样委托目标，避免靠插值后的渲染位置漏掉窄门。
+    private void CommitPosition(Vector3 p)
+    {
         driver.MovePosition(p);
+        GameManager.Instance.Journey?.Step(p);
     }
 
     private void MoveVertically(ref Vector3 p, float dt)

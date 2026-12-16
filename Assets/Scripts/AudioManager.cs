@@ -71,6 +71,9 @@ public sealed class AudioManager : MonoBehaviour
     private void Outfit() => Play(silk,.36f);
     private void Wings() => Play(soar,.56f);
     private void Dash() => Play(soar,.37f);
+    public void BeginCommission() => Play(pageOpen,.20f);
+    public void Stamp() => Play(feather,.27f);
+    public void CompleteCommission(bool perfect) => Play(perfect ? twins : arrive,.36f);
     public void Impact() => Play(shatter,.22f);
     private void Break() => Play(shatter,.40f);
 

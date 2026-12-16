@@ -75,6 +75,10 @@ public sealed class TrackManager : MonoBehaviour
         }
         if (itinerary.Count == 0) return;
         capacity = Mathf.Clamp(activeTrackCount,1,itinerary.Count);
+        if (contentGenerator && GameManager.Instance && forestStart==5 && ruinsStart==9 &&
+            itinerary.Count==CommissionRoute.LapSections &&
+            itinerary.TrueForAll(u=>(u.endPoint.position-Vector3.forward*CommissionRoute.Tile).sqrMagnitude<.001f))
+            GameManager.Instance.Journey?.Enable();
         ArrangeLap(true);
         for (int i=0; i<capacity; i++) LayTrack(i==0);
         FollowPlayer();

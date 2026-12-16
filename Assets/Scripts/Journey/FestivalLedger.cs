@@ -59,6 +59,29 @@ public sealed class FestivalLedger
         return book;
     }
 
+    // 每区三位记录轮次（六次一轮，后三次镜像车道），每项委托两位记录最高评价。
+    [SerializeField] private int turns, stamps;
+    public int Turn(int region) => ((turns>>(3*region))&7)%6;
+    public void Visit(int region)
+    {
+        int shift=3*region;
+        turns=(turns&~(7<<shift)) | (((Turn(region)+1)%6)<<shift);
+    }
+
+    public Commendation Stamp(Commission kind)
+    {
+        if (kind==Commission.None) return Commendation.None;
+        int value=(stamps>>(2*((int)kind-1)))&3;
+        return (Commendation)Mathf.Min(2,value);
+    }
+
+    public void Mark(Commission kind, Commendation result)
+    {
+        if (kind==Commission.None || Stamp(kind)>=result) return;
+        int shift=2*((int)kind-1);
+        stamps=(stamps&~(3<<shift)) | ((int)result<<shift);
+    }
+
     public void Deposit(int seals)
     {
         balance += Mathf.Clamp(seals,0,int.MaxValue-balance);

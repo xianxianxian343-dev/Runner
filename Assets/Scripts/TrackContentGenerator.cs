@@ -6,7 +6,7 @@ using UnityEngine;
 /// 把分区编排转成可回收的实际物件。编排的随机数流只在进入一段时推进，
 /// 摄像机、音效与特效的随机采样不会改变后面的路障。
 /// </summary>
-public class TrackContentGenerator : MonoBehaviour
+public partial class TrackContentGenerator : MonoBehaviour
 {
     /// <summary>
     /// 记录单个已生成的实例及其来源预制体，供回收跑道时精准归还对象池。
@@ -156,6 +156,8 @@ public class TrackContentGenerator : MonoBehaviour
             }
             return;
         }
+
+        if (PlaceCommission(part,props,coins,spawnedBuffer)) return;
 
         // 城镇商队多，林间少，废墟更依赖石阵的节奏。
         float density=district==TrackManager.District.City ? 1.2f :

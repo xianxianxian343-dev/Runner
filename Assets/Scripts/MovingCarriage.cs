@@ -28,6 +28,8 @@ public class MovingCarriage : MonoBehaviour
     public Transform wheelsRear;
 
     private Transform player;
+    // 活动区的车只在本小节驶出。回收后重新绑定时一并恢复预制体的普通激活距离。
+    private float wakeAt;
     private bool hasActivated;
     private bool hasDespawned;
 
@@ -45,10 +47,11 @@ public class MovingCarriage : MonoBehaviour
     /// <summary>
     /// 对象池复用重置接口：绑定玩家引用并恢复待机未激活状态。
     /// </summary>
-    public void Initialize(Transform playerTransform)
+    public void Initialize(Transform playerTransform,float localActivation=0)
     {
         CacheWheelReferences();
         player = playerTransform;
+        wakeAt=localActivation>0 ? localActivation : activationDistance;
         hasActivated = false;
         hasDespawned = false;
 
@@ -106,7 +109,7 @@ public class MovingCarriage : MonoBehaviour
         // 尚未发动：等待玩家接近到 activationDistance 以内再启动
         if (!hasActivated)
         {
-            if (deltaZ <= activationDistance && deltaZ >= -despawnBehindDistance)
+            if (deltaZ <= (wakeAt>0 ? wakeAt : activationDistance) && deltaZ >= -despawnBehindDistance)
             {
                 hasActivated = true;
             }

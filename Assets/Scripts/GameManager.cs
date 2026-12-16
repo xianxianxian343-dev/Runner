@@ -17,7 +17,8 @@ public sealed class GameManager : MonoBehaviour
     public PlayerControlScript Player { get; private set; }
     public WindBlessings Blessings { get; private set; }
     public FestivalLedger Ledger { get; private set; }
-    public int Seals => Coins / FestivalLedger.Rate;
+    public CommissionRun Journey { get; private set; }
+    public int Seals => Coins / FestivalLedger.Rate + (Journey?.Bonus ?? 0);
     private bool leaving, settled;
 
     private void Awake()
@@ -28,7 +29,11 @@ public sealed class GameManager : MonoBehaviour
         Application.targetFrameRate = 120;
         AudioListener.volume = PlayerPrefs.GetFloat(SettingsManager.VOLUME_KEY,1);
         Player = FindObjectOfType<PlayerControlScript>();
-        if (Player) Blessings = Player.GetComponent<WindBlessings>();
+        if (Player)
+        {
+            Blessings = Player.GetComponent<WindBlessings>();
+            Journey = new CommissionRun(Ledger,Player,transform);
+        }
         BestCoins = PlayerPrefs.GetInt(SettingsManager.HIGH_SCORE_KEY);
         BestMetres = PlayerPrefs.GetInt(BestDistanceKey);
     }
@@ -144,8 +149,14 @@ public sealed class GameManager : MonoBehaviour
         if (paused && !Application.isBatchMode && Player && UIManager.Instance) PauseGame();
     }
 
+    private void LateUpdate()
+    {
+        if (!isGameOver && !isPaused && !leaving) Journey?.Draw();
+    }
+
     private void OnDestroy()
     {
+        Journey?.Release();
         if (Instance == this) Instance = null;
     }
 }
