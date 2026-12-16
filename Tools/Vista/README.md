@@ -10,7 +10,7 @@
 & 'D:\Blender 5.3\blender.exe' --background --factory-startup --python-exit-code 1 --python Tools/Vista/vista.py -- "$PWD\Temp\Windrise"
 ```
 
-- 在 Blender 打开 `Temp/Windrise/Windrise_Lakeside.blend` 查看32 组场景网格、预览相机和风车转轴。工作台预览读取顶点色。按空格查看 60 秒的镜头运动、三架风车、积云、帆船与飞燕。波纹、倒影、草叶风动和后期柔光由 Unity 实时绘制。
+- 在 Blender 打开 `Temp/Windrise/Windrise_Lakeside.blend` 查看 32 组场景网格、预览相机和风车转轴。工作台预览读取顶点色。按空格查看 60 秒的镜头运动、三架风车、积云、帆船与飞燕。波纹、倒影、草叶风动和后期柔光由 Unity 实时绘制。
 - 将 `Dawn.fbx` 覆盖到 `Assets/Art/Lakeside`，保留项目里的 `.meta`。导入器保留法线与顶点色，禁用材质导入、动画和切线。
 - 在 Unity 编辑模式执行「工具 / 风起蒙德 / 重建湖畔观景台」，检查控制台模型分组，再执行「校验资源和场景」。场景引用 `Overlook.prefab`，重建时保留原 GUID。
 
