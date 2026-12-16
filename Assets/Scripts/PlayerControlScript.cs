@@ -275,7 +275,9 @@ public sealed class PlayerControlScript : MonoBehaviour
         if (game.isGameOver)
         {
             endTime += dt;
-            traveler.Sample(TravelerMotion.Stumble, endTime / .867f, dt, .1f);
+            if (game.Practicing && game.Journey.Done)
+                traveler.Sample(TravelerMotion.Idle,endTime/3.2f,dt,.18f);
+            else traveler.Sample(TravelerMotion.Stumble,endTime / .867f,dt,.1f);
         }
         else if (Glider && Glider.Flying)
         {

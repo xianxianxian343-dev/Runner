@@ -51,13 +51,15 @@ public sealed class WindTitle : MonoBehaviour
 
         ledger = FestivalLedger.Load();
         front = new WindFront(ui,root,wardrobe,settings,login,loader,StartRun,()=>guide.Open(),ledger,()=>shop.Open(),()=>journal.Open(),FootX);
-        journal = new CommissionJournal(ui,root,ledger);
+        journal = new CommissionJournal(ui,root,ledger,Begin);
         shop = new FestivalShop(ui,root,ledger);
         guide = new FieldGuide(ui,root,StartRun);
         WindDialogs.Style(ui, settings, login, loader);
         wardrobe.Changed += ShowOutfit;
         ShowOutfit();
         FrameStage();
+        Commission page=PracticeTicket.ReturnPage();
+        if (page!=Commission.None) journal.Open(page);
     }
 
     private void ShowOutfit()
@@ -70,9 +72,12 @@ public sealed class WindTitle : MonoBehaviour
         turntable.Reveal();
     }
 
-    private void StartRun()
+    private void StartRun() => Begin(Commission.None);
+
+    private void Begin(Commission kind)
     {
         if (loader.loadingPanel.activeSelf || wardrobe.Locked) return;
+        PracticeTicket.Launch(kind);
         wardrobe.LockSelection();
         loader.OnStartGameClicked();
         // 加载页为不透明的独立画布，收起三维舞台与菜单，避免在它下方继续渲染城镇、水面和星芒。

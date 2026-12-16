@@ -13,14 +13,16 @@ public sealed class CommissionJournal
     private readonly Image[] plates=new Image[WindCommission.Book.Length];
     private readonly Image seal;
     private readonly Text title,district,description,record;
+    private readonly System.Action<Commission> practice;
     private readonly bool touch=Input.touchSupported && Application.isMobilePlatform;
     private float appear;
     private int selection, closed=-1;
     public bool Visible => screen.activeSelf;
 
-    public CommissionJournal(WindUI ui,Transform root,FestivalLedger ledger)
+    public CommissionJournal(WindUI ui,Transform root,FestivalLedger ledger,System.Action<Commission> launch)
     {
         book=ledger;
+        practice=launch;
         screen=Scrim(root,"Journal",.72f).gameObject;
         var sheet=Paper(screen.transform,"Commission Book",1570,910);
         FestivalIcons.Draw(sheet,FestivalArt.Diary,-636,344,91);
@@ -80,15 +82,23 @@ public sealed class CommissionJournal
         string rules="委托完成 +"+CommissionRun.Reward+"     ·     完美再得 "+CommissionRun.PerfectBonus+
                      "     ·     首次完成另得 "+CommissionRun.Discovery;
         ui.Label(sheet,rules,-246,-345,638,51,25,Muted);
-        ui.Label(sheet,touch ? "点按图章查看规则" : "方向键选择   ·   Esc 返回",399,-345,470,55,25,Green);
+        ui.Action(sheet,"Practice","练习本项",407,-337,323,76,Launch,true,31);
+        ui.Label(sheet,"练习不计纪录、印章与风印",406,-393,435,42,21,Muted);
+        if (!touch) ui.Label(sheet,"方向键选择    ·    回车练习    ·    Esc 返回",-271,-392,690,46,22,Green);
         selection=book.Turn(0)%3;
         screen.SetActive(false);
     }
 
-    public void Open()
+    public void Open(Commission page=Commission.None)
     {
+        if (page!=Commission.None) selection=(int)page-1;
         screen.SetActive(true);
         Choose(selection);
+    }
+
+    private void Launch()
+    {
+        if (Visible) practice(WindCommission.Book[selection].Kind);
     }
 
     private void Close()
@@ -119,6 +129,7 @@ public sealed class CommissionJournal
                       Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D) ? 1 :
                       Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) ? -3 :
                       Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S) ? 3 : 0;
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) { Launch(); return true; }
         if (direction!=0) Choose((selection+direction+plates.Length)%plates.Length);
         float t=Time.unscaledTime-appear;
         seal.rectTransform.localScale=Vector3.one*(1+.12f*Mathf.Sin(t*17)*Mathf.Exp(-6*t));

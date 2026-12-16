@@ -109,8 +109,10 @@ public readonly struct CommissionRoute
 public sealed class CommissionSchedule
 {
     private readonly int[] visits = new int[3];
-    public CommissionSchedule(FestivalLedger book)
+    private readonly Commission exercise;
+    public CommissionSchedule(FestivalLedger book,Commission practice=Commission.None)
     {
+        exercise=practice;
         for (int d=0;d<visits.Length;d++) visits[d]=book.Turn(d);
     }
 
@@ -118,6 +120,12 @@ public sealed class CommissionSchedule
     {
         half=0;
         if (section<0) return default;
+        if (exercise!=Commission.None)
+        {
+            if (section!=1 && section!=2) return default;
+            half=section-1;
+            return new CommissionRoute(exercise,CommissionRoute.Tile,1);
+        }
         int n=section%CommissionRoute.LapSections;
         // 0、1 段留给起步。城内第 3、4 段；森林和废墟各自的中段留给委托。
         int region=n/4;

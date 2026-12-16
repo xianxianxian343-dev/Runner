@@ -9,7 +9,7 @@ public sealed class WindPanels
     public readonly GameObject view;
     private readonly TravelerWardrobe wardrobe;
     private readonly WindPortrait portrait;
-    private readonly Text title,outfit,score,length,seals,record,message,primaryText;
+    private readonly Text title,outfit,score,length,seals,record,message,primaryText,sealLabel,homeKey,pauseHome;
     private readonly Button again,home;
     private readonly RectTransform pausedTip,finishedTip;
     private readonly Image recordSeal;
@@ -57,7 +57,7 @@ public sealed class WindPanels
         Print(info,WindPrint.Compass,-36,156,42,42,Green);
         ui.Label(info,"距离",23,158,93,51,27,Green);
         FestivalIcons.Draw(info,FestivalArt.Mark,156,156,52);
-        ui.Label(info,"风印",215,158,93,51,27,Green);
+        sealLabel = ui.Label(info,"风印",215,158,93,51,27,Green);
         score = Fit(ui.Label(info,"",-192,87,174,76,46,Ink),20);
         length = Fit(ui.Label(info,"",0,87,181,76,44,Ink),20);
         seals = Fit(ui.Label(info,"",192,87,174,76,46,Green),20);
@@ -79,12 +79,12 @@ public sealed class WindPanels
         ui.Key(pausedTip,"R",-22,0,49,43,22);
         ui.Label(pausedTip,"重开",43,2,78,46,24,Muted);
         ui.Key(pausedTip,"H",117,0,49,43,22);
-        ui.Label(pausedTip,"主页",182,2,78,46,24,Muted);
+        pauseHome = ui.Label(pausedTip,"主页",182,2,78,46,24,Muted);
         finishedTip = Box(info,"Record Keys",0,-311,408,60);
         ui.Key(finishedTip,"R",-130,0,49,43,22);
         ui.Label(finishedTip,"重开",-65,2,88,46,24,Muted);
         ui.Key(finishedTip,"Esc",45,0,76,43,22);
-        ui.Label(finishedTip,"返回主页",148,2,125,46,24,Muted);
+        homeKey = ui.Label(finishedTip,"返回主页",148,2,125,46,24,Muted);
         view.SetActive(false);
     }
 
@@ -104,6 +104,7 @@ public sealed class WindPanels
         message.text = result ? (newBest ? "刷新个人纪录" : "风还在吹，再试一次吧") : string.Empty;
         message.color = newBest ? Bronze : Green;
         primaryText.text = result ? "再跑一局" : "继续跑酷";
+        if (game.Practicing) ShowExercise(game,result);
         again.gameObject.SetActive(!result);
         home.targetGraphic.rectTransform.anchoredPosition = new Vector2(result ? 0 : 131,-222);
         home.targetGraphic.rectTransform.sizeDelta = new Vector2(result ? 312 : 238,79);
@@ -113,6 +114,24 @@ public sealed class WindPanels
         view.SetActive(true);
         outfit.text = "荧  ·  "+wardrobe.Current.displayName;
         portrait.Dress(wardrobe.outfits[wardrobe.Index]);
+    }
+
+    private void ShowExercise(GameManager game,bool result)
+    {
+        var info=WindCommission.Info(game.Exercise);
+        var run=game.Journey;
+        title.text=result ? "练习小结" : "练习暂停";
+        sealLabel.text="进度";
+        seals.text=run.Score+(info.Kind==Commission.Firefly ? " m" : "/"+info.Full);
+        record.text=info.Name+"    ·    练习不影响正式成绩";
+        message.color=run.Result==Commendation.Perfect ? Bronze : Green;
+        if (result)
+            message.text=run.Result==Commendation.Perfect ? "完美达成" :
+                run.Result==Commendation.Completed ? "练习达成" : "再试试吧";
+        primaryText.text=result ? "再练一次" : "继续练习";
+        home.GetComponentInChildren<Text>().text="返回手册";
+        homeKey.text="返回手册";
+        pauseHome.text="手册";
     }
 
     private void MainAction()

@@ -192,6 +192,9 @@ public sealed class WindHud
                           metres < 31 ? (touch ? "下滑    翻滚穿过低门" : "S    翻滚穿过低门") :
                           metres < 44 ? (touch ? "点击破风    撞开障碍" : "Shift    破风撞开障碍") :
                           metres < 58 ? (touch ? "攒满 24 点    点击展翼" : "攒满 24 点    按 F 展翼") : null;
+            var game=GameManager.Instance;
+            if (game && game.Practicing)
+                line=metres<20 ? "练习    ·    "+WindCommission.Info(game.Exercise).Name : null;
             if (glider && glider.Flying) line = null;
             if (hint!=line)
             {

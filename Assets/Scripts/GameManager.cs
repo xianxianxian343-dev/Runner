@@ -18,13 +18,16 @@ public sealed class GameManager : MonoBehaviour
     public WindBlessings Blessings { get; private set; }
     public FestivalLedger Ledger { get; private set; }
     public CommissionRun Journey { get; private set; }
-    public int Seals => Coins / FestivalLedger.Rate + (Journey?.Bonus ?? 0);
+    public Commission Exercise { get; private set; }
+    public bool Practicing => Exercise!=Commission.None;
+    public int Seals => Practicing ? 0 : Coins / FestivalLedger.Rate + (Journey?.Bonus ?? 0);
     private bool leaving, settled;
 
     private void Awake()
     {
         Instance = this;
         Ledger = FestivalLedger.Load();
+        Exercise = PracticeTicket.Enter();
         Time.timeScale = 1;
         Application.targetFrameRate = 120;
         AudioListener.volume = PlayerPrefs.GetFloat(SettingsManager.VOLUME_KEY,1);
@@ -32,7 +35,7 @@ public sealed class GameManager : MonoBehaviour
         if (Player)
         {
             Blessings = Player.GetComponent<WindBlessings>();
-            Journey = new CommissionRun(Ledger,Player,transform);
+            Journey = new CommissionRun(Ledger,Player,transform,Exercise);
         }
         BestCoins = PlayerPrefs.GetInt(SettingsManager.HIGH_SCORE_KEY);
         BestMetres = PlayerPrefs.GetInt(BestDistanceKey);
@@ -47,6 +50,11 @@ public sealed class GameManager : MonoBehaviour
     private void Update()
     {
         if (leaving) return;
+        if (Practicing && !isPaused && !isGameOver && Journey.Done && Journey.Position>=90)
+        {
+            GameOver();
+            return;
+        }
         if (isGameOver || isPaused)
         {
             if (Input.GetKeyDown(KeyCode.R)) { RestartGame(); return; }
@@ -120,6 +128,11 @@ public sealed class GameManager : MonoBehaviour
         if (leaving) return;
         leaving = true;
         SaveRecords();
+        if (Practicing)
+        {
+            if (scene=="Game1") PracticeTicket.Launch(Exercise);
+            else PracticeTicket.Bookmark(Exercise);
+        }
         Time.timeScale = 1;
         SceneManager.LoadScene(scene);
     }
@@ -132,7 +145,7 @@ public sealed class GameManager : MonoBehaviour
     private void SaveRecords()
     {
         // 失败、重开、返回主页或退出程序均结束本局。即使未破纪录也结算，且只入账一次。
-        if (settled) return;
+        if (settled || Practicing) return;
         settled = true;
         Ledger.Deposit(Seals);
         if (Coins <= BestCoins && Metres <= BestMetres) return;

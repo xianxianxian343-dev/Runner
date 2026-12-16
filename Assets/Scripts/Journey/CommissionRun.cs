@@ -9,6 +9,7 @@ public sealed class CommissionRun
     public const int Reward=12, PerfectBonus=6, Discovery=6;
     public readonly CommissionSchedule Schedule;
     public CommissionRoute Route { get; private set; }
+    public bool Practice { get; }
     public bool Available { get; private set; }
     public bool Announced => Route.Kind!=Commission.None && Position>=-18;
     public int Bonus { get; private set; }
@@ -33,11 +34,12 @@ public sealed class CommissionRun
     public bool Tracking { get; private set; }
     private int resolved, success, preparedTile=int.MinValue;
 
-    public CommissionRun(FestivalLedger ledger,PlayerControlScript pilot,Transform parent)
+    public CommissionRun(FestivalLedger ledger,PlayerControlScript pilot,Transform parent,Commission exercise)
     {
         book=ledger;
         player=pilot;
-        Schedule=new CommissionSchedule(book);
+        Practice=exercise!=Commission.None;
+        Schedule=new CommissionSchedule(book,exercise);
         lights=new CommissionLights(parent);
     }
 
@@ -78,7 +80,7 @@ public sealed class CommissionRun
         if (!entered)
         {
             entered=true;
-            book.Visit(Route.Region);
+            if (!Practice) book.Visit(Route.Region);
             if (Route.Kind==Commission.Updraft) player.RideCurrent(p,Route.Start+76);
             if (Route.Kind==Commission.Crystal) player.Glider.ChargeAtLeast(RunnerGlide.RushCost);
             if (AudioManager.Instance) AudioManager.Instance.BeginCommission();
@@ -171,10 +173,13 @@ public sealed class CommissionRun
         if (Score<Route.Info.Goal || Route.Kind==Commission.Post && !Taken(3)) return;
         bool perfect=Score>=Route.Info.Perfect;
         Result=perfect ? Commendation.Perfect : Commendation.Completed;
-        FirstStamp=book.Stamp(Route.Kind)==Commendation.None;
-        book.Mark(Route.Kind,Result);
-        Earned=Reward+(perfect ? PerfectBonus : 0)+(FirstStamp ? Discovery : 0);
-        Bonus+=Earned;
+        if (!Practice)
+        {
+            FirstStamp=book.Stamp(Route.Kind)==Commendation.None;
+            book.Mark(Route.Kind,Result);
+            Earned=Reward+(perfect ? PerfectBonus : 0)+(FirstStamp ? Discovery : 0);
+            Bonus+=Earned;
+        }
         Completions++;
         if (perfect) PerfectCount++;
         if (AudioManager.Instance) AudioManager.Instance.CompleteCommission(perfect);

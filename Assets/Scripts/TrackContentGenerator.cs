@@ -137,6 +137,14 @@ public partial class TrackContentGenerator : MonoBehaviour
             score.Rejoin(0);
         }
         int part=segmentNumber;
+        var game=GameManager.Instance;
+        if (game && game.Practicing)
+        {
+            segmentNumber++;
+            if (isFirstTrack) Trail(coins,spawnedBuffer,0,6,30,12);
+            else PlaceCommission(part,props,coins,spawnedBuffer);
+            return;
+        }
         var prop=blessings!=null && blessings.Length>0 ? NextBlessing() : null;
         segmentNumber++;
         if (prop) SpawnFromPool(prop.gameObject,coins,

@@ -80,6 +80,13 @@ public sealed class TrackManager : MonoBehaviour
             itinerary.TrueForAll(u=>(u.endPoint.position-Vector3.forward*CommissionRoute.Tile).sqrMagnitude<.001f))
             GameManager.Instance.Journey?.Enable();
         ArrangeLap(true);
+        var game=GameManager.Instance;
+        if (game && game.Practicing && game.Journey.Available)
+        {
+            // 练习不瞬移角色。从该地区的准备段开始，再依次铺两段委托和减速路面。
+            int district=((int)game.Exercise-1)/CommissionRoute.RegionKinds;
+            next=district==0 ? 1 : district==1 ? forestStart : ruinsStart;
+        }
         for (int i=0; i<capacity; i++) LayTrack(i==0);
         FollowPlayer();
     }
