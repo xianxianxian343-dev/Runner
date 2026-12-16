@@ -47,12 +47,14 @@ public sealed class PlayerControlScript : MonoBehaviour
 
     public bool Rolling { get; private set; }
     public bool Diving { get; private set; }
+    public Vector3 LastDivePoint { get; private set; } = Vector3.back*100;
 
     public int Lane { get; private set; }
     public bool Grounded { get; private set; } = true;
     // 破风加速与原里程加速共用空间尺度，跳跃、换道的落点不会被额外速度拉长。
     public float Pace => Mathf.SmoothStep(1,topPace,Mathf.InverseLerp(80,fullSpeedMetres,Distance))
-                         * (Glider && Glider.Rushing ? 1.34f : 1f);
+                         * (Glider && Glider.Rushing ? 1.34f : 1f+.32f*Tailwind);
+    public float Tailwind => GameManager.Instance ? GameManager.Instance.Journey?.Draft ?? 0 : 0;
     public float Speed => speedMove * .5f * Pace;
     public float Distance => driver ? Mathf.Max(0, driver.position.z - startZ) : 0;
     public float VerticalSpeed => verticalSpeed;
@@ -232,7 +234,12 @@ public sealed class PlayerControlScript : MonoBehaviour
         if (floor && hit.normal.y > .55f && (Grounded || (verticalSpeed <= 0 && p.y + dy <= hit.point.y + .015f)))
         {
             if (Glider) Glider.TouchDown();
-            if (Diving) BeginRoll();
+            if (Diving)
+            {
+                // 只在空中速降真正触地时记录。普通滚动以及在法阵上方掠过都不算命中。
+                LastDivePoint = new Vector3(p.x,hit.point.y,p.z);
+                BeginRoll();
+            }
             else if (!Grounded) landTime = .16f;
             p.y = hit.point.y;
             Grounded = true;

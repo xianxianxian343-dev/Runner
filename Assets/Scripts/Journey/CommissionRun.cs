@@ -27,6 +27,9 @@ public sealed class CommissionRun
     private readonly CommissionLights lights;
     private bool entered;
     private float tracked;
+    private bool refilled;
+    public int Combo { get; private set; }
+    public float Draft => Route.Kind==Commission.Gates ? Combo*.25f*Mathf.SmoothStep(1,0,(Position-72)/13) : 0;
     public bool Tracking { get; private set; }
     private int resolved, success, preparedTile=int.MinValue;
 
@@ -54,6 +57,8 @@ public sealed class CommissionRun
         Result=Commendation.None;
         FirstStamp=entered=Done=Tracking=false;
         tracked=0;
+        refilled=false;
+        Combo=0;
         FeedbackAt=-20;
     }
 
@@ -75,9 +80,15 @@ public sealed class CommissionRun
             entered=true;
             book.Visit(Route.Region);
             if (Route.Kind==Commission.Updraft) player.RideCurrent(p,Route.Start+76);
+            if (Route.Kind==Commission.Crystal) player.Glider.ChargeAtLeast(RunnerGlide.RushCost);
             if (AudioManager.Instance) AudioManager.Instance.BeginCommission();
         }
 
+        if (Route.Kind==Commission.Crystal && Position>=39 && !refilled)
+        {
+            refilled=true;
+            player.Glider.ChargeAtLeast(RunnerGlide.RushCost);
+        }
         if (Route.Kind==Commission.Firefly)
         {
             Follow(p,previous);
@@ -88,8 +99,22 @@ public sealed class CommissionRun
         {
             if (Passed(i)) continue;
             float offset=Position-Route.Depth(i);
+            if (Route.Kind==Commission.Descent)
+            {
+                if (offset < -3.45f) break;
+                var point=player.LastDivePoint;
+                float dz=point.z-Route.Start-Route.Depth(i);
+                if (dz>=-3.45f && dz<=2.7f && Mathf.Abs(point.x-Route.Lane(i)*Width)<=1.04f) Hit(i);
+                else if (offset>2.7f) resolved |= 1<<i;
+                continue;
+            }
             if (offset < -1.2f) break;
-            if (offset>1.4f) { resolved |= 1<<i; continue; }
+            if (offset>1.4f)
+            {
+                resolved |= 1<<i;
+                Combo=0;
+                continue;
+            }
             if (Mathf.Abs(p.x-Route.Lane(i)*Width)>.87f || !PoseFits(i,p.y)) continue;
             Hit(i);
         }
@@ -120,6 +145,7 @@ public sealed class CommissionRun
         bool flying=player.Glider && player.Glider.Flying;
         switch (Route.Kind)
         {
+            case Commission.Crystal: return player.Glider && player.Glider.Rushing && y<1.88f;
             case Commission.Updraft: return flying && y>=1.96f;
             case Commission.Chimes:
                 return Route.Upper(i) ? !flying && y>.65f : player.Rolling;
@@ -133,6 +159,7 @@ public sealed class CommissionRun
         success |= flag;
         resolved |= flag;
         ++Score;
+        if (Route.Kind==Commission.Gates) ++Combo;
         FeedbackAt=Time.time;
         lights.Burst(Route,index,Width);
         if (AudioManager.Instance) AudioManager.Instance.Stamp();

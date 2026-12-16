@@ -90,6 +90,7 @@ public sealed partial class CommissionLights
     private static float Height(CommissionRoute route,int i)
     {
         if (route.Kind==Commission.Updraft) return 3.48f;
+        if (route.Kind==Commission.Descent) return .16f;
         if (route.Kind==Commission.Chimes) return route.Upper(i) ? 2.04f : .49f;
         return 1.25f;
     }
@@ -178,8 +179,12 @@ public sealed partial class CommissionLights
             Vector3 p=new Vector3(route.Lane(i)*run.Width,Height(route,i),route.Start+route.Depth(i));
             if (route.Kind==Commission.Updraft) Hoop(p,alpha);
             else if (route.Kind==Commission.Blossom) FlowerBed(run,i,p,alpha);
+            else if (route.Kind==Commission.Crystal) Shard(p,alpha);
+            else if (route.Kind==Commission.Descent) Seal(p,alpha);
+            else if (route.Kind==Commission.Gates) Gateway(route,i,p,delta,alpha);
             else Medal(route,i,p,alpha);
         }
+        if (route.Kind==Commission.Crystal) Splinters();
         Scatter();
         if (positions.Count==0) { view.enabled=false; return; }
         mesh.Clear();

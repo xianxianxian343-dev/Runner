@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>按地区顺序固定编号。扩充时给旧印章保留原有位次，避免改变收藏记录。</summary>
-public enum Commission { None, Post, Chimes, Caravan, Updraft, Firefly, Blossom }
+public enum Commission { None, Post, Chimes, Caravan, Updraft, Firefly, Blossom, Crystal, Descent, Gates }
 public enum Commendation { None, Completed, Perfect }
 
 /// <summary>同一份委托定义用于物件排布、判定、场景标志和旅行手册。</summary>
@@ -38,7 +38,13 @@ public readonly struct WindCommission
         new WindCommission(Commission.Firefly,FestivalArt.Firefly,"萤灯引路","沿光带追随萤灯，累计 36 米",
             "跟随发光的萤灯，在光带上奔跑。\n偏离光带会暂停累积，回来可继续。\n全长 60 米，跟上 51 米即为完美。",36,60,51),
         new WindCommission(Commission.Blossom,FestivalArt.Blossom,"白花迷径","避开紫蝶，摘取三朵白花",
-            "每一排都藏着一朵白花。\n留意花瓣与蝶翼的形状，沿花径换道。\n四朵中采到三朵即可。")
+            "每一排都藏着一朵白花。\n留意花瓣与蝶翼的形状，沿花径换道。\n四朵中采到三朵即可。"),
+        new WindCommission(Commission.Crystal,FestivalArt.Crystal,"碎晶突围","破风撞碎水晶，每组补能至 12",
+            "水晶分两组，每组前补足一次破风。\n按破风冲过第一颗，再换道撞第二颗。\n击碎三颗就能完成，错过不会受伤。"),
+        new WindCommission(Commission.Descent,FestivalArt.Fall,"坠星封印","沿星币起跳，再速降踩中法阵",
+            "跟随弧形星币跳起，在空中速降。\n脚落在法阵内才能点亮封印。\n单纯翻滚无效，点亮三座即可。"),
+        new WindCommission(Commission.Gates,FestivalArt.Gate,"逐风回廊","沿箭头穿过移动的门，连续加速",
+            "留意石门前的箭头，判断最终位置。\n从门内穿过，连续命中会叠加顺风。\n穿过三座门即可，漏过则失去加速。")
     };
 
     public static WindCommission Info(Commission kind) => kind==Commission.None ? default : Book[(int)kind-1];
@@ -64,7 +70,11 @@ public readonly struct CommissionRoute
         Side=side;
     }
 
-    public float Depth(int i) => 10+20*i;
+    public float Depth(int i)
+    {
+        if (Kind==Commission.Crystal) return 11+(i/2)*40+(i%2)*12;
+        return (Kind==Commission.Descent ? 12 : 10)+20*i;
+    }
 
     // 跑道的道号用 -1、0、1 表示。返回真实车道，不通过吸币效果或预判的输入代替脚下位置。
     public int Lane(int i)
@@ -75,6 +85,9 @@ public readonly struct CommissionRoute
             case Commission.Chimes: return i<2 ? 0 : Side;
             case Commission.Caravan:
             case Commission.Blossom: return i==0 ? -Side : i==2 ? Side : 0;
+            case Commission.Descent: return i<2 ? 0 : Side;
+            case Commission.Gates: return i==0 ? Side : i==2 ? -Side : 0;
+            case Commission.Crystal:
             case Commission.Updraft: return i==1 ? Side : i==3 ? -Side : 0;
             default: return 0;
         }

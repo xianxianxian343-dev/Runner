@@ -13,6 +13,7 @@ public sealed class CommissionRibbon
     private readonly WindMark[] ticks=new WindMark[4];
     private int last=-1, score=-1;
     private bool done;
+    private readonly bool touch=Input.touchSupported && Application.isMobilePlatform;
 
     public CommissionRibbon(WindUI ui,RectTransform root)
     {
@@ -75,13 +76,7 @@ public sealed class CommissionRibbon
             Color tint=run.Taken(i) ? Gold : run.Passed(i) ? new Color32(205,134,128,255) : Alpha(Cream,.42f);
             if (ticks[i].color!=tint) ticks[i].color=tint;
         }
-        if (route.Kind==Commission.Firefly && !run.Done && p>=10 && p<70)
-        {
-            hint.text=!run.Tracking ? "左右换道，回到光带上" :
-                score<route.Info.Goal ? "紧跟萤灯    ·    累计 36 米" :
-                score<route.Info.Perfect ? "已经跟上    ·    满 51 米可获完美" : "完美跟随    ·    继续前进";
-            hint.color=run.Tracking ? Jade : Gold;
-        }
+        if (!run.Done) Cue(run,route,p);
         if (run.Done && !done)
         {
             done=true;
@@ -100,5 +95,59 @@ public sealed class CommissionRibbon
             }
         }
         return true;
+    }
+
+    private static readonly string[] Gust =
+    {
+        "沿箭头穿过石门，连续加速", "顺风  +8%    ·    继续穿门加速", "顺风  +16%    ·    继续穿门加速",
+        "顺风  +24%    ·    继续穿门加速", "顺风  +32%    ·    风门全开"
+    };
+
+    // 远处先讲目标，临近动作窗口再提醒操作。优先提示空中玩家如何回到地面。
+    private void Cue(CommissionRun run,CommissionRoute route,float p)
+    {
+        var player=GameManager.Instance.Player;
+        var runner=player.Glider;
+        string cue=route.Info.Hint;
+        Color ink=Jade;
+        if (route.Kind!=Commission.Updraft && runner && runner.Flying)
+            cue=touch ? "下滑收翼，回到地面参与" : "按 S 收翼，回到地面参与";
+        else switch (route.Kind)
+        {
+            case Commission.Post:
+                if (p>=51.5f && !run.Passed(3) && score>=2) cue="经过红邮筒，送出信件";
+                break;
+            case Commission.Firefly:
+                if (p<10) break;
+                cue=!run.Tracking && p<70 ? "左右换道，回到光带上" :
+                     score<route.Info.Goal ? "紧跟萤灯    ·    累计 36 米" :
+                     score<route.Info.Perfect ? "已经跟上    ·    满 51 米可获完美" : "完美跟随    ·    继续前进";
+                if (!run.Tracking && p<70) ink=Gold;
+                break;
+            case Commission.Descent:
+                cue=touch ? "沿星币上滑起跳，下滑速降" : "空格起跳，空中按 S 速降";
+                for(int i=0;i<4;i++)
+                {
+                    float distance=route.Depth(i)-p;
+                    if (run.Passed(i) || distance<-.8f || distance>9.5f) continue;
+                    if (!player.Grounded && !player.Diving)
+                    {
+                        cue=touch ? "下滑速降    ·    点亮封印" : "按 S 速降    ·    点亮封印";
+                        ink=Gold;
+                    }
+                    else if (player.Grounded && distance>4)
+                        cue=touch ? "现在上滑跳起" : "空格    ·    现在跳起";
+                }
+                break;
+            case Commission.Gates:
+                cue=Gust[run.Combo];
+                break;
+            case Commission.Crystal:
+                cue=runner.Rushing ? "左右换道，撞碎水晶" : p<0 || p>28 && p<39 ?
+                    "每组前补足破风能量" : touch ? "点按破风，撞碎水晶" : "按 Shift 破风，撞碎水晶";
+                break;
+        }
+        hint.text=cue;
+        if (hint.color!=ink) hint.color=ink;
     }
 }

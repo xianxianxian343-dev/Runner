@@ -51,6 +51,25 @@ public partial class TrackContentGenerator
                     // 旁路没有路障。未能跟上节拍也可以离开主线。
                     Trail(coins,items,-route.Side,z-1,z+1,2);
                     break;
+                case Commission.Crystal:
+                    // 两颗晶体间隔 12 米，提前破风也有时间横移；晶体自身绝不阻断前路。
+                    MedalTrail(coins,items,lane,z);
+                    if (j==1) Trail(coins,items,0,31,36,4);
+                    break;
+                case Commission.Descent:
+                    // 星币弧线升到半空后戛然而止，落点交给玩家主动速降。
+                    for (int k=0;k<4;k++)
+                    {
+                        float u=k/3f;
+                        var point=new Vector3(anchor.x,.81f+1.44f*u*(2-u),z-7.3f+3.9f*u);
+                        SpawnFromPool(coinPrefab,coins,point,items);
+                    }
+                    Trail(coins,items,lane,z+3.8f,z+6.3f,3);
+                    break;
+                case Commission.Gates:
+                    MedalTrail(coins,items,lane,z);
+                    Trail(coins,items,lane,z+6.6f,z+8.15f,2);
+                    break;
                 case Commission.Caravan:
                     // 车只在离玩家 16 米时起步。会车位置随速度轻微偏移，但绝不封死葡萄所在车道。
                     var cart=SpawnFromPool(movingCarriagePrefab,props,

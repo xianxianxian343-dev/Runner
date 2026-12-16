@@ -192,7 +192,7 @@ public sealed class RunnerGlide : MonoBehaviour
     public void Pose(Quaternion bank,float dt)
     {
         RushStrength=Mathf.MoveTowards(RushStrength,Rushing ? 1 : 0,dt*6.4f);
-        wake.Tick(RushStrength,dt);
+        wake.Tick(Mathf.Max(RushStrength,pilot.Tailwind*.85f),dt);
         openness = Mathf.MoveTowards(openness,Flying ? 1 : 0,dt*(Flying ? 4.2f : 6.2f));
         if (openness>0) wings.Pose(Mathf.SmoothStep(0,1,openness),AnimationPhase,bank);
         else if (wings.gameObject.activeSelf) wings.gameObject.SetActive(false);

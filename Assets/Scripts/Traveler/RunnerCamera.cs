@@ -18,12 +18,14 @@ public sealed class RunnerCamera : MonoBehaviour
     private float x, y;
     private Camera lens;
     private RunnerGlide glider;
+    private PlayerControlScript player;
     private float flying, originalFov;
 
     private void Start()
     {
         lens = GetComponent<Camera>();
         glider = target.GetComponent<RunnerGlide>();
+        player = target.GetComponent<PlayerControlScript>();
         originalFov=lens.fieldOfView;
         center = x = target.position.x;
         trackY = y = target.position.y;
@@ -39,7 +41,7 @@ public sealed class RunnerCamera : MonoBehaviour
     {
         Vector3 p = target.position;
         // 短促拉开视场增强加速感，保持路面中央清晰稳定。
-        float fov=originalFov+(glider ? 4.6f*glider.RushStrength : 0);
+        float fov=originalFov+Mathf.Max(glider ? 4.6f*glider.RushStrength : 0, player ? 3.4f*player.Tailwind : 0);
         if (!Mathf.Approximately(lens.fieldOfView,fov)) lens.fieldOfView=fov;
         x = Mathf.Lerp(x, Mathf.Lerp(center, p.x, followLane), blend);
         // 展翼时抬升并拉远，保持翼尖、星币路线和落点都在取景框内。
