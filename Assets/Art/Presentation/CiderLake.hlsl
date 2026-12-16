@@ -6,21 +6,27 @@
 #if defined(WIND_SHARED_SKY)
     TEXTURE2D(_WindHorizon);
     SAMPLER(sampler_WindHorizon);
-    #define SKY_AT(uv) SAMPLE_TEXTURE2D_LOD(_WindHorizon,sampler_WindHorizon,uv,0).rgb
+    #define SKY_AT(uv) SAMPLE_TEXTURE2D_LOD(_WindHorizon,sampler_WindHorizon,uv,.51).rgb
 #else
     TEXTURE2D(_MainTex);
     SAMPLER(sampler_MainTex);
-    #define SKY_AT(uv) SAMPLE_TEXTURE2D_LOD(_MainTex,sampler_MainTex,uv,0).rgb
+    #define SKY_AT(uv) SAMPLE_TEXTURE2D_LOD(_MainTex,sampler_MainTex,uv,.51).rgb
 #endif
 
+// 横向约 180 度的远山手稿。地平线在画布第 120 行，两岸倒影绕第 84 行
+// 折回同一幅画。角度投影避免边道靠近画面两端时山谷和树线被横向拉伸。
 half3 Ridge(float3 ray)
 {
-    float v = .395 + ray.y * .75;
-    // 低于原画里的水线时让纹理折返，再用细小横波打断长反光。
-    float shimmer = saturate((.324-v)*27);
-    float2 uv = float2(.728 + ray.x*.313 + shimmer*.004*sin(ray.y*367 + _Time.y*.8),
-                       min(.62,max(v,.31 + min(.037,(.31-v)*.44))));
-    return SKY_AT(uv);
+    float y=ray.y;
+    float water=smoothstep(.015,.022,-y);
+    float bend=.31*sin(367*y+_Time.y*.74)+.69*sin(649*y-_Time.y*.92);
+    float u=.5+atan2(ray.x,max(.001,ray.z))*.318309886;
+    y=lerp(y,-.031-y*.84,water);
+    float gust=smoothstep(.166,.252,y)*.009*sin(_Time.y*.047);
+    float2 uv=float2(u+gust+water*.0024*bend,saturate(.1171875+2.34375*y));
+    half3 sky=SKY_AT(uv);
+    sky=lerp(sky,half3(.021,.213,.645),smoothstep(.341,.527,y));
+    return lerp(sky,half3(.039,.467,.704),water*.43);
 }
 
 half3 CiderLake(float3 ray,half3 pigment,half3 shore)
@@ -54,12 +60,8 @@ half3 HorizonFade(float3 ray,half3 view)
 half3 DistantHills(float3 ray,half3 waterColor)
 {
     float y=ray.y;
-    float2 skyUV=float2(.603+ray.x*.36+.022*sin(_Time.y*.076),min(.997,.737+y*.93));
-    half3 clouds=SKY_AT(skyUV);
     half3 ridge=Ridge(ray);
-    half3 air=lerp(ridge,clouds,smoothstep(.092,.155,y));
-    air=lerp(air,unity_FogColor.rgb,.26*(1-smoothstep(.015,.11,abs(y))));
-    air=lerp(air,half3(.01,.26,.773),smoothstep(.25,.6,y));
+    half3 air=lerp(ridge,unity_FogColor.rgb,.112*(1-smoothstep(.015,.068,abs(y))));
     half3 lake=CiderLake(ray,waterColor,ridge);
     return HorizonFade(ray,lerp(lake,air,smoothstep(-.068,-.031,y)));
 }
