@@ -12,33 +12,48 @@ public sealed class TreasurePickup : MonoBehaviour
 
     private Transform collector;
     private Vector3 start;
-    private float flight, duration;
+    private Rigidbody body;
+    private float duration;
+    private double attractedAt;
 
     private void OnEnable()
     {
         collector = null;
+        body = null;
         art.localPosition = Vector3.zero;
     }
 
-    public void Attract(Transform destination)
+    public void Attract(Transform destination,Rigidbody driver=null)
     {
         if (collector || !IsCoin) return;
         collector = destination;
-        flight = 0;
+        body = driver;
         start = art.position;
-        duration = Mathf.Clamp(Vector3.Distance(start,destination.position) * .052f,.08f,.26f);
+        attractedAt = Time.fixedTimeAsDouble;
+        // 只用静态锚点和物理位置决定到达时间。显示节点的悬浮和相机帧率不参与计分。
+        duration = Mathf.Clamp(Vector3.Distance(transform.position,Target)*.052f,.08f,.26f);
+    }
+
+    private Vector3 Target => body ? body.position : collector.position;
+
+    private void FixedUpdate()
+    {
+        if (!collector || Time.fixedTimeAsDouble-attractedAt+1e-6<duration) return;
+        var game=GameManager.Instance;
+        if (!game || game.isPaused || game.isGameOver || game.Trial?.Finished==true) return;
+        // 主角如果已直接捡到，整枚星币已停用，不会再次进入这里。
+        Vector3 point=Target+Vector3.up*.76f;
+        gameObject.SetActive(false);
+        game.AddCoin(point);
     }
 
     private void Fly()
     {
-        // 只移动显示节点，静态触发器和对象池的锚点仍留在原位置。
-        flight = Mathf.Min(1,flight + Time.deltaTime / duration);
-        Vector3 destination = collector.position + .76f * Vector3.up;
-        art.position = Vector3.Lerp(start,destination,flight*flight)
-                     + Vector3.up * (Mathf.Sin(flight * Mathf.PI)*.31f);
-        if (flight < 1) return;
-        gameObject.SetActive(false);
-        GameManager.Instance.AddCoin(destination);
+        // 只插值外观，静态触发器和对象池的锚点仍留在原位置。
+        float flight=Mathf.Clamp01((float)(Time.timeAsDouble-attractedAt)/duration);
+        Vector3 destination=collector.position+Vector3.up*.76f;
+        art.position=Vector3.Lerp(start,destination,flight*flight)
+                    +Vector3.up*(Mathf.Sin(flight*Mathf.PI)*.31f);
     }
 
     private void Update()

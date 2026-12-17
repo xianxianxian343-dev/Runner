@@ -9,6 +9,7 @@ public sealed class WindBlessings : MonoBehaviour
     [Min(1)] public float windSeconds = 8f;
     [Min(.5f)] public float windRadius = 5.6f;
     private readonly Collider[] coins = new Collider[64];
+    private Rigidbody runner;
 
     [Header("双倍星辉")]
     [Min(1f)] public float twinSeconds = 10f;
@@ -31,6 +32,7 @@ public sealed class WindBlessings : MonoBehaviour
 
     private void Awake()
     {
+        runner=GetComponent<Rigidbody>();
         block = new MaterialPropertyBlock();
         if (ward) ward.enabled = false;
     }
@@ -73,13 +75,13 @@ public sealed class WindBlessings : MonoBehaviour
         {
             WindRemaining = Mathf.Max(0, WindRemaining - Time.fixedDeltaTime);
             // 跑道对象池的星币共享标签。只扫描近身范围，避免吸走道具和障碍。
-            int count = Physics.OverlapSphereNonAlloc(transform.position + Vector3.up*.75f,
+            int count = Physics.OverlapSphereNonAlloc((runner ? runner.position : transform.position) + Vector3.up*.75f,
                 windRadius, coins, ~0, QueryTriggerInteraction.Collide);
             for(int i=0;i<count;i++)
             {
                 Collider coin = coins[i];
                 if (coin.CompareTag("Coin") && coin.TryGetComponent(out TreasurePickup pickup))
-                    pickup.Attract(transform);
+                    pickup.Attract(transform,runner);
             }
         }
     }
