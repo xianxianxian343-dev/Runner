@@ -21,7 +21,7 @@ public sealed class GameManager : MonoBehaviour
     public Commission Exercise { get; private set; }
     public TimeTrialRun Trial { get; private set; }
     public bool Practicing => Exercise!=Commission.None;
-    public int Seals => Trial!=null ? Trial.Award : Practicing ? 0 : Coins / FestivalLedger.Rate + (Journey?.Bonus ?? 0);
+    public int Seals => Trial!=null ? Trial.Award : Practicing ? 0 : Coins / FestivalLedger.Rate + (Journey?.SecuredBonus ?? 0);
     private bool leaving, settled;
     private int panelChanged=-1;
 
@@ -180,8 +180,10 @@ public sealed class GameManager : MonoBehaviour
     private void SaveRecords()
     {
         // 失败、重开、返回主页或退出程序均结束本局。即使未破纪录也结算，且只入账一次。
-        if (settled || Practicing) return;
+        if (settled) return;
         settled = true;
+        Journey?.SettleOnExit();
+        if (Practicing) return;
         if (Trial!=null)
         {
             Trial.Settle(Ledger);

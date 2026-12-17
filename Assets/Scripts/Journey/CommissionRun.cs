@@ -16,6 +16,8 @@ public sealed class CommissionRun
     public bool Available { get; private set; }
     public bool Announced => Route.Kind!=Commission.None && Position>=-18;
     public int Bonus { get; private set; }
+    // 暂停只预览离场时的保底所得，继续游戏还能把普通完成提升为完美。
+    public int SecuredBonus => Bonus + (Adventure && !Done ? Payment(Grade()) : 0);
     public int Completions { get; private set; }
     public int PerfectCount { get; private set; }
     public int Earned { get; private set; }
@@ -207,22 +209,45 @@ public sealed class CommissionRun
         if (AudioManager.Instance) AudioManager.Instance.Stamp();
     }
 
-    private void Finish()
+    private Commendation Grade()
     {
+        // 送信的前三个目标可以拿满，但没有经过邮筒之前仍不能结算。
+        if (!entered || Score<Route.Info.Goal || (Route.Kind==Commission.Post && !Taken(3)))
+            return Commendation.None;
+        return Score>=Route.Info.Perfect ? Commendation.Perfect : Commendation.Completed;
+    }
+
+    private int Payment(Commendation grade)
+    {
+        if (grade==Commendation.None) return 0;
+        int discovery=book.Stamp(Route.Kind)==Commendation.None ? Discovery : 0;
+        return Reward+(grade==Commendation.Perfect ? PerfectBonus : 0)+discovery+(Gifts?.Bonus ?? 0);
+    }
+
+    // 在计分线前撞停、重开或返回时，已经满足条件的任务仍算完成。
+    // 不叠播完成音，避免盖住撞击或切场提示。暂停本身不结束委托。
+    public void SettleOnExit()
+    {
+        if (entered && !Done && Trial==null && Grade()!=Commendation.None) Finish(false);
+    }
+
+    private void Finish(bool sound=true)
+    {
+        if (Done) return;
         Done=true;
-        if (Score<Route.Info.Goal || Route.Kind==Commission.Post && !Taken(3)) return;
-        bool perfect=Score>=Route.Info.Perfect;
-        Result=perfect ? Commendation.Perfect : Commendation.Completed;
+        Result=Grade();
+        if (Result==Commendation.None) return;
+        bool perfect=Result==Commendation.Perfect;
         if (Adventure)
         {
             FirstStamp=book.Stamp(Route.Kind)==Commendation.None;
+            Earned=Payment(Result);
             book.Mark(Route.Kind,Result);
             if (FirstStamp && book.Owns(WindItem.Laureate)) UnlockedLaureate=true;
-            Earned=Reward+(perfect ? PerfectBonus : 0)+(FirstStamp ? Discovery : 0)+(Gifts?.Bonus ?? 0);
             Bonus+=Earned;
         }
         Completions++;
         if (perfect) PerfectCount++;
-        if (AudioManager.Instance) AudioManager.Instance.CompleteCommission(perfect);
+        if (sound && AudioManager.Instance) AudioManager.Instance.CompleteCommission(perfect);
     }
 }
