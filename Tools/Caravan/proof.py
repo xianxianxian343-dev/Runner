@@ -1,6 +1,7 @@
 """FBX 写完后用 Blender 原生导入器回读，检查交付件而非只检查建模中的场景。"""
 import bpy
 import numpy as np
+from atelier import ICON
 
 
 def wheel_clearance(body, front, rear):
@@ -24,6 +25,28 @@ def wheel_clearance(body, front, rear):
         gap=min(gap,float(np.hypot(lateral,np.maximum(distance-.42,0)).min()))
     assert gap>.0199,'车轮旋转会进入护板范围'
     return round(gap*1000,2)
+
+
+def check_arrows(mesh,key,local):
+    """按 Unity 使用的局部轴回读动作纹样。即使挡住每道中央 78 厘米，两端仍能独立判读。"""
+    uv=mesh.uv_layers['Pigment'].data
+    points=local[[loop.vertex_index for loop in mesh.loops if abs(uv[loop.index].uv.x-ICON)<.01]]
+    sign=-1 if key=='OverheadBeam' else 1
+    for lane in ((-1,1) if key=='WideLowBarrier' else (0,)):
+        offset=points[:,0]-lane
+        main=points[np.abs(offset)<.30]
+        assert len(main) and np.ptp(main[:,0])>.35,key+' 中央徽章缺少主羽纹'
+        for side in (-1,1):
+            dx=offset*side
+            arrow=points[(dx>.30)&(dx<.89)]
+            assert len(arrow) and np.min((arrow[:,0]-lane)*side)>.39,key+' 侧牌靠近星币'
+            assert np.ptp(arrow[:,0])>.29 and np.ptp(arrow[:,1])>.34,key+' 侧牌投影过小'
+            # 顺着动作方向看，双羽中心的两个尖角都应比收尾明显突出。
+            center=(arrow[:,0].max()+arrow[:,0].min())*.5
+            tip=np.abs(arrow[:,0]-center)<.001
+            middle=sign*arrow[tip,1]
+            edge=sign*arrow[~tip,1]
+            assert middle.min()>edge.min()+.09 and middle.max()>edge.max()+.09,key+' 侧牌箭头反向'
 
 
 def read_back(path,report):
@@ -52,6 +75,8 @@ def read_back(path,report):
         root=objects[label]
         assert not root.parent and np.allclose(root.location,(0,0,0))
         local=np.asarray([v.co[:] for v in root.data.vertices])
+        if key in ('LowBarricade','WideLowBarrier','HayBale','OverheadBeam'):
+            check_arrows(root.data,key,local)
         if key=='MovingCarriage':
             stats['wheel_clearance_mm']=wheel_clearance(root,objects['Wheels_Front'],objects['Wheels_Rear'])
         if key=='WoodenRamp':

@@ -39,10 +39,25 @@ def crest(m,point,r,action):
             m.fastener((s*.94,-.111,0),.048)
 
 
-def caution(m,x,y,z,w,h,color,mirror=1):
-    """整块涂色斜纹，外缘与警示板对齐，不伸到边框之外。"""
-    coords=((-1,-1),(.05,-1),(1,1),(-.05,1))
-    m.carving([(x+a*w*.5*mirror,y,z+b*h*.5)for a,b in coords],Y*.024,color,ENAMEL)
+def flank(m,center,width,height,action):
+    """星币遮住中央徽章时，玩家仍能从两端判读动作。"""
+    x,y,z=center
+    up=action==JUMP
+    direction=1 if up else -1
+    edge,field,light,tint=(GRAIN,'502323','fffadc','ffb837') if up else (SKY,'10264d','e3ffff','63d9ff')
+    def layer(shape,back,thick,color,finish,ratio=1):
+        # 上下翻转标牌、包边与双羽，让玩家在弱光中也能凭轮廓区分动作。
+        m.carving([(x+width*.5*u*ratio,y+back,z+direction*height*.5*v*ratio)
+                   for u,v in shape],Y*thick,color,finish)
+    silhouette=((-1,-.82),(-1,.508),(0,1),(1,.508),(1,-.82),(.81,-1),(-.81,-1))
+    # 外沿接合横梁，釉面和铜圈各自错开，不在同一平面重叠。
+    layer(silhouette,.033,.056,INK,IRON)
+    layer(silhouette,.023,.017,edge,ENAMEL,.948)
+    layer(silhouette,.013,.017,field,ENAMEL,.878)
+    # 上下两笔都要能独立表达方向，主笔较亮，辅笔保留原有动作配色。
+    for v,c in ((.731,light),(.075,tint)):
+        layer(((-.768,v-.756),(-.768,v-.424),(0,v),(.768,v-.424),
+               (.768,v-.756),(0,v-.357)),0,.019,c,ICON)
 
 
 def barricade(wide=False):
@@ -67,15 +82,13 @@ def barricade(wide=False):
         m.board((0,-.143,z),(r*2-.085,.048,h-.032),HONEY if z<.4 else GRAIN,OAK_X,.021)
         if z>.4:
             m.board((0,-.166,z),(r*2-.153,.029,.225),'943f26',ENAMEL,.018)
-            for sign in (-1,1):
-                for i in range(5 if wide else 2):
-                    x=(.244+i*(.323 if wide else .224))*sign
-                    caution(m,x,-.192,z,.261 if wide else .205,.216,IVORY,sign)
         for s in (-1,1):
             x=(r-.092)*s
             m.board((x,-.162,z),(.136,.067,h+.007),IRON_DARK,IRON,.022)
-            for dz in ((0,) if z<.4 else (-.087,.087)):
-                m.fastener((x,-.197,z+dz),.029)
+    # 两道矮栏的每一道都独立保留左右箭头，换道途中至少能看见一侧。
+    for lane in ((-1,1) if wide else (0,)):
+        for s in (-1,1):
+            flank(m,(lane+s*.569,-.244,.495),.424,.590,JUMP)
     if wide:
         for s in (-1,1):
             x=s
@@ -110,18 +123,9 @@ def overhead():
     m.board((0,-.152,1.279),(1.668,.174,.058),LIGHT,BRASS,.026)
     m.board((0,-.11,2.212),(1.733,.363,.139),BLUE,ENAMEL,.059)
     m.board((0,-.129,2.287),(1.713,.303,.055),GOLD,BRASS,.018)
-    # 钴蓝帘面上重复朝下的羽片；最下方的浅色包边不额外侵入净空。
+    # 向下的羽片保留在上梁范围内，翻滚净高仍由原浅色包边控制。
     for s in (-1,1):
-        for i in range(3):
-            z=2.031-i*.236
-            x=.544*s
-            c=ICE if i!=1 else SKY
-            m.carving([(x+s*a,-.219,z+b) for a,b in
-                     ((-.161,.087),(.146,.129),(.176,.007),(-.089,-.114))],
-                     Y*.032,c,ENAMEL)
-        x=.737*s
-        m.board((x,-.202,1.733),(.098,.053,.863),STEEL,IRON,.018)
-        for z in (1.383,2.048):m.fastener((x,-.232,z),.032)
+        flank(m,(s*.664,-.282,1.726),.389,.793,ROLL)
     crest(m,(0,-.192,1.717),.431,ROLL)
     # 短篷向后收回。七块釉瓦交错压低，板缝不会落在同一个平面内。
     for i in range(7):
