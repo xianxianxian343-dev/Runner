@@ -71,6 +71,7 @@ public sealed class WindHud
     private readonly RunnerGlide glider;
     private readonly FlightGauge flightGauge;
     private readonly CommissionRibbon assignment;
+    private readonly GiftRibbon gifts;
     private readonly CanvasGroup flash, arrival;
     private readonly PlayerControlScript player;
     private readonly WindBlessings effects;
@@ -115,6 +116,7 @@ public sealed class WindHud
         twins = new Status(ui,scoreGroup,WindPrint.Twins,"双倍星辉",Lilac);
 
         assignment = new CommissionRibbon(ui,root);
+        gifts = new GiftRibbon(ui,root,scoreGroup);
         bottom = Box(root,"Tip",0,61,575,78,.5f,0);
         guidePlate = Print(bottom,WindPrint.Notice,0,0,503,66);
         guidePlate.name = "Guide";
@@ -193,13 +195,14 @@ public sealed class WindHud
                 guide.text = hint = line;
             }
         }
+        int row=0;
         if (effects)
         {
-            int row=0;
             shield.Show(ref row,effects.Shielded?1:0,0);
             feather.Show(ref row,effects.WindRemaining,effects.windSeconds);
             twins.Show(ref row,effects.TwinRemaining,effects.twinSeconds);
         }
+        gifts.Tick(GameManager.Instance.Journey?.Gifts,root.rect.width,row);
         coinMark.rectTransform.localScale = Vector3.one*(1+.16f*Mathf.Clamp01(1-(Time.time-pickupTime)*6));
         TickCaptions();
     }

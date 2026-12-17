@@ -157,7 +157,9 @@ public sealed partial class CommissionLights
     public void Draw(CommissionRun run)
     {
         var route=run.Route;
-        if (route.Kind==Commission.None || run.Done)
+        var gifts=run.Gifts;
+        bool offering=gifts!=null && gifts.Ahead<=40 && gifts.Ahead>=-9.9f && (gifts.Ahead>0 || gifts.Age<.46f);
+        if (!offering && (route.Kind==Commission.None || run.Done))
         {
             if (view.enabled) view.enabled=false;
             return;
@@ -167,6 +169,21 @@ public sealed partial class CommissionLights
         tints.Clear();
         uv.Clear();
         faces.Clear();
+        // 在上一项委托尚未消失时即可提前看到远处三色祈愿台。
+        if (offering) GiftSteles(gifts.Depth,run.Width,gifts.Selected,
+            Mathf.SmoothStep(0,1,(40-gifts.Ahead)/7),gifts.Ahead>0 ? -1 : Mathf.Clamp01(gifts.Age/.46f),run.GiftLift);
+        if (route.Kind!=Commission.None && !run.Done) DrawCommission(run,route);
+        if (positions.Count==0) { view.enabled=false; return; }
+        mesh.Clear();
+        mesh.SetVertices(positions);
+        mesh.SetColors(tints);
+        mesh.SetUVs(0,uv);
+        mesh.SetTriangles(faces,0);
+        if (!view.enabled) view.enabled=true;
+    }
+
+    private void DrawCommission(CommissionRun run,CommissionRoute route)
+    {
         // 由远到近写入，使半透明图章在同一条直线上也有清楚的前后关系。
         if (route.Kind==Commission.Firefly) WispPath(run);
         if (route.Kind==Commission.Updraft) WindLift(run);
@@ -186,12 +203,5 @@ public sealed partial class CommissionLights
         }
         if (route.Kind==Commission.Crystal) Splinters();
         Scatter();
-        if (positions.Count==0) { view.enabled=false; return; }
-        mesh.Clear();
-        mesh.SetVertices(positions);
-        mesh.SetColors(tints);
-        mesh.SetUVs(0,uv);
-        mesh.SetTriangles(faces,0);
-        if (!view.enabled) view.enabled=true;
     }
 }

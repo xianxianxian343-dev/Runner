@@ -10,6 +10,7 @@ public sealed class CommissionRun
     public readonly CommissionSchedule Schedule;
     public CommissionRoute Route { get; private set; }
     public bool Practice { get; }
+    public CircuitGifts Gifts { get; private set; }
     public bool Available { get; private set; }
     public bool Announced => Route.Kind!=Commission.None && Position>=-18;
     public int Bonus { get; private set; }
@@ -22,6 +23,9 @@ public sealed class CommissionRun
     public Commendation Result { get; private set; }
     public float Position { get; private set; }
     public float Width => player.laneWidth;
+    // 飞行镜头约半秒完成抬升。空中同样要看清三枚图章，地面的选道投影保留原位。
+    public float GiftLift => Mathf.SmoothStep(0,3.3f,flight);
+    private float flight;
     public int Score { get; private set; }
     public float FeedbackAt { get; private set; } = -20;
     private readonly PlayerControlScript player;
@@ -45,7 +49,12 @@ public sealed class CommissionRun
     }
 
     // 只在三地 13 段的完整行程启用。单独预览一座桥或调试自定义长度时继续用常规道路。
-    public void Enable() => Available=true;
+    public void Enable()
+    {
+        if (Available) return;
+        Available=true;
+        if (!Practice) Gifts=new CircuitGifts();
+    }
     public void Release() => lights.Release();
     public void Draw() => lights.Draw(this);
     public bool Taken(int i) => (success & (1<<i))!=0;
@@ -68,6 +77,11 @@ public sealed class CommissionRun
     public void Step(Vector3 p)
     {
         if (!Available) return;
+        if (Gifts!=null)
+        {
+            Gifts.Step(p,Width,GameManager.Instance.Blessings);
+            flight=Mathf.MoveTowards(flight,player.Glider && player.Glider.Flying ? 1 : 0,1.88f*Time.fixedDeltaTime);
+        }
         int tile=Mathf.FloorToInt((p.z+54)/CommissionRoute.Tile);
         if (tile!=preparedTile || (Route.Kind!=Commission.None && p.z>Route.Start+102))
         {
@@ -179,7 +193,7 @@ public sealed class CommissionRun
             FirstStamp=book.Stamp(Route.Kind)==Commendation.None;
             book.Mark(Route.Kind,Result);
             if (FirstStamp && book.Owns(WindItem.Laureate)) UnlockedLaureate=true;
-            Earned=Reward+(perfect ? PerfectBonus : 0)+(FirstStamp ? Discovery : 0);
+            Earned=Reward+(perfect ? PerfectBonus : 0)+(FirstStamp ? Discovery : 0)+(Gifts?.Bonus ?? 0);
             Bonus+=Earned;
         }
         Completions++;

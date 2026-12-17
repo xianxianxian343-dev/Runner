@@ -11,6 +11,17 @@ public partial class TrackContentGenerator
         var game=GameManager.Instance;
         var run=game ? game.Journey : null;
         if (run==null || !run.Available) return false;
+        if (run.Gifts!=null && CircuitGifts.IsClearing(section))
+        {
+            // 风门后是自由选路的休息段。三路可得的星币相同，在祈愿台前后留出完整轮廓。
+            for (int lane=-1;lane<=1;lane++)
+            {
+                Trail(coins,items,lane,7,21,7);
+                Trail(coins,items,lane,34.5f,38,3);
+            }
+            score.Rejoin(0);
+            return true;
+        }
         var route=run.Schedule.OnSection(section,out int half);
         if (route.Kind==Commission.None) return false;
 

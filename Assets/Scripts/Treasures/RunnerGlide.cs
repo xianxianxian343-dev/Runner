@@ -69,11 +69,12 @@ public sealed class RunnerGlide : MonoBehaviour
         if (Charge==cost && before<cost) Charged?.Invoke();
     }
 
-    public void Collect()
+    public void Collect(int energy=1)
     {
         // 双倍只加分。滑翔中自动收取的星币不能循环触发下一次飞行。
         if (Flying || landing || Rushing || Charge >= cost) return;
-        if (++Charge == cost) Charged?.Invoke();
+        // 逐风祝福可一次越过 23 点，封顶并且只派发一次就绪事件。
+        ChargeAtLeast(Charge+energy);
     }
 
     /// <summary>两种能力共享实体星币。破风耗一半，留在地面可以继续换道和完成技巧动作。</summary>
