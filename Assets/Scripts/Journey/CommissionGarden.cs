@@ -100,28 +100,54 @@ public sealed partial class CommissionLights
         Butterfly(wisp,.72f,true,Mathf.InverseLerp(-54,-33,run.Position));
     }
 
-    // 每侧两枚独立振翅的菱形膜翼，明暗对折。紫蝶与白花即使在低饱和画面里轮廓也不同。
+    // 两对翅的轮廓、鳞斑与脉络共享同一个扇动平面。后翅稍慢半拍，末梢拉成长尾。
     private void Butterfly(Vector3 p,float size,bool glowing,float alpha)
     {
-        var rim=glowing ? Sea : Orchid;
-        var core=glowing ? Milk : Lavender;
-        Disc(p,size*1.55f,Fade(rim,.77f*alpha),2);
-        float phase=Mathf.Sin(time*13+p.z*.75f);
-        for(int s=-1;s<=1;s+=2)
-        for(int k=0;k<2;k++)
+        Color trim=glowing ? Deep : new Color32(75,42,134,255);
+        Color rim=glowing ? Sea : Orchid;
+        Color core=glowing ? Sky : Lavender;
+        Disc(p,size*1.49f,Fade(rim,(glowing ? .74f : .43f)*alpha),2);
+        float tempo=time*10.5f+p.z*.72f+p.x*.68f;
+        Vector3 v=Vector3.up*size;
+        Vector3 front=Vector3.back*(.035f*size);
+        Color ink=Fade(trim,alpha);
+        for (int s=-1;s<=1;s+=2)
         {
-            var h=new Vector3(s*(.78f+.245f*phase),0,.57f*phase)*size;
-            var v=Vector3.up*size*(k==0 ? 1 : -.68f);
-            var tip=p+(k==0 ? h : h*.68f)+v*.73f;
-            var top=p+h*.34f+v*.58f;
-            var side=p+(k==0 ? h*.76f : h*.49f)+v*.02f;
-            var ridge=(p+tip)*.5f-Vector3.forward*.085f;
-            Quad(p,top,tip,ridge,Fade(core,alpha));
-            Quad(p,ridge,tip,side,Fade(rim,alpha));
-            Spark(tip,.082f,Fade(Milk,alpha));
+            Vector3 Wing(float phase)
+            {
+                float fold=.36f+.71f*Mathf.Sin(tempo+phase);
+                return new Vector3(s*Mathf.Cos(fold),0,Mathf.Sin(fold))*size;
+            }
+            Vector3 lower=Wing(-.56f);
+            // 后翅呈燕尾形。暗轮廓先落笔，内层留出折面与一枚浅色斑。
+            Quad(p,p+lower*.79f-v*.05f,p+lower*.54f-v*.49f,p+lower*.21f-v*.56f,ink);
+            Quad(p+lower*.14f-v*.36f,p+lower*.34f-v*.29f,p+lower*.52f-v*.75f,p+lower*.45f-v*.70f,ink);
+            Quad(p,p+lower*.695f-v*.067f,p+lower*.42f-v*.43f,p+lower*.21f-v*.47f,Fade(rim,alpha));
+            Quad(p,p+lower*.48f-v*.13f,p+lower*.235f-v*.36f,p+lower*.148f-v*.27f,Fade(core,alpha));
+            var spot=p+lower*.48f-v*.31f;
+            Quad(spot-lower*.062f,spot+v*.061f,spot+lower*.06f,spot-v*.067f,Fade(Milk,alpha));
+            Vector3 h=Wing(0);
+            // 前翅向外上方张开，缘色、叶脉和两块鳞粉高光随着扇动一起收窄。
+            Quad(p,p+h*.22f+v*.515f,p+h*.74f+v*.83f,p+h*.98f+v*.87f,ink);
+            Quad(p,p+h*.98f+v*.87f,p+h*.89f+v*.27f,p+h*.58f-v*.085f,ink);
+            Quad(p,p+h*.244f+v*.46f,p+h*.783f+v*.746f,p+h*.563f+v*.30f,Fade(core,alpha));
+            Quad(p,p+h*.70f+v*.47f,p+h*.79f+v*.252f,p+h*.548f-v*.013f,Fade(rim,alpha));
+            Quad(p+h*.15f+v*.08f,p+h*.41f+v*.305f,p+h*.71f+v*.237f,p+h*.48f+v*.159f,Fade(core,alpha*.82f));
+            for (int k=0;k<2;k++)
+            {
+                var dot=p+h*(.835f-.035f*k)+v*(.645f-.156f*k);
+                Quad(dot-h*.038f,dot+v*.075f,dot+h*.038f,dot-v*.065f,Fade(Milk,alpha));
+            }
+            // 触须与躯干用深色勾边，紫蝶不再带有可收集物专用的金色星芯。
+            var antenna=p+v*.407f+h*.212f+front;
+            Quad(p+v*.16f+front,antenna,antenna+h*.026f,p+v*.16f+h*.04f+front,ink);
+            if (glowing) Spark(p+h*.92f+v*.79f,.065f,Fade(Milk,alpha));
         }
-        Spark(p,.45f*size,Fade(Yellow,alpha));
-        Spark(p,.28f*size,Fade(Milk,alpha));
+        var w=Vector3.right*(size*.082f);
+        Quad(p-v*.43f+front,p+w+front,p+v*.249f+front,p-w+front,ink);
+        Quad(p+v*.072f+front,p+w+v*.155f+front,p+v*.254f+front,p-w+v*.155f+front,ink);
+        Quad(p-v*.17f+front,p+w*.34f+front,p+v*.11f+front,p-w*.34f+front,Fade(core,alpha));
+        if (glowing) Spark(p+front,size*.26f,Fade(Milk,alpha));
     }
 
     private void FlowerBed(CommissionRun run,int index,Vector3 p,float a)
@@ -132,8 +158,16 @@ public sealed partial class CommissionLights
             here.x=lane*run.Width;
             here.y+=.106f*Mathf.Sin(time*3+p.z+lane);
             bool flower=lane==run.Route.Lane(index);
-            Floor(here,flower ? Yellow : Orchid,a*.85f);
-            if (!flower) { Butterfly(here,.65f,false,a); continue; }
+            // 双箭头与金色刻度专属正确路线，紫蝶只在地面投下小片影子。
+            if (!flower)
+            {
+                var shadow=here;
+                shadow.y=.049f;
+                Panel(shadow,Vector3.right*.71f,Vector3.forward*1.19f,Fade(Orchid,.64f*a),2,Full);
+                Butterfly(here,.65f,false,a);
+                continue;
+            }
+            Floor(here,Yellow,a*.85f);
             Disc(here,1.16f,Fade(Yellow,a*.77f),2);
             for(int k=0;k<5;k++)
             {
