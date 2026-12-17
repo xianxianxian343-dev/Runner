@@ -1,0 +1,428 @@
+section,root,layer,cue_ms,bytes,blob,source
+bd,0,3,0,367124,5f068b40b13f887c170d574b916dd21927f545ca,VSCO-2-CE/Percussion/BDrumNewhit_v3_rr1_Sum.wav
+bd,0,3,3,354580,92756223015f024e235dc8a0543118cf048b7e82,VSCO-2-CE/Percussion/BDrumNewhit_v3_rr2_Sum.wav
+bell,62,1,2,3059300,f21790c559a4d30e505562afdd72f0122f1b075b,VCSL/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D3_pp_rr3.wav
+bell,64,1,0,3119642,b3283faadd498f37a11685c69c9811dea2a14322,VCSL/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_E3_pp_rr1.wav
+bell,66,1,2,2825180,f2006e931140abd35e83104e839db75f18ec4a0d,VCSL/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_F#3_p_rr1.wav
+bell,68,1,3,3321236,b36ef255fcd223976ab6520c785c604ccb48934f,VCSL/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_G#3_p_rr2.wav
+bell,70,1,2,3153092,60db0b799ddac9b929eb409c02835cfaf1ca330d,VCSL/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_A#3_pp_rr1.wav
+bell,74,1,2,3476516,3d1513652d59f86ee459baaf56d0043f9214ccdf,VCSL/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D4_p_rr1.wav
+bell,76,1,0,2833514,a2241bdbae510cb9e6e9fa773870441a4e014ef2,VCSL/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_E4_pp_rr3.wav
+bn,44.991,1,70,1590160,cb1109d73a34b69c08b52a2398fb0ba4b775f852,VSCO-2-CE/Woodwinds/Bassoon/sus/PSBassoon_A1_v1_1.wav
+bn,45.992,1,35,1305956,ddd0d4eace186255cb3cd3fe1f9bfa4bc8507947,VSCO-2-CE/Woodwinds/Bassoon/sus/PSBassoon_A#1_v1_1.wav
+bn,47.996,1,40,1121404,10ff119e43e0785b606bd4c1586dcb62bf6be6b5,VSCO-2-CE/Woodwinds/Bassoon/sus/PSBassoon_C2_v1_1.wav
+bn,55.0,1,180,1509644,1802d35ea36b486169050595296b758b41b3bfc7,VSCO-2-CE/Woodwinds/Bassoon/sus/PSBassoon_G2_v1_1.wav
+bn,60.003,1,65,1540544,346fcf577136aac725b49419a915c92efa078d6a,VSCO-2-CE/Woodwinds/Bassoon/sus/PSBassoon_C3_v1_1.wav
+bns,48.014,1,34,117316,b79049b29c83c481c5000af8103d506cb42dd32b,VSCO-2-CE/Woodwinds/Bassoon/stac/PSBassoon_C2_v1_rr1.wav
+bns,48.002,1,33,120260,49dc81c8573368743c4b66647d43b90053e9e04d,VSCO-2-CE/Woodwinds/Bassoon/stac/PSBassoon_C2_v1_rr2.wav
+bns,51.026,2,18,132692,93dfa97f79e0057c227723ffd7642386070ea7e8,VSCO-2-CE/Woodwinds/Bassoon/stac/PSBassoon_D#2_v2_rr1.wav
+bns,51.025,2,18,138780,bf8fe365924d2cca9f3dd5d970c00c98c7225884,VSCO-2-CE/Woodwinds/Bassoon/stac/PSBassoon_D#2_v2_rr2.wav
+bns,51.979,1,40,133028,5a54606185a6f609b755606f19bdf5d85519bea7,VSCO-2-CE/Woodwinds/Bassoon/stac/PSBassoon_E2_v1_rr1.wav
+bns,51.968,1,30,125288,31163aaed492a2ba4dd61d378ff27f76850a998e,VSCO-2-CE/Woodwinds/Bassoon/stac/PSBassoon_E2_v1_rr2.wav
+bns,55.012,1,32,114008,4cabb830d1d6595fd57f88c214cb19fa061215d3,VSCO-2-CE/Woodwinds/Bassoon/stac/PSBassoon_G2_v1_rr1.wav
+bns,55.004,1,40,117340,4ff26462048d34fffc00bb77a6bec6e4b1df6085,VSCO-2-CE/Woodwinds/Bassoon/stac/PSBassoon_G2_v1_rr2.wav
+chime,66.123,1,6,3708690,f6f2945c28ada0a2c99c0668b64697d91c7ca667,VCSL/Idiophones/Struck Idiophones/Hand Chimes/sus_F#3_r01_main.wav
+chime,68.016,1,6,3142980,035cbd3a8bbf23a9ea0a58b235bdca97daf2c3dc,VCSL/Idiophones/Struck Idiophones/Hand Chimes/sus_G#3_r01_main.wav
+chime,70.032,1,15,2214486,44320e1ca32bd9d16dbfac5952d0813bcd30df05,VCSL/Idiophones/Struck Idiophones/Hand Chimes/sus_A#3_r01_main.wav
+chime,72.009,1,8,2177592,42811c30853ca12afe64221f96f7c54143a5b55a,VCSL/Idiophones/Struck Idiophones/Hand Chimes/sus_C4_r01_main.wav
+chime,74.001,1,12,2595720,3a76413c7bd6586bfb9af4b14b98134165047c8a,VCSL/Idiophones/Struck Idiophones/Hand Chimes/sus_D4_r01_main.wav
+chime,76.028,1,9,1827102,c8776af21545b22a934540b4f431ac1c5f51b990,VCSL/Idiophones/Struck Idiophones/Hand Chimes/sus_E4_r01_main.wav
+chime,78.048,1,10,1218348,1c447e5bc3e2f186e9c702e86eddbf582dd16dfd,VCSL/Idiophones/Struck Idiophones/Hand Chimes/sus_F#4_r01_main.wav
+chime,81.015,1,6,2349762,35a2fcf5fa6bf707a4fd9b85cda654cd0cf09965,VCSL/Idiophones/Struck Idiophones/Hand Chimes/sus_A4_r01_main.wav
+chime,84.012,1,8,1894740,b203410a0a37a8f5207d779ef5ba238a59e858d2,VCSL/Idiophones/Struck Idiophones/Hand Chimes/sus_C5_r01_main.wav
+cl,58.027,1,125,1825324,c02251ea67183260dd5f3b4cca97eeb0e8f23bed,VSCO-2-CE/Woodwinds/Clarinet/susLong/DCClar_susLong_A#2_v1_rr1_sum.wav
+cl,62.047,1,175,2230948,8f3f973a0d69c3c721f1eb8b27f208c80bd17ceb,VSCO-2-CE/Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v1_rr1_sum.wav
+cl,65.008,1,115,1762976,31ac755ac1dff319c409505d26706d9851bb7e92,VSCO-2-CE/Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v1_rr1_sum.wav
+cl,70.046,1,220,1599888,f8db827226f661779d8965737fa0850d8275be9a,VSCO-2-CE/Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v1_rr1_sum.wav
+cls,57.96,1,60,99496,8e204e51e6821182479ee9da0524bbd9de881a56,VSCO-2-CE/Woodwinds/Clarinet/stac/DCClar_stac_A#2_v1_rr1_sum.wav
+cls,57.919,1,51,98508,a12e429978d2e905397463952834ddbd0ff438d6,VSCO-2-CE/Woodwinds/Clarinet/stac/DCClar_stac_A#2_v1_rr2_sum.wav
+cym,0,1,0,1152978,012211003ea58fa9075c356592ead89e937ab96b,VCSL/Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_hit_stick_pp1.wav
+cym,0,2,0,1399926,22733b4388f26829d94de380711792f7a56ab4da,VCSL/Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_hit_stick_mp1.wav
+damp,0,2,6,305388,401c1638c3e7bf730a275575c64cc1e0658a3e17,VCSL/Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v2_rr1_Sum.wav
+damp,0,2,3,287200,5db6279874d8a968b4aa0aaa2ddbd9b075d05f2b,VCSL/Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v2_rr2_Sum.wav
+db,35.965,1,70,1458252,e8b4cd7952603319926b7ad8d1ac363c07f61a67,VSCO-2-CE/Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_C1_v1_rr1.wav
+db,40.002,1,220,2824612,bfa40160c441f0b4ef4fb964a05434ba79513c10,VSCO-2-CE/Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_E1_v1_rr1.wav
+db,42.0,1,145,1322048,7bcbf7236cdee6c05b998b43bfe3d845d8a07837,VSCO-2-CE/Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_F#1_v1_rr1.wav
+db,45.012,1,315,1249496,1bffe0476c289a25c3404d023a37e26d473dee48,VSCO-2-CE/Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_A1_v1_rr1.wav
+dbp,35.952,1,15,270720,46a4f947083669e7281be98b16c89b434529ea9e,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr1.wav
+dbp,35.943,1,21,405984,aa16603fb7d318a87c47abf01e3ea321cdc78418,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr2.wav
+dbp,38.058,1,26,856252,623693ad1479a3e1da230fe62b8d012406412d86,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav
+dbp,38.009,1,20,1062672,6b66446765a55ddcad2fbfdf3b47fdc6737bc540,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr2.wav
+dbp,40.026,1,16,294356,da8962289a777507e94094c6dde7131916ca1b64,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v1_rr1.wav
+dbp,40.046,1,12,315292,3326b2b4ae5a4bc6156e7ec8ce5adaca94e867e5,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v1_rr2.wav
+dbp,40.014,3,6,518876,1cada4277b16b2eb8b240d4a6da4bbd3aca989a0,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v3_rr1.wav
+dbp,39.998,3,6,445256,9033e53e840a4ca791ff0ae57bd1f171bc5a310c,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v3_rr2.wav
+dbp,41.949,1,3,868632,757d0487bc7ad3461aac13cdce1999fabb3952b3,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#1_v1_rr1.wav
+dbp,41.915,1,9,1036836,9a7f711fd6039b0ba71e6061edfb7de9d7102a8a,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#1_v1_rr2.wav
+dbp,43.95,1,15,601752,1b3774619e9ae958177bc6bd4429d32fbef0c0c8,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G#1_v1_rr1.wav
+dbp,45.234,1,9,623260,311a5027a127715530f1e723a21f7927d280d493,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A1_v1_rr1.wav
+dbp,45.199,1,12,485472,4ccbcc407cdc07f124f6523d50778d8e77ac2aad,VSCO-2-CE/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A1_v1_rr2.wav
+dbs,36.091,1,27,284716,03ebca73c64b7cb65c9f5db30133d4e61ad1c898,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_C1_v1_rr1.wav
+dbs,36.211,1,42,212816,a5823cc28774e098618b11aad5a36a82a602a79c,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_C1_v1_rr2.wav
+dbs,37.976,1,32,268532,7076b42d62f57410c4369394b5305997e11bc5ba,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_D1_v1_rr1.wav
+dbs,37.998,1,46,280840,4fbd9525f5f7209fccdaf2c3d89e4d45fc54f9df,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_D1_v1_rr2.wav
+dbs,39.936,1,15,246588,de8a53628a9de1cdcc18202c23f5e1c4d9b8e512,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_E1_v1_rr1.wav
+dbs,40.057,1,27,227528,cabffb611561da582253b44928a4d16421c1d776,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_E1_v1_rr2.wav
+dbs,41.898,1,21,262040,b8ea57d499c58ca57b0c1d85a921c2511b8c0502,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_F#1_v1_rr1.wav
+dbs,41.868,1,14,266076,c2340e867d5c68c57d520fbe92e88bd21019d5d3,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_F#1_v1_rr2.wav
+dbs,43.99,1,75,433108,468d3d287dd12990fdaf439e44497fe44e37f34e,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_G#1_v1_rr1.wav
+dbs,44.024,1,57,358092,ddf5871bec661b4bdf8462459d078b87a60e29fe,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_G#1_v1_rr2.wav
+dbs,45.218,1,52,421292,8f020de45fd955ffe1d55570bacf8e57ab0de143,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_A1_v1_rr1.wav
+dbs,45.156,1,42,401520,56b700e9339329f60bcbf5860f1092cd36552b7d,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_A1_v1_rr2.wav
+dbs,49.092,1,27,250516,b92ba9831b089dcef128055c70fc7953fc9aea05,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_C#2_v1_rr1.wav
+dbs,49.044,1,44,334136,8254730ce72baad0bf5a5136c61bea13a3e339c4,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_C#2_v1_rr2.wav
+dbs,52.174,1,44,264448,491a14198674d517cd3ed77999fc3d1f5032aada,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_E2_v1_rr1.wav
+dbs,52.202,1,27,313948,d0f0e8ba56ec350e36f3440148cb87b1aaf86709,VSCO-2-CE/Strings/Solo Contrabass/Spic/BKCtbss_Spic_E2_v1_rr2.wav
+drum,0,1,0,552596,e43b4c7c93e94fca0b12fa96edb2a3e56e63744c,"VCSL/Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Hi/RopeSnare_hi_sn_Main_vl1_rr1.wav"
+drum,0,1,0,494378,7007d9b7905b7118aaabfcb2c212b3b6868f55ed,"VCSL/Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Hi/RopeSnare_hi_sn_Main_vl1_rr2.wav"
+fl,60.008,1,295,2088144,50220315ef8ca85e92b8809f6c0e15a0c4954cce,VSCO-2-CE/Woodwinds/Flute/susvib/LDFlute_susvib_C3_v1_1.wav
+fl,64.001,1,170,2802054,ee1008bf0f9dde16d2c584b0cca67fc79889d298,VSCO-2-CE/Woodwinds/Flute/susvib/LDFlute_susvib_E3_v1_1.wav
+fl,69.012,1,75,2117124,1e8972d4e28dbf8b48e348b93c7862f29b0edfab,VSCO-2-CE/Woodwinds/Flute/susvib/LDFlute_susvib_A3_v1_1.wav
+fl,72.005,1,40,2009832,7be22f8b86e5dc405a10f51dd71d44712d23c9aa,VSCO-2-CE/Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav
+fl,72.03,1,50,2140530,18bfcccf848cfb4d8d10a005174408ef66fb1cae,VSCO-2-CE/Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_2.wav
+fl,76.002,1,65,2144718,19c052eab97d1e823fd7d8344c05d94dc7dd4733,VSCO-2-CE/Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav
+fl,75.976,1,85,1828944,5df7941f73d2de88cfe8890d52031b4e3fa2b8b4,VSCO-2-CE/Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_2.wav
+fl,80.987,1,45,1942296,1202232193c565a79618a1696913714e9fe1ad20,VSCO-2-CE/Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav
+fl,83.981,1,70,1930938,5dc3e06072700651fe1844aafd304633692c6e97,VSCO-2-CE/Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav
+fln,68.997,1,160,2706216,b690a4d0006b73699176dd2fab82a9249966e33b,VSCO-2-CE/Woodwinds/Flute/susNV/LDFlute_susNV_A3_v1_1.wav
+fln,72.006,1,105,2722056,ea9cc7ff40975e8d3917c6e8fa13f67167e142f2,VSCO-2-CE/Woodwinds/Flute/susNV/LDFlute_susNV_C4_v1_1.wav
+fln,76.005,1,130,2591256,3f351c4623be881464381ac8de2c3cfef99ac646,VSCO-2-CE/Woodwinds/Flute/susNV/LDFlute_susNV_E4_v1_1.wav
+fln,81.0,1,120,3460842,3007213aa6264efe0619c7321bf2e8df7966b0a2,VSCO-2-CE/Woodwinds/Flute/susNV/LDFlute_susNV_A4_v1_1.wav
+fln,84.002,1,180,2491416,093129d6a876ce5f004279b2979894d0ed637a8d,VSCO-2-CE/Woodwinds/Flute/susNV/LDFlute_susNV_C5_v1_1.wav
+fls,69.004,1,80,169494,2a0f3517af9d4836f1574514f6aa94c2e9af2587,VSCO-2-CE/Woodwinds/Flute/stac/LDFlute_stac_A3_v1_rr1.wav
+fls,68.961,1,84,274506,8773c79e9469125ac23c82652314cf136957d709,VSCO-2-CE/Woodwinds/Flute/stac/LDFlute_stac_A3_v1_rr2.wav
+fls,71.983,1,46,209538,cc11ab21c37ceee6267a791a9358d5ac9860362a,VSCO-2-CE/Woodwinds/Flute/stac/LDFlute_stac_C4_v1_rr1.wav
+fls,72.002,1,50,179586,1a973d51468fd947bef76659027f23cb158d98cb,VSCO-2-CE/Woodwinds/Flute/stac/LDFlute_stac_C4_v1_rr2.wav
+fls,76.008,1,114,180558,5889259f046de2eb164eab673df185fa0c3ac57c,VSCO-2-CE/Woodwinds/Flute/stac/LDFlute_stac_E4_v1_rr1.wav
+fls,75.981,1,116,176736,708bd49a52938f62eff5f283b9bac864f47931b0,VSCO-2-CE/Woodwinds/Flute/stac/LDFlute_stac_E4_v1_rr2.wav
+fls,80.997,1,98,208560,dc9bc75e007375269560cff1c5d655bb6dad8025,VSCO-2-CE/Woodwinds/Flute/stac/LDFlute_stac_A4_v1_rr1.wav
+fls,80.996,1,86,193008,b435c8c507f7552cf1918867ed76f1e565c22878,VSCO-2-CE/Woodwinds/Flute/stac/LDFlute_stac_A4_v1_rr2.wav
+flx,68.986,1,85,2837844,5227a2e44dcafb78d9d265c6ccc5b2dd30627b8f,VSCO-2-CE/Woodwinds/Flute/expvib/LDFlute_expvib_A3_v1_1.wav
+flx,72.018,1,150,3142338,d0b324d952d80520a7201cf22ccc17891def64b7,VSCO-2-CE/Woodwinds/Flute/expvib/LDFlute_expvib_C4_v1_1.wav
+flx,76.013,1,120,2878710,f6fd2ab0aa0d9172a2124ef323c8d991bd2803ad,VSCO-2-CE/Woodwinds/Flute/expvib/LDFlute_expvib_E4_v1_1.wav
+flx,81.003,1,115,3003534,f67d076c1fa9f038065543f21dbb060598ffe7a4,VSCO-2-CE/Woodwinds/Flute/expvib/LDFlute_expvib_A4_v1_1.wav
+flx,84.003,1,120,3190830,fed2a11c9f706d80d62c8ef4d7ef5073d816b3b9,VSCO-2-CE/Woodwinds/Flute/expvib/LDFlute_expvib_C5_v1_1.wav
+folk,43.998,1,2,3231918,691bfbe099104ef3910d8f1225a9e10d32db9a57,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#1_v2_RR1.wav
+folk,46.003,1,2,1418986,b211ad1819eb55a5fd973f10057328d0644eb985,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#1_v2_RR1.wav
+folk,47.96,1,4,1807522,086a2c7ffc1097a4809cdc3ec100075d2530a231,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C2_v2_RR1.wav
+folk,49.99,1,0,1177714,8a93ae8df0eab0abb07ec302ee66d3af2f1bc2b5,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D2_v2_RR1.wav
+folk,51.999,1,0,1371190,e8cf7b7dfe1d61ad6e15631c8484d2a4f35a2d96,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E2_v2_RR1.wav
+folk,54.009,1,2,1587074,d690855e9896841c1c82de319800825d6ff61115,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#2_v2_RR1.wav
+folk,56.005,1,3,1327638,5ad39e9e388015c8f0d11fc4b3bf42dd67f43c79,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#2_v2_RR1.wav
+folk,58.002,1,2,1109786,d38b94d58bef86f05ab387a6f13a1279e1327729,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#2_v2_RR1.wav
+folk,59.972,1,4,1382798,3ac7ac020fc58cf16430fc249e5776d9c4a71702,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C3_v2_RR1.wav
+folk,62.003,1,3,1008386,a8df549257d80a918dda9387aa2d7f53786b0287,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v2_RR1.wav
+folk,64.016,1,4,1177490,4ca727d26035e15870489c41951bc7bf17d61391,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E3_v2_RR1.wav
+folk,66.028,1,4,1166902,6acda3cc4955b5d1b686d2f5cbeecf2db2f2589e,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#3_v2_RR1.wav
+folk,67.993,1,4,718130,643f972c49a88612cf992d9acd391b2ac896a6fc,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#3_v2_RR1.wav
+folk,70.006,1,4,691094,fedcdbbd780dd9aa1e7b75f54301495b30453573,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#3_v2_RR1.wav
+folk,71.979,1,3,775134,7118eaa188436970e23b28019b5b6e7fe6a1b5ef,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C4_v2_RR1.wav
+folk,73.988,1,2,955322,3135cb1ae0a767f1f474e94b01f8898222ab6138,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v2_RR1.wav
+folk,75.933,1,8,723350,ff735f749015cb839cc19d05160980be81b01ed2,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E4_v2_RR1.wav
+folk,78.0,1,2,517414,b5bf52a9f4ad87f207e57ff49b8b1f10a547b451,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v2_RR1.wav
+folk,79.983,1,2,348666,6c09e7c12f91e81d3f8d5defe14b9dba9fdbf372,VCSL/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v2_RR1.wav
+frame,0,2,6,659856,d1178f9bc9be4abd7d3e3b02916b232dafc8d470,VCSL/Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav
+frame,0,2,3,607780,9090f319d7f4952ecfcf2916bdbea76b39fd5d3c,VCSL/Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr2_Sum.wav
+glock,79.077,1,8,706962,0fb4b3e2baea5685fa4bb29aba340781c0ab0077,VCSL/Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G4_01.wav
+glock,84.125,1,0,709206,b68621c4f4fc482284bc8e848ea2d2654366d49e,VCSL/Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C5_02.wav
+glock,91.12,1,9,706962,2de4932c129eaacdb2ec9e6e9795cdf00e112cf7,VCSL/Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G5_01.wav
+harp,44.947,1,39,2007670,265383d75cb23b2882ca297e6c50908e3ec8247a,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A2_mf1.wav
+harp,47.996,1,57,2788402,fcc9d395b347f7dbbaf345f51227c816cd3decea,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C3_f2.wav
+harp,47.973,1,6,1886028,2e2b9b2eeab0619e912418ecf9cfbd34623157d4,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C3_mf3.wav
+harp,51.945,1,54,2461138,5c6c7410ae0ff7800214931f9db9a7f52db5987e,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_mf1.wav
+harp,54.913,1,68,1806874,a2f7fcc2bce81d039d9c0c529a94159f589f36e1,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_mf1.wav
+harp,58.877,1,34,1981130,8d06cd55bc871d19f25a2bb1b56c7a567aabbc6b,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_mf1.wav
+harp,61.878,1,27,1921690,342eec5072e2c0a7fb7cb03b6f5b46d84ed6ac69,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_mf1.wav
+harp,64.997,1,15,1913498,a1966639b165b623ac533270d616814cbc5389ef,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_mf1.wav
+harp,68.899,1,22,2143618,acbece38a84e886cb5516e0f29d6ff5d38900fe1,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav
+harp,71.889,1,27,1237142,748b4b1366616972c2a22e81fc48a86178801c45,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_mf1.wav
+harp,75.888,1,26,1171586,20675907d698db011d0c8bc72cf9af4e7a1ac971,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E5_mf1.wav
+harp,78.945,1,21,1049778,8e3593345c95368ae9d74591c1046d21de6a8e60,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G5_mf1.wav
+harp,82.924,1,21,779058,2d2689e8ca023cd685ed5a29161f3d641f109da9,VCSL/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B5_mf1.wav
+hn,43.11,1,65,2038728,587133d2ed466473bd29438555973d9e75c3285a,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_G1_v1_1.wav
+hn,42.985,2,30,1300556,e09ff9550c6ed4b660baeaba5497040ca7add35e,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_G1_v2_1.wav
+hn,46.048,1,60,2417592,573db456092f7eff6af7245819f162828f749e10,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_A#1_v1_1.wav
+hn,45.973,2,110,2740036,62c15504278f9c2dfaa0006530d34a5a3d92ecb0,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_A#1_v2_1.wav
+hn,50.028,1,175,2500360,e63cadc76d2b3e56ee26ad558e52fd633cc8c4b1,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_D2_v1_1.wav
+hn,49.906,2,40,2583372,665f09cf0fe70efdcec1d93b064d5a5a32d6ebe0,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_D2_v2_1.wav
+hn,52.945,1,35,2163124,90c68f7833a7aa2325dea7159aad8af4c9b13a76,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_F2_v1_1.wav
+hn,52.933,2,35,2558276,37655b24ac23b96a47a6bb75c091bedef6913632,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_F2_v2_1.wav
+hn,56.931,1,65,2672192,d358aadfb3bb1e0f28ab742d96f5418dc750057b,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_A2_v1_1.wav
+hn,56.995,2,45,2542000,5ea35c7b0bf50d85195ba726380e611817f4ba9a,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_A2_v2_1.wav
+hn,59.992,1,145,2519448,e53d2d03f0902c9f3a6add7c6bf51122bcc7d573,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav
+hn,59.971,2,85,2240888,9f89dc248404a1a1e0240035ac5fa55c89e9c9cd,VSCO-2-CE/Brass/F Horn/sus/MOHorn_sus_C3_v2_1.wav
+kawai,55.943,1,6,2431284,4877419343a30c043d676ac53630691d546a2056,"VCSL/Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_G#2_v1_rr1_Player.wav"
+kawai,61.9,1,6,2256064,f110b19acdee6465b9ce6ff45286839ab5eb1736,"VCSL/Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_D3_v1_rr1_Player.wav"
+kawai,63.918,1,8,1680460,ca7e6be66103bb3bd979b8d1ae8d0741cc15cc95,"VCSL/Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_E3_v1_rr1_Player.wav"
+kawai,65.918,1,3,1816040,2f9885ef937ab5b01da02260f0a2a44b4ac51ba9,"VCSL/Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_F#3_v1_rr1_Player.wav"
+kawai,67.965,1,4,2157608,85d2aad154563f2a6875e7dcd094bcf904c11d5c,"VCSL/Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_G#3_v1_rr1_Player.wav"
+kawai,69.939,1,4,2234568,1cb059e8a7b5d22ed81dca97cd9d43b35826e214,"VCSL/Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_A#3_v1_rr1_Player.wav"
+kawai,71.962,1,6,1768284,3f44173e0c32ca3caab64725d980b51a3c7faad0,"VCSL/Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C4_v1_rr1_Player.wav"
+kawai,73.999,1,4,1168136,76377d013c4771cf2831b99fb230a6fee2c8d8ac,"VCSL/Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_D4_v1_rr1_Player.wav"
+kawai,75.984,1,4,1608616,9792f61419d73cf6f7a49e00fc611a1b82975617,"VCSL/Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_E4_v1_rr1_Player.wav"
+kawai,77.972,1,6,1761760,0f71741893f3d28ccc2cbefa02a9159af76f8777,"VCSL/Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_F#4_v1_rr1_Player.wav"
+ob,64.982,1,25,1141364,87e942dcb4b42530959fa73fa2f9136af9d53214,VSCO-2-CE/Woodwinds/Oboe/Vib/Oboe_Vib_F3_v1_Main.wav
+ob,69.973,1,60,1190800,11e415092b541e1b50288f8b6f6adab99bf78cad,VSCO-2-CE/Woodwinds/Oboe/Vib/Oboe_Vib_A#3_v1_Main.wav
+ob,74.007,1,40,1215096,e6b7ae503ea74955306ab9daa98a47a5e9f829d9,VSCO-2-CE/Woodwinds/Oboe/Vib/Oboe_Vib_D4_v1_Main.wav
+ob,77.025,1,50,1465564,9deac7dbdfc715dd85fbef34d904eb271d20370f,VSCO-2-CE/Woodwinds/Oboe/Vib/Oboe_Vib_F4_v1_Main.wav
+ob,82.031,1,10,1238560,8ba804ac6a7bdd5ef50aa6fe86fc00d0410fcde4,VSCO-2-CE/Woodwinds/Oboe/Vib/Oboe_Vib_A#4_v1_Main.wav
+obn,58.032,1,50,4783096,d1ee9884155ae8a6f67279452de23713f8f8b4e9,VSCO-2-CE/Woodwinds/Oboe/Sus/Oboe_Sus_A#2_v1_Main.wav
+obn,62.012,1,40,1966552,5b4e7daa195485f09934d9f63f78fa7bf3578a16,VSCO-2-CE/Woodwinds/Oboe/Sus/Oboe_Sus_D3_v1_Main.wav
+obn,64.967,1,70,1542764,2e634363e4273a6adfd9df3496db3f265fd921ac,VSCO-2-CE/Woodwinds/Oboe/Sus/Oboe_Sus_F3_v1_Main.wav
+obn,69.982,1,30,1899732,6cf66ef2acdc033553930396a94a933f9276d418,VSCO-2-CE/Woodwinds/Oboe/Sus/Oboe_Sus_A#3_v1_Main.wav
+obn,73.984,1,80,1747332,d96212fefd5d0e4a798a05ef0c9b4be2a3c2370e,VSCO-2-CE/Woodwinds/Oboe/Sus/Oboe_Sus_D4_v1_Main.wav
+obn,77.012,1,45,1666300,9e4ae9bc39bc906e21c7796e0e2c5eb5ef943dce,VSCO-2-CE/Woodwinds/Oboe/Sus/Oboe_Sus_F4_v1_Main.wav
+organ,39.983,1,140,2331800,663898b5a1704ff33e5915a5aee3edc3ba276ada,VCSL/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_E1_rr1.wav
+organ,42.002,1,110,2251790,be5f5133e9f71a9c6414e52f8a3de6c41a46ac9c,VCSL/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_F#1_rr1.wav
+organ,43.988,1,90,1931876,133a95d04d2d2e208bde57183ae393cfd99e0fe2,VCSL/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_G#1_rr1.wav
+organ,45.989,1,115,2299124,e51219bcd405df0bd8299aa7d69b4e81aef81912,VCSL/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_A#1_rr1.wav
+organ,47.985,1,95,2318732,144d124595ccd2d1df26da71255da563454d4169,VCSL/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_C2_rr1.wav
+organ,50.001,1,75,2025878,4c42516b4b49d9bb35e405f344c005d147cbdf02,VCSL/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_D2_rr1.wav
+organ,51.985,1,75,2706194,d8bb9348a4aea46574de4dd4d3342db2e0b57d3f,VCSL/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_E2_rr1.wav
+organ,53.99,1,50,2246510,86133c477eaf1733062b12b04e6e3c3177facec3,VCSL/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_F#2_rr1.wav
+piano,35.99,1,0,7731874,7998140b28c0dc550f5c65e2d8e856ce00c09b88,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C2_vl2_rr1.wav"
+piano,37.919,1,0,9251578,970c7e65e3d93b43f686d3b534cc050c1a957f7a,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D2_vl2_rr1.wav"
+piano,39.95,1,0,7942474,b749362d9f6326939319c9c69c4b071fabb16dae,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E2_vl2_rr1.wav"
+piano,41.947,1,0,7585270,7c5658016532511e11f5eb3cd7bd27dca03677af,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#2_vl2_rr1.wav"
+piano,43.941,1,0,7271464,6e51c8a12eb3b4577459debf319866e79aa717ff,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#2_vl2_rr1.wav"
+piano,45.994,1,0,6974362,c714ff9d1936bb2ae5e8d93ca9c93e1fe2a700f3,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#2_vl2_rr1.wav"
+piano,47.982,1,0,8701120,fb0d194ba7f5a101305bbaf96dd01b1e07a67a30,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C3_vl2_rr1.wav"
+piano,49.989,1,0,8354440,e66755168d912c95574e343f14cf81db4f4bc554,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D3_vl2_rr1.wav"
+piano,51.973,1,0,7061026,4d841e470e88fdd1a8b274d95165691d5eca9e59,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E3_vl2_rr1.wav"
+piano,53.965,1,0,7220560,00e0708f9a996387415e1863fdb2af3a2c3afcfa,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#3_vl2_rr1.wav"
+piano,55.967,1,0,6383020,a58cfaa307cdbbe30bd8c7b28257a2119910890e,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#3_vl2_rr1.wav"
+piano,57.97,1,0,6364090,a4f82c9a8f09e555c00cfc7eb173ac233f09861c,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#3_vl2_rr1.wav"
+piano,59.986,1,0,5857738,b9398746124d1a95e73ad1b6711e93657be2e884,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C4_vl2_rr1.wav"
+piano,61.964,1,0,7669036,bbc04bc0b941685b290563863c2d779e8bd70819,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D4_vl2_rr1.wav"
+piano,63.982,1,0,6195784,b1b8b3b822204409eb993a5e70b1c2722e985046,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E4_vl2_rr1.wav"
+piano,65.972,1,0,6823336,8a0bc37b05eb6a3cef19abd6257e9455aff7d660,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#4_vl2_rr1.wav"
+piano,67.986,1,0,5126176,ccc547e6f1c9be7b8824d04b89efce4f9a8df781,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#4_vl2_rr1.wav"
+piano,69.999,1,0,5635126,0966491e828da8222f8ee06cb6374f338c3b7ae4,"VCSL/Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#4_vl2_rr1.wav"
+pips,78.079,1,20,90224,a156fd4853465865e2ea693af52b1aea628c71f2,VCSL/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_F#4_rr1_Main.wav
+pips,80.038,1,36,84660,956bce53639482093d3f78fd28eb221b6da7dd28,VCSL/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_G#4_rr1_Main.wav
+pips,82.017,1,16,92616,90d5b604e9a4f1e328f58f381bf805fefdb1de12,VCSL/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_A#4_rr1_Main.wav
+pips,83.996,1,15,90592,019c4dae56423ec57ae13f10263d4c1901b503f9,VCSL/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_C5_rr1_Main.wav
+pips,85.977,1,14,89284,b338ab9ab8ba4f0b9e22afe57e2765ffd9ceec07,VCSL/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_D5_rr1_Main.wav
+pips,87.965,1,27,85044,8af81cba689721077988903650cd8cb5c356821b,VCSL/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_E5_rr1_Main.wav
+rec,65.036,1,110,3254828,937d7179bc3c84aed37adfa0923457c702cfe876,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_F3_rr1_Main.wav
+rec,68.046,1,65,2466568,bdfa82195a1793b5aacc38f866d99eca359249ac,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_G#3_rr1_Main.wav
+rec,69.988,1,40,3003932,3acd941e392d3e6a7891c695176e672dc6725c6b,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_A#3_rr1_Main.wav
+rec,72.039,1,75,1574224,78fe319e7b12f99fd83647332f48ce4adc09ddbe,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_C4_rr1_Main.wav
+rec,73.986,1,15,1756616,fb5d8f274a2363b77164ad1129c629d61a36c1fb,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_D4_rr1_Main.wav
+rec,76.014,1,25,2312324,88da0dcbab8d56db321611a7c3c72ee75a299a51,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_E4_rr1_Main.wav
+rec,78.076,1,20,3121816,41e614b557cdc324120c43da17a82ab18b7bdce1,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_F#4_rr1_Main.wav
+rec,80.03,1,40,2394072,b289c2bc5f487c3ad8d9cea08668e076440a2c54,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_G#4_rr1_Main.wav
+recs,68.061,1,52,81068,95a26a981c5f74a257a1da142ba41bd8a480615f,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Staccato/AltRecorder_Stac_G#3_rr1_Main.wav
+recs,70.004,1,36,80520,6d8a7188345fd465933cbe1ab564807939321ca0,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Staccato/AltRecorder_Stac_A#3_rr1_Main.wav
+recs,72.01,1,32,82104,db96e84032789b062e96c08a7e616885beacce72,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Staccato/AltRecorder_Stac_C4_rr1_Main.wav
+recs,74.045,1,27,79108,1a2b8eb3117631eb30ea7abca8b19cbcf3e8c37f,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Staccato/AltRecorder_Stac_D4_rr1_Main.wav
+recs,76.008,1,21,76016,9860093b9546a911cab3ebab2f8c9780f4288ce2,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Staccato/AltRecorder_Stac_E4_rr1_Main.wav
+recv,65.006,1,90,2059240,62e60d6ba8abdb8fbca60d14b182201a5589b07d,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/AltRecorder_SusVib_F3_rr1_Main.wav
+recv,68.056,1,90,1869112,6483a54147fab2673729a1672869acb912f25217,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/AltRecorder_SusVib_G#3_rr1_Main.wav
+recv,69.97,1,55,1933336,b4b4d957b225ecbcc381b6d85d96e0d193c8809f,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/AltRecorder_SusVib_A#3_rr1_Main.wav
+recv,72.024,1,45,1937020,8bcb334b5ae365a03beab019345ba2131c50af00,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/AltRecorder_SusVib_C4_rr1_Main.wav
+recv,73.988,1,55,2412116,9233521956e07ee420d5d53356865571d9791f58,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/AltRecorder_SusVib_D4_rr1_Main.wav
+recv,76.046,1,40,2573704,5fd864c1628b6c7333c1523c0d47986e90b7537c,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/AltRecorder_SusVib_E4_rr1_Main.wav
+recv,78.077,1,15,2189192,813c069fb582e45b0f974a71f58f0fda8e236852,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/AltRecorder_SusVib_F#4_rr1_Main.wav
+recv,80.028,1,70,2192436,8ad95a5fa5786798cf959508172f5b0314c8fc6c,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/AltRecorder_SusVib_G#4_rr1_Main.wav
+recv,81.982,1,40,2168388,84509a99fa5746a2633daaf6488adb2e6db9061d,VCSL/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/SusVib/AltRecorder_SusVib_A#4_rr1_Main.wav
+sand,0,1,3,31556,d04a94860571471202fbf14cfcb4cc90a15ef873,"VCSL/Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr1.wav"
+sand,0,1,0,24012,45d0c9daa1e7891595c4134ae72ef9eedc0536eb,"VCSL/Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr2.wav"
+sand,0,1,3,32196,831b3482793512402dfd6f015d4a3d4abf432e49,"VCSL/Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr1.wav"
+sand,0,1,3,24672,9529768151bd8f7b17883ceb339f2d2386d32610,"VCSL/Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr2.wav"
+shake,0,1,80,258948,9ded39c0bc5bcfb2580a3fe77f2db043478b4d26,VCSL/Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr1_Mid.wav
+shake,0,1,45,237792,caa348100a957f734491c89d80fe8ad95192c97b,VCSL/Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr2_Mid.wav
+solo,54.971,1,630,2788822,bc5f7d33610abbc3000f432562f36063f1d3d725,VSCO-2-CE/Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G3_p.wav
+solo,57.028,1,110,2911130,7122b440f4dbd148a81319fca1d04a550710cef3,VSCO-2-CE/Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A3_p.wav
+solo,60.206,1,565,3096650,9f876cafa572a8719e2e93fc994c5303992b8e62,VSCO-2-CE/Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C4_p.wav
+solo,64.056,1,255,2600174,99279ebc21258ab48aae6eb63d1eb7538f28d306,VSCO-2-CE/Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E4_p.wav
+solo,66.955,1,390,2594066,7324564c663bf239802020287c217b27c76b8142,VSCO-2-CE/Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G4_p.wav
+solo,69.015,1,190,2612122,e8667671328e1cfcd769a7624c26fac133ad7b0f,VSCO-2-CE/Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A4_p.wav
+solo,72.009,1,280,2498790,71f0671d77cf8b79ce1a18ba20d9661e24f086fc,VSCO-2-CE/Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C5_p.wav
+solo,76.028,1,615,2517094,670865e19772aceab538850ea7a0d1a86024d955,VSCO-2-CE/Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E5_p.wav
+solo,79.019,1,285,2596714,a0ac97ce56dcbfb7b622abd2aa3c61678053f791,VSCO-2-CE/Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G5_p.wav
+solos,59.936,1,28,147328,c9abfda176f7c980a813cab215d8c7d9a7202702,VSCO-2-CE/Strings/Solo Violin/spic/LLVln_spic_C3_v1_rr1.wav
+solos,71.977,1,36,150832,e28743348f83c23fbacba710f2d0ca1efe1732be,VSCO-2-CE/Strings/Solo Violin/spic/LLVln_spic_C4_v1_rr1.wav
+solos,72.026,1,22,158924,c4a85464d54132ebd749a4478e0eb0aebb105434,VSCO-2-CE/Strings/Solo Violin/spic/LLVln_spic_C4_v1_rr2.wav
+solos,78.977,1,20,220868,2ffdb43df271a27a189ac6cdd94f4becdfcfd5c5,VSCO-2-CE/Strings/Solo Violin/spic/LLVln_spic_G4_v1_rr1.wav
+strum,62.006,1,3,2256716,8a723759648def9ae368a1168db7a2fb38c411b6,VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_D3_vl2_rr1.wav
+strum,63.976,1,3,1592642,0c05fad6a89e7fec1829da116f936b55872ed523,VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_E3_vl2_rr1.wav
+strum,66.008,1,6,1143626,068955b1584bce8e245f96f9bfe02a080fad670e,VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_F#3_vl2_rr1.wav
+strum,67.01,1,3,1750172,019deab1d88f73d3bb95b0d90025761295d674e9,VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_G3_vl2_rr1.wav
+strum,68.997,1,2,2144744,048e6015df8f564b94e6d98f66ea4f89b308e963,VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_A3_vl2_rr1.wav
+strum,70.999,1,6,2108888,7d823cf6a95d90a7926bf7d6eb1dc926112fdb8f,VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_B3_vl2_rr1.wav
+strum,73.0,1,6,1825982,0f252adb0f9067a51845f60dcbbb48b5930006d7,VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_C#4_vl2_rr1.wav
+strum,73.995,1,6,1729442,c9ede39d1cd5db1bad20e0213ea80de6b64355ce,VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_D4_vl2_rr1.wav
+strum,75.998,1,4,1591118,80ccd412fb25630355d652d8b67fe30d981246d6,VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_E4_vl2_rr1.wav
+strum,78.0,1,3,1035302,2292bd5641b76c678e917b6ea0723589b01193e8,VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_F#4_vl2_rr1.wav
+swell,0,1,80,5231630,d3c308fb3d372f8e3c48ee040d09b673a38a3462,VCSL/Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_roll_mp1_nloop.wav
+tamb,0,1,18,338496,11c538acc0aee9abfd5087d6ff4866753f388b29,VCSL/Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v1_rr1_Mid.wav
+tap,0,2,3,456272,b476cd61f4b04c097a2f7e5448ecb418416f469b,VCSL/Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr1_Sum.wav
+tap,0,2,0,377260,14d6b9c218c0deeb46ee524b8c3c378a11b9ec2a,VCSL/Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr2_Sum.wav
+tap,0,3,6,370992,5e2ab60690c10767a56706dc42015c92a9bcf939,VCSL/Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v3_rr1_Sum.wav
+tap,0,3,6,491912,5e21cb0502f58c9e431a1e4b90ac6fe0e96d1fe7,VCSL/Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v3_rr2_Sum.wav
+tenv,67.053,1,60,853480,0802a0e44055b64c1137752ed452507c53acde6e,VCSL/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_G3_rr1_Main.wav
+tenv,69.022,1,40,1131120,b7838c3b0a1e85db53efe4a44f922dcfb220f5c4,VCSL/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_A3_rr1_Main.wav
+tenv,70.971,1,35,1017168,1374e617f7f7d5ead3f3dc94232eeb224754f399,VCSL/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_B3_rr1_Main.wav
+tenv,71.994,1,230,1007440,2b1d43e5a3b2ec007bd7b9eb490b2e0c82da1f9d,VCSL/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_C4_rr1_Main.wav
+tenv,73.957,1,110,1172404,78aaed5f86aad65aafc50afbfa6f36f9144a2539,VCSL/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_D4_rr1_Main.wav
+tenv,75.957,1,60,1227336,f2dfba676b1ef3725e400a8ab83b820dfa1c1c55,VCSL/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_E4_rr1_Main.wav
+tenv,77.949,1,45,1103504,155bcf0d2b9cea0f6d36f683385edc1f35c33c59,VCSL/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_F#4_rr1_Main.wav
+tenv,78.966,1,30,912676,dc05e7f3f94361a769690253af919b87dccfdbc5,VCSL/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_G4_rr1_Main.wav
+timp,41.9,1,3,559976,77c36162c32a539649022e5917e0aa764a9c081b,VSCO-2-CE/Percussion/Timpani/Timpani1_Hit_v1_rr1_Sum.wav
+timp,41.9,1,6,542456,525877a1eead2c5f3034b446631341f63b9ece92,VSCO-2-CE/Percussion/Timpani/Timpani1_Hit_v1_rr2_Sum.wav
+timp,41.9,3,3,1602676,86d8e078c8820d49fd15124fe037cbd667ae8fa2,VSCO-2-CE/Percussion/Timpani/Timpani1_Hit_v3_rr1_Sum.wav
+timp,41.9,3,0,2026620,3e681d3622b0a6e73eef4c0411312969656f5f2c,VSCO-2-CE/Percussion/Timpani/Timpani1_Hit_v3_rr2_Sum.wav
+timp,46.77,1,3,1150296,0cf89f0c95be1cc91c8dea45d747bf924219b3e2,VSCO-2-CE/Percussion/Timpani/Timpani2_Hit_v1_rr1_Sum.wav
+timp,46.77,1,3,1325164,91f805e9cb2491d4fe897a4e1a6226974b6acdd5,VSCO-2-CE/Percussion/Timpani/Timpani2_Hit_v1_rr2_Sum.wav
+timp,46.77,3,0,1895164,23f38123671e904b64b45c694deec814daff98ce,VSCO-2-CE/Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav
+timp,46.77,3,0,1816436,3e2b66cceb028c6d4894d50a521cdb98f3ab01c3,VSCO-2-CE/Percussion/Timpani/Timpani2_Hit_v3_rr2_Sum.wav
+timp,49.27,1,3,929172,afeffb8bc93738852c91a1fbef8f8619039f5da6,VSCO-2-CE/Percussion/Timpani/Timpani3_Hit_v1_rr1_Sum.wav
+timp,49.27,1,3,1434376,331354ea98dc9ae7d39380b253c1ba1b1ff1ba94,VSCO-2-CE/Percussion/Timpani/Timpani3_Hit_v1_rr2_Sum.wav
+timp,49.27,3,3,1608252,1996b4911a0c0a0d6f8ef7e5efd823fbcc7612ff,VSCO-2-CE/Percussion/Timpani/Timpani3_Hit_v3_rr1_Sum.wav
+timp,49.27,3,3,1474164,f1289188398845fdd9263bf4e0808b1722e11229,VSCO-2-CE/Percussion/Timpani/Timpani3_Hit_v3_rr2_Sum.wav
+timp,52.12,1,3,1183312,62d1f1ce105698df2395e2d46a8158eaaa01deb7,VSCO-2-CE/Percussion/Timpani/Timpani4_Hit_v1_rr1_Sum.wav
+timp,52.12,1,3,751128,cbf9eeae44051eaf9900eff7802bf7ed6cd025f2,VSCO-2-CE/Percussion/Timpani/Timpani4_Hit_v1_rr2_Sum.wav
+timp,54.45,1,9,327568,dd17dd4aea5781b0761a6461e16459a66f057354,VSCO-2-CE/Percussion/Timpani/Timpani5_Hit_v1_rr1_Sum.wav
+timp,54.45,1,12,262192,18fce5347cb112c40026c885a808f0d5383bc1b3,VSCO-2-CE/Percussion/Timpani/Timpani5_Hit_v1_rr2_Sum.wav
+troll,41.9,3,3,5196524,a587ab55a495a0d19144d03d524031a2a16e4a57,VSCO-2-CE/Percussion/Timpani/Rolls/Timpani1_Roll_v3_rr1_Sum.wav
+troll,46.77,3,9,4404508,52d693f5dd22311ffcc608ab78c7baa0d404310f,VSCO-2-CE/Percussion/Timpani/Rolls/Timpani2_Roll_v3_rr1_Sum.wav
+troll,49.27,3,3,4340208,89d70965a543aaf65003eaecd2668373d0f3ad6e,VSCO-2-CE/Percussion/Timpani/Rolls/Timpani3_Roll_v3_rr1_Sum.wav
+va,54.971,1,540,2001644,7c6dbafbe1f5de539b5861515f1bf39987e354cb,VSCO-2-CE/Strings/Viola Section/susvib/ViolaEns_susvib_G2_v1_1.wav
+va,54.928,2,80,3637364,e8b4cc651229723bc4dcb781d715d6b995b5589d,VSCO-2-CE/Strings/Viola Section/susvib/ViolaEns_susvib_G2_v2_1.wav
+va,58.978,1,230,2861510,86e2428bca77c49d795e5e3d5be7dd9b022fce65,VSCO-2-CE/Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav
+va,58.988,2,75,3268364,0f7bee6ccadc6e25a101cbd7be1c27ac6e896ea4,VSCO-2-CE/Strings/Viola Section/susvib/ViolaEns_susvib_B2_v2_1.wav
+va,61.981,1,535,2789648,9a3a65b93d871964a666d6a86deec4d29425d828,VSCO-2-CE/Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav
+va,64.987,1,585,2487818,f9e0fa27802046cf9ed1e6b5625b6a815b3c09e8,VSCO-2-CE/Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav
+va,68.992,1,575,2491352,a57d0e5e328257ef14a3dd09b1debea045671527,VSCO-2-CE/Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav
+vap,47.961,2,12,631802,42b07fe5c91fa44ce0c1a9708d9a2c31ed72d273,VSCO-2-CE/Strings/Viola Section/pizz/ViolaEns_pizz_C2_v2_rr1.wav
+vap,47.972,2,28,890594,51ae8e702fb269b268d997c633e20c86d9ed2153,VSCO-2-CE/Strings/Viola Section/pizz/ViolaEns_pizz_C2_v2_rr2.wav
+vap,52.004,2,8,264506,44c2457a6e282d7c0e2a8599d82ad98d7a369c89,VSCO-2-CE/Strings/Viola Section/pizz/ViolaEns_pizz_E2_v2_rr1.wav
+vap,51.994,2,21,375290,a5772b8121c095a178ee24f404dcceea9ce147fb,VSCO-2-CE/Strings/Viola Section/pizz/ViolaEns_pizz_E2_v2_rr2.wav
+vap,54.949,1,6,239990,c6f1fcf03c6e58a8271de5241f9ebba587fde53f,VSCO-2-CE/Strings/Viola Section/pizz/ViolaEns_pizz_G2_v1_rr1.wav
+vap,55.015,1,12,233522,363365ee2f9dbab59db11e75bf354a1b5d9df4bd,VSCO-2-CE/Strings/Viola Section/pizz/ViolaEns_pizz_G2_v1_rr2.wav
+vap,54.963,2,12,780344,848f66b586381b00db427ee53af6812c736ab633,VSCO-2-CE/Strings/Viola Section/pizz/ViolaEns_pizz_G2_v2_rr1.wav
+vap,55.009,2,8,726512,7f03df3f840615771554d49f43af240c3ab2f1a8,VSCO-2-CE/Strings/Viola Section/pizz/ViolaEns_pizz_G2_v2_rr2.wav
+vas,48.01,2,38,497616,1b8860fd1fc4a363b24ec7bbf6231059dc2e1eba,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_C2_v2_rr1.wav
+vas,48.015,2,30,547260,4d57d8817155c6bf2a9886f8f4900145bf9b7fa3,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_C2_v2_rr2.wav
+vas,51.957,1,9,144364,3c273e443cec4eaab0087d572c7c991b163c5e64,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_E2_v1_rr1.wav
+vas,51.938,1,18,149048,fed0ed515a247ef69543639d3768db59a42e9fe3,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_E2_v1_rr2.wav
+vas,51.95,2,26,271708,6223e41ace2a4c3d1008d20793c6cbdb23e5f157,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_E2_v2_rr1.wav
+vas,51.965,2,18,214036,222008100682dbed82f52e914c5e8da38639c90b,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_E2_v2_rr2.wav
+vas,54.962,1,45,196048,0abf00c92f84da56264333829fe382b9935850a9,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_G2_v1_rr1.wav
+vas,54.976,1,26,137708,d02d3ee8a41945ae40687f9850c4c00a81a8c6af,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_G2_v1_rr2.wav
+vas,55.013,2,22,211020,93129efe05ce1337fde24d013057fa44a0ea831d,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_G2_v2_rr1.wav
+vas,54.994,2,34,248216,af42459a70f5b51345d79a6c4520add841c23c2c,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_G2_v2_rr2.wav
+vas,59.009,1,36,204768,00b1eb7ef0e9bda09f47a722bf516cfa313a944a,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_B2_v1_rr1.wav
+vas,59.029,1,38,206688,b5dafc0c0e8b185dbe682f73fff781d1df0fbc6e,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_B2_v1_rr2.wav
+vas,59.013,2,34,381464,0ca70c1a4810a6b40e2a3724aa36b94e2fd661b1,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_B2_v2_rr1.wav
+vas,58.992,2,22,348488,284597f40065c6ed8816d1007d22abe362d19169,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_B2_v2_rr2.wav
+vas,61.993,1,28,185208,c805f017e5c979e5c75deac8395f7ec02c02afc4,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_D3_v1_rr1.wav
+vas,62.004,1,18,196864,90be2e3ad0eb2bb667235cd1607db0018f9fdf26,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_D3_v1_rr2.wav
+vas,65.007,1,28,125928,4e3bbfc1ed1bddecbf15bb1ac15488c4d9363d4b,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_F3_v1_rr1.wav
+vas,64.982,1,18,127564,91ecd239a51a8e05d2d3342e00cacc9d2723db76,VSCO-2-CE/Strings/Viola Section/spic/Violas_spic_F3_v1_rr2.wav
+vc,36.003,1,640,2347376,ff87d1ae488d87189f33a0d18550d3bcde012f3d,VSCO-2-CE/Strings/Cello Section/susvib/susvib_C1_v1_1.wav
+vc,39.991,1,395,2468348,fcd27d29a8c0d520539cef6aad659bf9006ae730,VSCO-2-CE/Strings/Cello Section/susvib/susvib_E1_v1_1.wav
+vc,40.056,1,260,2439512,d5756d400ce67b25c332e04061dd9f32dc89d283,VSCO-2-CE/Strings/Cello Section/susvib/susvib_E1_v1_2.wav
+vc,42.979,1,495,2161700,42a2731d11a4749c3026f0618e21a8c9370c2024,VSCO-2-CE/Strings/Cello Section/susvib/susvib_G1_v1_1.wav
+vc,46.986,1,400,2372492,d6a4a2d1a688c6ccb4e1e1a56b878c9c93df468b,VSCO-2-CE/Strings/Cello Section/susvib/susvib_B1_v1_1.wav
+vc,50.063,1,525,2550956,8076f809d4f6a8057f3835e12d22751a25e39252,VSCO-2-CE/Strings/Cello Section/susvib/susvib_D2_v1_1.wav
+vc,53.06,1,240,2186012,78f52c49ddc8a357657d92b05cd89f15beb6c717,VSCO-2-CE/Strings/Cello Section/susvib/susvib_F2_v1_1.wav
+vc,56.992,1,340,2336738,76df6b474aff133b2ac9d96bf2466cb6fd865c72,VSCO-2-CE/Strings/Cello Section/susvib/susvib_A2_v1_1.wav
+vc,59.97,1,340,2444174,73ccb5dc2cc2a07926a1c41aa3c5621b19f420bf,VSCO-2-CE/Strings/Cello Section/susvib/susvib_C3_v1_1.wav
+vc,63.986,1,130,2456672,63f4d6df3a25fb95f417b5d45b5f8bf6a11107bf,VSCO-2-CE/Strings/Cello Section/susvib/susvib_E3_v1_1.wav
+vc,67.025,1,180,2431598,7880157fbb8e57fb0b7a694b8569701bc0d942ea,VSCO-2-CE/Strings/Cello Section/susvib/susvib_G3_v1_1.wav
+vcp,43.017,2,22,884180,9e6b7510899020e0deffdf7cd84ebc207057ec27,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_G1_v2_RR1.wav
+vcp,43.011,2,16,977798,dc1935483eda7148f8db4cc3b62d0f6dce23a4d6,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_G1_v2_RR2.wav
+vcp,46.959,2,14,1058144,4a241c20bb2cb76be13837019363537e85851f40,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_B1_v2_RR1.wav
+vcp,46.945,2,15,851390,7792131afbc5bdc2e2e85ca070954a72239ef523,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_B1_v2_RR2.wav
+vcp,49.992,1,14,723014,602ef076ef3e60774a7a9d99450fbceaa7f4d24b,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_D2_v1_RR1.wav
+vcp,49.983,1,12,769676,896b65e4cff10b895f49ecf50d3eb12bde14f341,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_D2_v1_RR2.wav
+vcp,50.03,2,18,770222,55891f1ec98c1742b27e0b7565c0ef2f027e9bbc,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_D2_v2_RR1.wav
+vcp,50.01,2,12,686930,15d9901c6962456d98fa7e435e485df07bd39e3e,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_D2_v2_RR2.wav
+vcp,53.05,1,10,662600,65b06f53a4d2c449f38b30a22aeea6bf1ce814af,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_F2_v1_RR1.wav
+vcp,53.096,1,38,446198,69b5bd25c32e439c69df8ce0623d767bcc98fd08,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_F2_v1_RR2.wav
+vcp,53.04,2,14,479312,20c6e50e4f6e6d4e677a66989de22ebe44af9707,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_F2_v2_RR1.wav
+vcp,53.12,2,10,537716,d172b1efd4ed288c0be128c1360583756a5d04bd,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_F2_v2_RR2.wav
+vcp,57.025,1,8,763418,3e1fec71b531697030215d70a51889260324a225,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_A2_v1_RR1.wav
+vcp,57.004,1,8,714926,2f0d3adf6cad8227f6c340d71a9b5597dfa6f319,VSCO-2-CE/Strings/Cello Section/pizzT/pizzT_A2_v1_RR2.wav
+vcs,42.974,1,26,567434,48331d770d78700e7681f681e99876531a07ce99,VSCO-2-CE/Strings/Cello Section/spic/spic_G1_v1_RR1.wav
+vcs,42.986,1,33,495434,dc77aef2b1562bbf2e7cbf7ce886fe94b32647d3,VSCO-2-CE/Strings/Cello Section/spic/spic_G1_v1_RR2.wav
+vcs,46.918,1,44,460220,fdecb0155c8203ab685159463ed1bd64f853e98f,VSCO-2-CE/Strings/Cello Section/spic/spic_B1_v1_RR1.wav
+vcs,46.978,1,50,503720,6e4aec99a9c0d7ae0304e9074f9892fd038c28e1,VSCO-2-CE/Strings/Cello Section/spic/spic_B1_v1_RR2.wav
+vcs,49.981,1,27,394016,d5424a07cdfa0213020f9d9b042baf25adca8e93,VSCO-2-CE/Strings/Cello Section/spic/spic_D2_v1_RR1.wav
+vcs,49.926,1,50,371936,2257d013d9bef0761c28418069e69a95b7601486,VSCO-2-CE/Strings/Cello Section/spic/spic_D2_v1_RR2.wav
+vcs,49.998,2,50,896108,feaa6ecee38e4b5dd478aaf88c2cb1264cc45c4c,VSCO-2-CE/Strings/Cello Section/spic/spic_D2_v2_RR1.wav
+vcs,49.96,2,45,783068,7566f8e267570edcdcf2e1b8069b4e30baaef610,VSCO-2-CE/Strings/Cello Section/spic/spic_D2_v2_RR2.wav
+vn,54.984,1,485,2341712,e2de84e8b912dbfb8df3efe7b8ee241e2bcfa027,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_G2_v1.wav
+vn,54.99,2,470,2681324,b7693eb5c9d104fc01e130ee2552dac546ee85f7,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_G2_v2.wav
+vn,56.969,1,660,1979216,b86c2e7000da2a80466196acca2ddbdf6cf83fe8,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_A2_v1.wav
+vn,56.94,2,310,2231504,5960b46c4678a146834594031d0bba1048855102,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_A2_v2.wav
+vn,58.995,1,350,2314360,c2bdf89eed02c0e7fbb11b52799ac62276787ff8,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_B2_v1.wav
+vn,58.979,2,585,2373380,4f54ea9180f4c11ec3d0e92f556003be59cb0f0c,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_B2_v2.wav
+vn,62.01,1,415,2061808,e47f9a53d487475fb049039ca7846e11c1ff830a,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_D3_v1.wav
+vn,62.013,2,295,2457908,31143ae1a31ddd57baa38b3e79a4415b108a0007,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_D3_v2.wav
+vn,66.003,1,485,1585612,996ca7e6b1d9541d2f2fd7f53ba88294693893e7,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav
+vn,65.996,2,465,1720800,33a19df9d89a5dbb174b9f72e6ae79a07327b2b6,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_F#3_v2.wav
+vn,68.965,1,625,1890316,ec84b89a4b93ecdc7e23d0c023b897b6f151bca7,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_A3_v1.wav
+vn,68.971,2,240,1671704,401653718e521b65712da594a53d22184f4a207a,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_A3_v2.wav
+vn,72.007,1,395,2063320,6d81fcafba04ca992a8b85665a56e60337929ce0,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav
+vn,71.985,2,100,2017512,1c8e05059b270f870342a03e19b93882d6dd1e1b,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_C4_v2.wav
+vn,76.002,2,205,1702620,2c33cc296b9b3654fd08fc9e9887042eabee738d,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_E4_v2.wav
+vn,78.968,2,355,2150136,c36674326c6d0b6ae8bf5d20b52b6ddd005719bb,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_G4_v2.wav
+vn,83.008,2,275,1923744,598c11bd6fb25e33c599836428e03336ad5a5031,VSCO-2-CE/Strings/Violin Section/susVib/VlnEns_susVib_B4_v2.wav
+vnp,54.999,1,14,409242,4078199c3a83b088af2374801bf02a69a34e2692,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_G2_v1_rr1.wav
+vnp,54.964,1,9,459646,ecdd5249b71aaf4147e9ee80f9f3e1221c6c46e1,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_G2_v1_rr2.wav
+vnp,54.97,2,3,532010,3ec99d0f2abd24e4fc18cf5ce5db320d7974b0ba,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_G2_v2_rr1.wav
+vnp,54.972,2,6,437694,a8787f3fd98f15b518fd21fb9a0d51e0ac0c397d,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_G2_v2_rr2.wav
+vnp,56.986,1,4,220926,93b98c5260e23178abca15764e43b2d61f0ee86a,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_A2_v1_rr1.wav
+vnp,56.916,1,21,247290,dbdb03af973cfbadefe9c6493dd37d3affaba346,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_A2_v1_rr2.wav
+vnp,56.983,2,8,187354,67424af2bfc19cbac72eee6a8fdba6acebbf735e,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_A2_v2_rr1.wav
+vnp,56.936,2,12,315758,537e430bb5d41680acb11848e489708bd6070b82,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_A2_v2_rr2.wav
+vnp,59.001,1,4,124886,3c5e8e9cc23e4832f7cd6e3b467e05edc8375761,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_B2_v1_rr1.wav
+vnp,58.925,1,8,116098,aafef0e36416a366a75565897e7355b842814194,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_B2_v1_rr2.wav
+vnp,59.023,2,16,180134,13603a872baf1c825d6f1adea446033872b3995e,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_B2_v2_rr1.wav
+vnp,58.964,2,3,292378,1d3f09cec45d4ca9ffe3cde92a7122e05a805faa,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_B2_v2_rr2.wav
+vnp,62.019,1,9,280306,81edb847a315aaab80bcb96b0531554e5dcd7683,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_D3_v1_rr1.wav
+vnp,62.048,1,12,375514,823cdc568bb895512620b025abd456f33e720e21,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_D3_v1_rr2.wav
+vnp,61.954,2,8,391226,72d0589858c7bcd1e8c616c9ae5e384dd53851be,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_D3_v2_rr1.wav
+vnp,62.0,2,9,410238,d4af565c80bcc9b5946eef87efc94040c3e2922d,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_D3_v2_rr2.wav
+vnp,65.986,1,4,197422,d8da392b5c5b778897eb9bc4e1e3ccb9cef06941,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_F#3_v1_rr1.wav
+vnp,65.928,1,12,135562,b8876db06c7edbbbb828247458e79cb3e659e870,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_F#3_v1_rr2.wav
+vnp,66.0,2,15,157066,db2ec270d423f9c4ef156bb11ad96c9d23a36883,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_F#3_v2_rr1.wav
+vnp,66.001,2,4,176738,13050c58147c0ade173a32e1167d5c85cef1e082,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_F#3_v2_rr2.wav
+vnp,68.991,1,4,163490,06793268b9279f7cac16e997732515851e619173,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_A3_v1_rr1.wav
+vnp,68.941,1,2,180382,e9e5a1ce6277be3cee527230e50923ec043d1bdc,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_A3_v1_rr2.wav
+vnp,71.99,1,6,105914,435b07a8821b1ce9bc2c3347faa2304e0075b4c7,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_C4_v1_rr1.wav
+vnp,72.022,1,12,122922,9c30ba07f8c7f032ffe9b385fa4f6c15a2f9338a,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_C4_v1_rr2.wav
+vnp,72.043,2,8,184590,2321eac4b4d5b26823a89e56a98e232fc143e121,VSCO-2-CE/Strings/Violin Section/Pizz/VlnEns_Pizz_C4_v2_rr1.wav
+vns,54.99,2,42,435542,617e0e35885885eced13fb75f1d25603e52852ea,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_G2_v2_rr1.wav
+vns,55.004,2,82,428774,8f35c6ad7e74d6f48fb8d2fab89490f080b7b8c9,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_G2_v2_rr2.wav
+vns,57.025,1,64,327090,a794cbe840ac88a90b2b23faee573f71e9ef1d91,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_A2_v1_rr1.wav
+vns,56.98,1,76,339302,ac8c4f4a4b596ff63600781a9356a94505391577,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_A2_v1_rr2.wav
+vns,56.95,2,90,347066,c1cfa82aa2b930acbacb8b1cbffc3a1158a3a0ad,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_A2_v2_rr1.wav
+vns,56.958,2,70,272346,b2f9297553bb58fdbc99b8119935d6fa215397d9,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_A2_v2_rr2.wav
+vns,58.902,1,106,115554,21f5bd5721f3e9aa124ad55164127ef80d0caddb,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_B2_v1_rr1.wav
+vns,58.872,1,54,131774,367ddae427eb9a12a3a09a432cf6e09ecf941d11,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_B2_v1_rr2.wav
+vns,58.904,2,87,160826,11b255c4b3c717ce345ecf3eb0d98638d75e1b1d,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_B2_v2_rr1.wav
+vns,58.932,2,81,172390,a1aab1c6b72d88849f17c5ad5372f090f33ff8b9,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_B2_v2_rr2.wav
+vns,61.93,1,46,212730,f23740af6543f553cf2e4483d6177f600bc6730d,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_D3_v1_rr1.wav
+vns,61.966,1,42,251726,a487a679c85544f696c2bec7e1915dbfb0503913,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_D3_v1_rr2.wav
+vns,61.993,2,87,311850,4894f893f93143180d5234212d0440110dac0b8f,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_D3_v2_rr1.wav
+vns,62.011,2,68,290746,ec4376833eaffafb05c1895ed2f31b0f22552f57,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_D3_v2_rr2.wav
+vns,66.0,1,18,126294,a1440411347da6c7ea3e2ea5e23d4ed5c65b5b98,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_F#3_v1_rr1.wav
+vns,66.144,1,48,112254,48ae2a53909309538a65e40184f4d0885b3dbe53,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_F#3_v1_rr2.wav
+vns,66.015,2,82,166870,f08c57a675190d1f562d4055b8fda58064f69cdc,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_F#3_v2_rr1.wav
+vns,65.968,2,66,192442,2e51e90cf6031974c73c1045a7c97f1e6587140b,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_F#3_v2_rr2.wav
+vns,69.011,1,64,167582,073f359ff4708b93240798353c79b98c7ba92833,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_A3_v1_rr1.wav
+vns,68.998,2,82,213126,fb4ac5e085c3d9e4a0623247a74004cbd8881f9b,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_A3_v2_rr1.wav
+vns,72.028,1,66,130390,70a464d3dd61d21e36b209573475345f4e36b46b,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_C4_v1_rr1.wav
+vns,72.017,1,92,110434,6b6d5f9f694f94f6023e85d295d6fff6837373a7,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_C4_v1_rr2.wav
+vns,71.972,2,92,167454,ae3b8629fbbdb12ca1c6627ecdc5c0228ecb9ed0,VSCO-2-CE/Strings/Violin Section/Spic/VlnEns_Spic_C4_v2_rr1.wav
+vnt,72.02,1,80,1633776,09557ef0aacba149134d4d2a002810521040645d,VSCO-2-CE/Strings/Violin Section/Trem/VlnEns_Trem_C4_v1.wav
+vnt,75.987,1,230,1555896,79a43accef11a57dde4a39b6b7aef0d291834661,VSCO-2-CE/Strings/Violin Section/Trem/VlnEns_Trem_E4_v1.wav
+vnt,78.975,1,385,1717532,7383ee7406104a63393ea279a73305b60b2e88fa,VSCO-2-CE/Strings/Violin Section/Trem/VlnEns_Trem_G4_v1.wav
+wind,0,1,80,2969842,aefe9f6b7fa1207b9cba5d893257754762818654,VCSL/Idiophones/Struck Idiophones/Mark Trees/Legacy/windchimes_slowAsc1.wav
+wood,0,1,9,107200,74858894be5bbdd0da1c4a8c46ad234ed8e9b95f,VCSL/Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav
+wood,0,1,36,107200,27f32555c46d4311f20e37c71a50e6fbb1adbfa9,VCSL/Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr2.wav
+wood,0,1,18,82468,63e544917f0dd25f9bd70314f57750243d506303,VCSL/Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr3.wav
