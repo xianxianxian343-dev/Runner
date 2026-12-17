@@ -36,7 +36,7 @@ public sealed class WindPanels
             float size = 7+(i%4)*4;
             Print(left,WindPrint.Fleur,x,y,size,size*1.37f,i%3==0 ? Gold : Cream);
         }
-        var raw = Box(left,"Portrait",0,24,462,616).gameObject.AddComponent<RawImage>();
+        var raw = Box(left,"Portrait",0,40,486,648).gameObject.AddComponent<PortraitFrame>();
         raw.raycastTarget = false;
         portrait = raw.gameObject.AddComponent<WindPortrait>();
         var silk = Print(left,WindPrint.Silk,0,-275,494,85);

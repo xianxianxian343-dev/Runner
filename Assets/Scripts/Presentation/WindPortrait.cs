@@ -31,7 +31,7 @@ public sealed class WindPortrait : MonoBehaviour
             Destroy(actor.gameObject);
         }
         actor = Instantiate(outfit,lens.transform,false);
-        actor.transform.localPosition = new Vector3(.019f,-1.186f,3.4f);
+        actor.transform.localPosition = new Vector3(.029f,-1.214f,3.4f);
         actor.transform.localRotation = Quaternion.Euler(0,159,0);
         parts = actor.GetComponentsInChildren<Renderer>(true);
         foreach (var renderer in parts)
@@ -51,7 +51,8 @@ public sealed class WindPortrait : MonoBehaviour
         lens.clearFlags = CameraClearFlags.SolidColor;
         lens.backgroundColor = Color.clear;
         lens.orthographic = true;
-        lens.orthographicSize = .535f;
+        // 在相框内多拍摄两侧的飘带区域，同时保持人物在名牌上方的原有高度。
+        lens.orthographicSize = .563f;
         lens.cullingMask = 1 << PortraitLayer;
         lens.nearClipPlane = .2f;
         lens.farClipPlane = 6;
