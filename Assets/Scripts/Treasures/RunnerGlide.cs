@@ -176,7 +176,8 @@ public sealed class RunnerGlide : MonoBehaviour
             if (!Rushing) grace=Mathf.Max(grace,.25f);
         }
         // 同一物理步将由气流接管时，取消手动指令，避免扣能后又立即触发第二次起飞。
-        if (request>0 && GameManager.Instance.Journey?.WillLift(position.z)==true) request=0;
+        // 同一步内的下滑也取消尚未执行的展翼。翻滚过程中再主动按展翼，仍可预输入。
+        if (request>0 && (diveRequested || GameManager.Instance.Journey?.WillLift(position.z)==true)) request=0;
         if (request > 0)
         {
             request = Mathf.Max(0,request-dt);
