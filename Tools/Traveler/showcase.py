@@ -55,13 +55,16 @@ def spread_fingers(rig, side, sign, pose, hand, style, flex):
     if style == 'summon':
         spread, folds = (20, 7, -10, -28), (54, 30, 50, 66)
     elif style == 'invite':
-        spread, folds = (9, 2, -7, -17), (32, 44, 55, 69)
+        # 掌心正对镜头，指尖依次扣向掌内，在邀请与撤手之间保留手指轮廓。
+        spread, folds = (13, 3, -7, -17), (38, 54, 72, 83)
     else:
         spread, folds = (9, 1, -7, -16), (16, 19, 26, 40)
     direction, inward = hand @ V((1, 0, 0)), hand @ UP
     for f in range(1, 5):
         # 第三节的屈曲小于第二节，避免产生直角的指尖或握拳般的剪影。
         bend = (folds[f-1] + flex * (4 + f)) * .01
+        if style == 'invite':
+            bend += .052 * sin(1.15 * flex + f * .61)
         splay = radians((spread[f-1] - flex*(f-2)) * sign)
         across = Quaternion(inward, splay) @ direction
         axis = across.cross(inward).normalized()

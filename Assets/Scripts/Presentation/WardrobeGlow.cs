@@ -139,8 +139,10 @@ public sealed class WardrobeGlow
             // 由手腕校准位置，纵向留出五指的活动范围。微小的上下漂移与手臂蓄力错开。
             var plane = lens.transform;
             float size = gold ? .22f : .154f;
-            var delta = gold ? new Vector3(.027f,.061f,-.055f) : new Vector3(.025f,.116f,-.087f);
-            position = hand.position+plane.TransformDirection(delta+Vector3.up*(.007f*Mathf.Sin(t*2.07f)));
+            // 邀请动作的手掌朝前、指尖向下，星核随掌面向前飘，离开袖口并给屈指留出空间。
+            var anchor = gold && middleRoot ? Vector3.Lerp(hand.position,middleRoot.position,.52f) : hand.position;
+            var delta = gold ? new Vector3(-.013f,.019f,-.076f) : new Vector3(.025f,.116f,-.087f);
+            position = anchor+plane.TransformDirection(delta+Vector3.up*(.007f*Mathf.Sin(t*2.07f)));
             aura.transform.SetPositionAndRotation(position,plane.rotation);
             aura.transform.localScale = Vector3.one * (size*(.88f+.12f*amount));
             jewel.transform.SetPositionAndRotation(position-plane.forward*.001f,plane.rotation*
