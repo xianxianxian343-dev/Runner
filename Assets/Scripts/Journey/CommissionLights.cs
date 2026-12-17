@@ -10,10 +10,10 @@ public sealed partial class CommissionLights
 {
     private readonly Mesh mesh;
     private readonly MeshRenderer view;
-    private readonly List<Vector3> positions=new List<Vector3>(1200);
-    private readonly List<Color32> tints=new List<Color32>(1200);
-    private readonly List<Vector3> uv=new List<Vector3>(1200);
-    private readonly List<int> faces=new List<int>(1800);
+    private readonly List<Vector3> positions=new List<Vector3>(2600);
+    private readonly List<Color32> tints=new List<Color32>(2600);
+    private readonly List<Vector3> uv=new List<Vector3>(2600);
+    private readonly List<int> faces=new List<int>(3900);
     private static readonly Rect Full=new Rect(0,0,1,1);
     private static readonly Color Sea=new Color32(15,211,198,255);
     private static readonly Color Sky=new Color32(132,250,241,255);
@@ -159,7 +159,10 @@ public sealed partial class CommissionLights
         var route=run.Route;
         var gifts=run.Gifts;
         bool offering=gifts!=null && gifts.Ahead<=40 && gifts.Ahead>=-9.9f && (gifts.Ahead>0 || gifts.Age<.46f);
-        if (!offering && (route.Kind==Commission.None || run.Done))
+        var trial=run.Trial;
+        float remaining=TimeTrialCourse.Length-(trial?.Distance ?? 0);
+        bool racing=trial!=null && (trial.HasGhost || remaining<=55);
+        if (!offering && !racing && (route.Kind==Commission.None || run.Done))
         {
             if (view.enabled) view.enabled=false;
             return;
@@ -172,7 +175,19 @@ public sealed partial class CommissionLights
         // 在上一项委托尚未消失时即可提前看到远处三色祈愿台。
         if (offering) GiftSteles(gifts.Depth,run.Width,gifts.Selected,
             Mathf.SmoothStep(0,1,(40-gifts.Ahead)/7),gifts.Ahead>0 ? -1 : Mathf.Clamp01(gifts.Age/.46f),run.GiftLift);
+        if (racing && remaining<=55)
+            FinishArch(trial.FinishZ,run.Width,Mathf.SmoothStep(0,1,(55-remaining)/12),trial.Finished ? trial.Coast : -1);
         if (route.Kind!=Commission.None && !run.Done) DrawCommission(run,route);
+        if (racing && trial.HasGhost)
+        {
+            // 风燕是最佳路线的视觉提示。重叠时变浅，落到镜头后方前淡出。
+            var point=trial.Pace(trial.Seconds,out float bank);
+            float ahead=point.z-trial.Distance;
+            float opacity=Mathf.InverseLerp(-3.8f,-.4f,ahead)*Mathf.InverseLerp(40,29,ahead)*
+                Mathf.Lerp(.34f,.91f,Mathf.InverseLerp(.5f,3,Mathf.Abs(ahead)))*(1-trial.Coast);
+            point.z+=trial.Start;
+            if (opacity>.002f) PaceSwallow(point,trial.Seconds,bank,opacity);
+        }
         if (positions.Count==0) { view.enabled=false; return; }
         mesh.Clear();
         mesh.SetVertices(positions);
