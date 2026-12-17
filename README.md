@@ -131,7 +131,7 @@ $target = Join-Path $PWD ('Builds\Windows64\' + (Get-Date -Format 'yyyyMMdd-HHmm
 - **城镇**　前五段源预制体保留端点、碰撞和布置位置，`.avenue` 派生新铺装。建筑与街景由 `Assets/Editor/Borough` 的五份构图脚本和 `.borough` 种子生成。可在 Unity 菜单选择「重建五段城镇装饰」和「重绘跑道远景」。详见[编辑说明](Tools/Routes/README.md#工程中的原件)。
 - **森林和废墟**　`Assets/Editor/Wilds` 的几何脚本与 `.windscape` 种子决定八段地貌和植被。修改生成器后，先执行「工具 → 风起蒙德 → 重建野外八段跑道」再执行「重建五段城镇装饰」。这两个命令会更新对应的生成资源和预制体，手工修改生成结果前请保留副本。
 - **跑道巡览**　打开 `Windrise_Routes.blend`，按空格沿 520 米路线预览。时间轴第 1、601 和 1081 帧分别到达城镇、森林和废墟。该文件是可编辑的美术副本，改动不会自动回写 Unity。生成方法见[跑道编辑副本](Tools/Routes/README.md)。
-- **声音**　[环境声合成与校验](Tools/Soundscapes/README.md)记录四个独立循环的生成办法。[《风递来一封信》乐谱与合成](Tools/Score/README.md)包含四首 96 秒曲目、委托音效和星币的可演奏分谱。主页可独立调节配乐或试听各地区曲目。
+- **声音**　[环境声合成与校验](Tools/Soundscapes/README.md)记录四个独立循环的生成办法。[《风递来一封信》管弦乐版](Tools/Score/README.md)包含四首 96 秒曲目、实录音源清单、委托音效和星币的可演奏分谱。采样库仅在离线重新编曲时使用。主页可独立调节配乐或试听各地区曲目。
 
 游戏和 Unity 项目均可直接使用已有资源。仅在重新生成美术和声音时才需要下列外部工具。
 

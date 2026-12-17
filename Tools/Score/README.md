@@ -50,3 +50,13 @@ $env:OMP_NUM_THREADS = "1"
 - [ensemble.py](ensemble.py) 写总谱的演奏版本。Part.add 用八分音符记位置与长度，用秒记延迟和抖动。lean 控制句内力度走向，layer 选择实录的力度层。path 负责共同脉搏。各段的分工由 morning、town、grove、belfry 决定。
 - [players.py](players.py) 查找最近的实录音区，轮换同音样本，按落拍时间预留弦和气柱的起音。升降调和采样率转换共用一次多相滤波。主话筒和侧向环境分开处理。
 - [concert.py](concert.py) 负责左右声场、早期反射、分频衰减、跨接缝动态控制和母带输出。[render.py](render.py) 保留旧合成版供对听，并提供通用量化与响度函数。[effects.py](effects.py) 仍用原合成器生成四条独立委托提示音。
+
+## 四曲串听
+
+在项目根目录用前文的 Python 环境和音源目录运行以下命令。脚本从工程读取四首现有母带，只在导出的串听版中重新演奏湖畔的末句，留出四秒收尾。
+
+~~~powershell
+& $python .\Tools\Score\postcard.py .\Temp\Samples .\Temp\Letter.wav
+~~~
+
+0:00 湖畔，0:16 蒙德城，0:32 低语森林，0:56 风龙废墟，1:20 回到湖畔。1:36 的长笛从 A4 回到 D5，钢琴与竖琴收束，随后是游戏中的一枚星币。此处采用独立终止式，适合在游戏外听完。请保留 Assets 中各曲原有的 96 秒长度。
