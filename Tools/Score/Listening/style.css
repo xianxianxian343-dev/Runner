@@ -1,0 +1,191 @@
+/* 视线从左上方的竖琴指向右侧实景。播放器和曲目与左侧标题共用一条版心。 */
+:root {
+  color-scheme: dark;
+  --cream:#fff6e0; --gold:#ffe2a3; --mint:#9eedd8; --ink:#0c2630;
+  --song:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+  --sans:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+}
+* { box-sizing:border-box }
+html { min-height:100%; background:var(--ink) }
+body { margin:0; font:16px/1.6 var(--sans); color:var(--cream); overflow-x:hidden }
+button, input { color:inherit; font:inherit; appearance:none; border:0; background:none; padding:0; margin:0; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+button { transition:color .2s, background-color .2s, box-shadow .2s; user-select:none }
+button:hover { color:var(--gold) }
+button:focus-visible,input:focus-visible { outline:3px solid var(--mint); outline-offset:5px }
+button:active { transform:scale(.97) }
+p,h1,h2 { margin:0 }
+svg { width:24px; height:24px; vertical-align:middle }
+.library { position:absolute; width:0; height:0; pointer-events:none }
+#vistas { position:fixed; inset:0; z-index:-1; background:#173b46; pointer-events:none }
+#vistas img { position:absolute; inset:0; opacity:0; width:100%; height:100%; object-fit:cover; object-position:54% 47%; transition:opacity 1.25s ease }
+#vistas img.show { opacity:1 }
+@media (min-aspect-ratio:2/1) {
+  #vistas img { object-position:54% 36% }
+}
+#vistas::after { content:""; position:absolute; inset:0; background:
+  linear-gradient(180deg,rgba(4,28,41,.42),transparent 23%,transparent 36%,rgba(9,36,44,.45) 58%,rgba(7,31,42,.92) 76%,#081f2b 100%),
+  linear-gradient(90deg,rgba(4,32,42,.84),rgba(5,37,48,.57) 25%,rgba(6,38,48,.09) 58%,transparent 94%) }
+main { width:min(86%,1520px); margin:0 auto; min-height:100vh; min-height:100svh; display:flex; flex-direction:column }
+header, footer, .brand, .tabs, .versions, .kicker, #passages, .rail, .bar, .level, .chimes, .transport, #pick, #notes { display:flex; align-items:center }
+header { justify-content:space-between; padding-top:clamp(24px,5vh,64px); gap:12px }
+.brand { gap:16px; text-shadow:0 2px 14px #09242daa }
+.brand svg { color:var(--gold); width:50px; height:50px }
+h1 { font:600 clamp(22px,2vw,30px)/1.22 var(--song); letter-spacing:.1em }
+.brand p { font-size:12px; letter-spacing:.35em; margin-top:5px; color:#f9efd2 }
+.versions { gap:20px }
+.ab { font-size:14px; text-shadow:0 1px 5px #183745; letter-spacing:.12em }
+.tabs { padding:4px; border-radius:50px; background:#0c2739bb; backdrop-filter:blur(15px); border:1px solid #f6ddaf80 }
+.tabs button { font-size:15px; font-weight:500; letter-spacing:.03em; padding:8px 23px; border-radius:40px }
+.tabs [aria-pressed=true] { color:#16323b; background:linear-gradient(110deg,#fff7de,#f6e4bc); box-shadow:0 1px 6px #0e242f55,inset 0 0 0 1px #fff1cb }
+.portrait { display:flex; flex-direction:column; flex:1; justify-content:center; padding:clamp(48px,9vh,132px) 0 clamp(26px,5.5vh,88px); text-shadow:0 3px 22px #071f2d77 }
+.kicker { gap:17px; color:var(--gold); font-weight:500; font-size:clamp(15px,1.18vw,20px); letter-spacing:.26em; margin:0 0 9px 3px }
+#number { font:italic 24px/1 Georgia,serif; letter-spacing:.08em; font-variant-numeric:tabular-nums }
+.kicker i { display:block; width:64px; height:1px; background:currentColor; position:relative }
+.kicker i::after { content:""; position:absolute; right:0; top:-2px; background:currentColor; width:5px; height:5px; transform:rotate(45deg) }
+h2 { font:600 clamp(52px,5.1vw,86px)/1.4 var(--song); letter-spacing:.075em; margin-left:-.025em }
+#line { font-size:clamp(16px,1.12vw,21px); line-height:1.9; letter-spacing:.05em; margin:12px 0 22px 3px; white-space:pre-line; min-height:3.8em; text-shadow:0 1px 6px #082633 }
+#passages { gap:12px; flex-wrap:wrap; padding-left:2px }
+#passages button { font-size:14px; border:1px solid #f6eacb66; background:#0e35434d; padding:6px 14px; border-radius:40px; backdrop-filter:blur(12px) }
+#passages time { font:italic 16px/1.4 Georgia,serif; color:var(--gold); margin-right:8px }
+#passages button:hover { border-color:var(--gold); background:#163440aa }
+.deck { position:relative; margin:6px 0 clamp(22px,4vh,50px) }
+.rail { gap:21px; color:#fff4df }
+.rail time { width:4ch; text-align:center; font:17px/1.25 Georgia,serif; font-variant-numeric:tabular-nums }
+.wave { position:relative; height:clamp(42px,6.5vh,76px); flex:1; --played:0% }
+.wave svg,.wave input { display:block; position:absolute; inset:0; width:100%; height:100% }
+.wave::before { content:""; background:#fff7dd4d; position:absolute; top:50%; width:100%; height:1px }
+.wave input { color:transparent; touch-action:pan-y }
+.wave input::-webkit-slider-thumb { appearance:none; width:1px; height:100%; background:transparent }
+.wave input::-moz-range-thumb { opacity:0; width:1px }
+#signal { fill:currentColor; border:none }
+.wave svg { color:#fffae4aa }
+#played { color:var(--gold) }
+#marker { position:absolute; height:100%; left:var(--played); width:2px; transform:translateX(-1px); background:#ffebb9; box-shadow:0 1px 5px #ac7627 }
+#marker:before { position:absolute; content:""; width:8px; height:8px; background:var(--gold); transform:rotate(45deg); left:-3px; top:-1px }
+.bar { margin-top:clamp(14px,2.5vh,35px); justify-content:space-between }
+.level,.chimes { flex:1; gap:14px }
+.level button,.transport button { display:grid; place-items:center; width:44px; height:44px }
+.level button { margin-left:-8px }
+#volume { --volume:72%; display:block; width:clamp(90px,10vw,168px); height:32px; background:linear-gradient(90deg,var(--cream) var(--volume),#ffffff50 var(--volume)) left center/100% 3px no-repeat }
+#volume::-webkit-slider-thumb { appearance:none; width:12px; height:12px; border-radius:12px; background:var(--cream) }
+#volume::-moz-range-thumb { width:12px; height:12px; border-radius:12px; background:var(--cream) }
+.transport { gap:clamp(16px,2.1vw,40px) }
+#next svg { transform:rotate(180deg) }
+#toggle { --size:clamp(57px,7.2vh,76px); width:var(--size); height:var(--size); border-radius:50%; color:var(--ink); background:var(--cream); box-shadow:0 0 0 4px #09293570,0 0 0 5px #ffe4a2ba }
+#toggle svg { width:48%; height:48% }
+#toggle:hover { background:white; box-shadow:0 0 0 4px #09293570,0 0 0 5px var(--gold),0 0 32px #ffe19b7a }
+.chimes { justify-content:flex-end; gap:22px }
+#pick { gap:11px; color:var(--gold); line-height:1.35; padding:5px 0 5px 6px; text-align:left; touch-action:none; -webkit-touch-callout:none }
+#pick svg { width:45px; height:45px; transition:transform .16s,filter .16s }
+#pick small { display:block; color:#f5f4dda8; font-size:12px; letter-spacing:.08em; margin-top:4px }
+#pick:hover svg,#pick.ring svg { filter:drop-shadow(0 0 7px #ffd16f94); transform:translateY(-3px) }
+#notes { gap:8px }
+#notes i { width:6px; height:6px; transform:rotate(45deg); background:#fff2cf4d }
+#notes i:nth-child(2),#notes i:nth-child(6) { margin-top:-7px }
+#notes i:nth-child(3),#notes i:nth-child(5) { margin-top:-14px }
+#notes i:nth-child(4) { margin-top:-21px }
+#notes .lit { background:var(--gold); box-shadow:0 0 8px #ffc458 }
+#status { position:absolute; left:0; right:0; top:-29px; text-align:right; font-size:13px; color:var(--cream); text-shadow:0 1px 3px #082733; pointer-events:none }
+
+/* 四首曲目的次序对应主页数字键。在窄屏上保留四个可直接点按的入口。 */
+#tracks { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-block:1px solid #f9e9b640 }
+#tracks button { position:relative; display:flex; align-items:center; gap:clamp(15px,1.8vw,34px); text-align:left; padding:clamp(15px,2.5vh,28px) 0 clamp(15px,2.5vh,28px) clamp(16px,2.35vw,42px); color:#ecf5efc7 }
+#tracks button+button::before { content:""; position:absolute; inset:25% auto 25% 0; width:1px; background:#d6e7d536 }
+#tracks button[aria-pressed=true] { background:linear-gradient(180deg,#f6e6a919,transparent); color:var(--gold) }
+#tracks button[aria-pressed=true]::after { content:""; position:absolute; inset:-1px 0 auto; height:2px; background:var(--gold) }
+#tracks button:hover { background-color:#d1efeb12; color:#fff8e2 }
+#tracks b { width:2ch; font:italic clamp(23px,2vw,35px)/1 Georgia,serif; opacity:.8 }
+#tracks small { display:block; font-size:13px; letter-spacing:.22em; color:#afcaca; margin-bottom:3px }
+#tracks [aria-pressed=true] small { color:inherit }
+#tracks strong { font:600 clamp(18px,1.45vw,25px)/1.5 var(--song); letter-spacing:.025em }
+footer { justify-content:space-between; position:relative; color:#c3d8deba; font-size:13px; letter-spacing:.055em; padding:clamp(18px,3.3vh,48px) 0 }
+footer svg { position:absolute; left:50%; transform:translateX(-50%); width:16px; height:16px; color:#ffe0a5ba }
+.touch { display:none }
+@media (min-width:901px) and (max-height:815px) {
+  header { padding-top:24px }
+  .portrait { padding:32px 0 21px }
+  h2 { font-size:clamp(46px,4.6vw,64px) }
+  #line { margin:6px 0 14px; line-height:1.73; min-height:3.46em }
+  .deck { margin-bottom:20px }
+  .bar { margin-top:12px }
+  #tracks button { padding-block:13px }
+  footer { padding:16px 0 }
+}
+@media (max-width:1050px) {
+  main { width:90% }
+  .ab,#notes { display:none }
+  footer { letter-spacing:0 }
+  #tracks button { gap:12px; padding-left:16px }
+}
+@media (max-width:900px) {
+  #tracks { grid-template-columns:1fr 1fr }
+  #tracks button:nth-child(3)::before { display:none }
+  #tracks button:nth-child(n+3) { border-top:1px solid #f9e9b624 }
+  #tracks button { padding-block:13px; padding-left:10%; gap:24px }
+  .portrait { padding:52px 0 38px }
+  #vistas::after { background:linear-gradient(180deg,#09293770,transparent 18%,#05243324 31%,#082738b5 48%,#081f2bfa 78%),linear-gradient(90deg,#082937ad,transparent 88%) }
+  .shortcuts { display:none }
+  .touch { display:inline }
+  .brand { gap:10px }
+  .brand svg { width:40px; height:40px }
+  .level { gap:2px }
+  #volume { width:86px }
+}
+@media (max-width:650px) {
+  main { width:89% }
+  header { padding-top:max(22px,env(safe-area-inset-top)); gap:6px }
+  .brand { gap:8px }
+  .brand svg { width:31px; height:37px }
+  .brand p { font-size:10px; letter-spacing:.12em; margin-top:3px }
+  h1 { font-size:18px; letter-spacing:.03em }
+  .tabs { padding:3px }
+  .tabs button { font-size:12px; padding:6px 10px }
+  #vistas { background:#092631 }
+  #vistas img { height:max(460px,60svh); object-position:52% 36% }
+  #vistas img:nth-child(2) { object-position:64% 40% }
+  #vistas img:nth-child(4) { object-position:69% 40% }
+  #vistas::after { background:linear-gradient(180deg,#092b3cb8,transparent 17%,#07263535 32%,#072635ce 65%,#092631 100%) top/100% max(461px,61svh) no-repeat }
+  .portrait { justify-content:flex-end; padding:clamp(74px,15vh,174px) 0 26px }
+  h2 { font-size:clamp(32px,9vw,47px); letter-spacing:.03em; text-shadow:0 1px 12px #041f2c8f }
+  .kicker { font-size:13px; gap:12px; margin-left:1px; margin-bottom:4px }
+  #number { font-size:19px }
+  .kicker i { width:40px }
+  #line { font-size:14px; letter-spacing:0; margin:7px 0 16px; line-height:1.7; min-height:3.4em }
+  #passages { gap:8px; padding-left:0 }
+  #passages button { font-size:12px; padding:6px 10px }
+  #passages time { font-size:14px; margin-right:6px }
+  .rail { gap:12px }
+  .wave { height:40px }
+  .rail time { font-size:14px }
+  .bar { margin-top:16px }
+  .deck { margin-bottom:24px }
+  .transport { gap:10px }
+  .transport button { width:35px }
+  #toggle { --size:48px }
+  #pick { flex-direction:column; gap:2px; text-align:center; font-size:12px; padding:0 }
+  #pick small, #volume { display:none }
+  #pick svg { width:31px; height:31px }
+  #tracks button { gap:13px; padding:13px 4px 13px 10px }
+  #tracks b { font-size:19px }
+  #tracks small { font-size:11px; letter-spacing:.14em; margin-bottom:1px }
+  #tracks strong { font-size:clamp(15px,4.3vw,18px); letter-spacing:0; white-space:nowrap }
+  footer { flex-direction:column; gap:3px; font-size:12px; padding:14px 0 max(19px,env(safe-area-inset-bottom)) }
+  footer svg { display:none }
+  #status { font-size:12px; top:-23px }
+}
+@media (max-width:374px) {
+  .brand svg,#tracks b { display:none }
+  h1 { font-size:16px }
+  .tabs button { padding-inline:8px }
+  #line { font-size:13px }
+  #tracks button { padding-left:14px }
+}
+@media (max-width:650px) and (max-height:760px) {
+  .portrait { padding-top:92px }
+  #vistas img { height:405px }
+  #vistas::after { background-size:100% 406px }
+  #tracks button { padding-block:10px }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { transition:none !important; animation:none !important }
+}
