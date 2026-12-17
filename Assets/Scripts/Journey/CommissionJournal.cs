@@ -19,7 +19,7 @@ public sealed class CommissionJournal
     private int selection, closed=-1;
     public bool Visible => screen.activeSelf;
 
-    public CommissionJournal(WindUI ui,Transform root,FestivalLedger ledger,System.Action<Commission> launch)
+    public CommissionJournal(WindUI ui,Transform root,FestivalLedger ledger,System.Action<Commission> launch,System.Action showReward)
     {
         book=ledger;
         practice=launch;
@@ -27,6 +27,11 @@ public sealed class CommissionJournal
         var sheet=Paper(screen.transform,"Commission Book",1570,910);
         FestivalIcons.Draw(sheet,FestivalArt.Diary,-636,344,91);
         ui.Title(sheet,"委托簿",-490,344,202,65,52,Ink);
+        ui.Action(sheet,"Collection Reward","集章奖励",-164,345,265,74,()=>
+        {
+            Close();
+            showReward();
+        },true,28);
         Badge(sheet,"Close Journal",658,346,74,WindPrint.Close,Close);
         Rule(sheet,281,1380,Rim);
 

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 /// <summary>图册使用同一张透明大图绘制商店徽章、沿途路标和委托印章。单图留白供三线性过滤。</summary>
 public static class FestivalIcons
 {
-    private static readonly Sprite[] cache = new Sprite[(int)FestivalArt.Token+1];
+    private static readonly Sprite[] cache = new Sprite[(int)FestivalArt.Laureate+1];
     private static Texture2D atlas;
     public static Texture2D Texture => atlas ? atlas : atlas = Resources.Load<Texture2D>("Festival");
 

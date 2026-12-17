@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>存档只记录固定编号，调整柜台的陈列顺序不会把已购信物变成别的装备。</summary>
-public enum WindItem { Breeze = 0, Pin = 1, Chime = 2, Plume = 3, Compass = 4, Dusk = 5, Lilac = 6, Frost = 7 }
+public enum WindItem { Breeze = 0, Pin = 1, Chime = 2, Plume = 3, Compass = 4, Dusk = 5, Lilac = 6, Frost = 7, Laureate = 8 }
 
 public readonly struct WindGoods
 {
@@ -10,7 +10,7 @@ public readonly struct WindGoods
     public readonly string Name, Detail;
     public readonly int Price;
     public bool IsWing => IsFinish(Id);
-    public static bool IsFinish(WindItem id) => id == WindItem.Breeze || id>=WindItem.Dusk;
+    public static bool IsFinish(WindItem id) => id==WindItem.Breeze || id>=WindItem.Dusk && id<=WindItem.Laureate;
 
     private WindGoods(WindItem id,FestivalArt art,string name,int price,string detail)
     {
@@ -31,7 +31,8 @@ public readonly struct WindGoods
         new WindGoods(WindItem.Breeze,FestivalArt.Breeze,"晨风初绿",0,"湖面上的第一缕风吹过羽梢。\n恢复晨风翼原有的青绿与碧蓝。"),
         new WindGoods(WindItem.Dusk,FestivalArt.Dusk,"落日余晖",34,"钟声渐远，屋顶泛起橙红微光。\n羽翼染上烛火与琥珀的颜色。"),
         new WindGoods(WindItem.Lilac,FestivalArt.Lilac,"暮色鸢尾",52,"林中的花瓣沾着夜露。\n紫罗兰与薄荷绿在羽尖交织。"),
-        new WindGoods(WindItem.Frost,FestivalArt.Frost,"雪山晴空",72,"从远山白雪间俯冲而下。\n霜白的羽尖划过澄澈的蓝天。")
+        new WindGoods(WindItem.Frost,FestivalArt.Frost,"雪山晴空",72,"从远山白雪间俯冲而下。\n霜白的羽尖划过澄澈的蓝天。"),
+        new WindGoods(WindItem.Laureate,FestivalArt.Laureate,"九章花冠",0,"九瓣风花缀上蔷薇色翼片。\n在正式跑酷中集齐九枚委托印章。")
     };
 
     public static string EquippedName(WindItem id)

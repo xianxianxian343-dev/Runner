@@ -103,6 +103,12 @@ public sealed class WindPanels
         message.gameObject.SetActive(result);
         message.text = result ? (newBest ? "刷新个人纪录" : "风还在吹，再试一次吧") : string.Empty;
         message.color = newBest ? Bronze : Green;
+        if (result && game.Journey!=null && game.Journey.UnlockedLaureate)
+        {
+            recordSeal.gameObject.SetActive(false);
+            message.text = "已集齐九章，去商店装备九章花冠";
+            message.color = Bronze;
+        }
         primaryText.text = result ? "再跑一局" : "继续跑酷";
         if (game.Practicing) ShowExercise(game,result);
         again.gameObject.SetActive(!result);

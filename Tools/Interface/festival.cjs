@@ -112,8 +112,14 @@ add('Grape',at(pair(wing(leaf)),0,-9,0,1.1)+[[-13,-6],[0,-8],[14,-6],[-7,6],[8,6
 add('Perfect',shield(34,teal)+dotted(26,15)+pathOf('M-21 0L-14-7-4 2 21-19 25-14-3 18Z',light)+flares);
 add('Closed',line('M-16-4V-13 C-16-38 16-38 16-13V-4',navy,13)+line('M-16-4V-13 C-16-38 16-38 16-13V-4',metal,9)+
     pathOf('M-27-4Q0-12 27-4V23Q0 43-27 23Z',teal)+gem(0,12,1.04,gold)+flares);
-add('Token',at(pathOf('M-34-22H34V-9Q21 0 34 9V22H-34V9Q-21 0-34-9Z',silk)+
-    line('M-23-14H25 M-23 14H22',brass,2)+at(flake(mint),0,0,0,.51),0,0,-22));
+// 每瓣象征一项地区委托，与游戏中九章花冠的流光、星蕊和蔷薇色羽片呼应。
+const rose=gradient('rose',['fff7dd','ffbfc4','d95379','651d41']);
+const wine=gradient('wine',['ca476e','782142','451f3a']);
+const medal=spokes(9,pathOf('M-2 1 Q-9-10-4-18 L0-22 4-18 Q9-10 2 1Z',rose,metal,1.25)+
+    line('M0-3V-13',vellum,1.05));
+add('Laureate',at(pinion(rose,wine),0,-2,0,1.06)+at(shield(17,wine),0,1)+
+    at(medal,0,1,0,.78)+glint(0,1,8)+glint(-31,-25,4)+glint(26,-19,3));
+
 async function render(){
     const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="2048" height="2048" stroke-linecap="round" stroke-linejoin="round"><defs>'+
         Object.values(paint).join('')+'</defs>'+cells.map((p,k)=>at(p.art,56+100*(k%5),56+100*Math.floor(k/5))).join('')+'</svg>';

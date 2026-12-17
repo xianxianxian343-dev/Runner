@@ -17,16 +17,31 @@ public sealed class FestivalShop
         public Card(WindUI ui,Transform grid,int slot,UnityEngine.Events.UnityAction choose)
         {
             var item=WindGoods.Shelf[slot];
-            face=Print(grid,WindPrint.Insert,(slot%4-1.5f)*191,slot<4 ? 120 : -119,181,227);
+            // 最后一行只放集章奖励，横向长签保留委托进度，避免将它误读成零元商品。
+            if (item.Id==WindItem.Laureate)
+            {
+                face=Print(grid,WindPrint.Action,0,-213,756,93);
+                face.name="Offer_"+item.Id;
+                Click(face,choose);
+                var strip=face.transform;
+                FestivalIcons.Draw(strip,item.Art,-265,3,88);
+                ui.Title(strip,item.Name,-117,2,188,48,34,Gold,true);
+                Mark(strip,Shape.Diamond,1,0,10,13,Rim);
+                number=ui.Label(strip,"",128,2,237,45,26,Cream,true);
+                cost=FestivalIcons.Draw(strip,FestivalArt.Closed,271,0,48);
+                check=FestivalIcons.Draw(strip,FestivalArt.Perfect,271,0,53);
+                return;
+            }
+            face=Print(grid,WindPrint.Insert,(slot%4-1.5f)*191,slot<4 ? 151 : -56,181,198);
             face.name="Offer_"+item.Id;
             Click(face,choose);
             var tile=face.transform;
-            Print(tile,WindPrint.Chart,0,31,131,131,Alpha(Cream,.24f));
-            FestivalIcons.Draw(tile,item.Art,0,34,122);
-            ui.Title(tile,item.Name,0,-38,172,41,27,Cream,true);
-            cost=FestivalIcons.Draw(tile,FestivalArt.Mark,-25,-78,35);
-            number=ui.Label(tile,"",0,-78,138,34,22,Gold,true);
-            check=FestivalIcons.Draw(tile,FestivalArt.Perfect,59,81,48);
+            Print(tile,WindPrint.Chart,0,27,110,110,Alpha(Cream,.24f));
+            FestivalIcons.Draw(tile,item.Art,0,30,105);
+            ui.Title(tile,item.Name,0,-31,172,40,26,Cream,true);
+            cost=FestivalIcons.Draw(tile,FestivalArt.Mark,-25,-68,33);
+            number=ui.Label(tile,"",0,-68,138,34,22,Gold,true);
+            check=FestivalIcons.Draw(tile,FestivalArt.Perfect,59,68,45);
         }
 
         public void Refresh(FestivalLedger book,int i,bool focus)
@@ -38,7 +53,13 @@ public sealed class FestivalShop
             cost.enabled=!bought;
             check.enabled=worn;
             number.color=worn ? Jade : bought ? Cream : Gold;
-            number.rectTransform.anchoredPosition=new Vector2(bought ? 0 : 11,-77);
+            if (item.Id==WindItem.Laureate)
+            {
+                WindAtlas.Apply(face,focus ? WindPrint.Confirm : WindPrint.Action);
+                number.text=worn ? "已装备" : bought ? "已集齐   ·   可装备" : "委托印章   "+book.Stamps+" / "+WindCommission.Book.Length;
+                return;
+            }
+            number.rectTransform.anchoredPosition=new Vector2(bought ? 0 : 11,-68);
             number.text=worn ? "已装备" : bought ? "已拥有" : item.Price.ToString();
         }
     }
@@ -51,7 +72,9 @@ public sealed class FestivalShop
     private readonly Button confirm;
     private readonly Image itemIcon;
     private readonly bool touch = Input.touchSupported && Application.isMobilePlatform;
-    private int slot;
+    private int slot, column;
+    private System.Action onReturn;
+    private int RewardSlot => cards.Length-1;
     private float chosen, lastPress = -1;
     private int closed = -1;
     public bool Visible => screen.activeSelf;
@@ -73,11 +96,11 @@ public sealed class FestivalShop
 
         var rack=Box(sheet,"Stock",-295,1,760,473);
         // 选中光边贴合卡片的切角，四角的金菱对齐边框。
-        cursor=Print(rack,WindPrint.Insert,0,0,192,238,new Color32(71,255,234,255)).rectTransform;
+        cursor=Print(rack,WindPrint.Insert,0,0,192,209,new Color32(71,255,234,255)).rectTransform;
         for(int sx=-1;sx<=1;sx+=2)
             for(int sy=-1;sy<=1;sy+=2)
             {
-                var gem=Mark(cursor,Shape.Panel,78*sx,99*sy,15,15,Green,1);
+                var gem=Mark(cursor,Shape.Panel,78*sx,84*sy,15,15,Green,1);
                 gem.rectTransform.localEulerAngles=Vector3.forward*45;
                 Mark(gem.transform,Shape.Panel,0,0,9,9,Gold,0);
             }
@@ -111,10 +134,27 @@ public sealed class FestivalShop
         screen.SetActive(true);
         Select(slot);
     }
+    public void OpenReward(System.Action back)
+    {
+        onReturn=back;
+        slot=RewardSlot;
+        Open();
+    }
+
     private void Close()
     {
         closed=Time.frameCount;
         screen.SetActive(false);
+        var back=onReturn;
+        onReturn=null;
+        back?.Invoke();
+    }
+
+    // 从长签返回两排货架时保留原列，连续按上、下可在三行之间循环。
+    private void Row(int delta)
+    {
+        int next=(slot/4+delta+3)%3;
+        Select(next==2 ? RewardSlot : next*4+column);
     }
 
     /// <summary>返回 true 表示这帧的输入属于商店，包括按钮刚刚关闭弹窗的那一帧。</summary>
@@ -124,8 +164,8 @@ public sealed class FestivalShop
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.B)) { Close(); return true; }
         if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Select((slot+cards.Length-1)%cards.Length);
         else if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Select((slot+1)%cards.Length);
-        else if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow)
-            || Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.W)) Select((slot+4)%cards.Length);
+        else if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) Row(-1);
+        else if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Row(1);
         else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) Exchange();
 
         float t=Time.unscaledTime-chosen;
@@ -150,21 +190,28 @@ public sealed class FestivalShop
         slot=index;
         chosen=Time.unscaledTime;
         for(int i=0;i<cards.Length;i++) cards[i].Refresh(book,i,i==slot);
-        cursor.anchoredPosition=cards[slot].face.rectTransform.anchoredPosition;
+        bool prize=slot==RewardSlot;
+        cursor.gameObject.SetActive(!prize);
+        if (!prize)
+        {
+            column=slot%4;
+            cursor.anchoredPosition=cards[slot].face.rectTransform.anchoredPosition;
+        }
         var item=WindGoods.Shelf[slot];
         total.text=book.Balance.ToString();
         itemIcon.sprite=FestivalIcons.Get(item.Art);
         title.text=item.Name;
-        category.text=item.IsWing ? "翼色   ·   仅改变外观" : "信物   ·   每次可携带一件";
+        category.text=prize ? "集章奖励   ·   限定翼色" : item.IsWing ? "翼色   ·   仅改变外观" : "信物   ·   每次可携带一件";
         description.text=item.Detail;
         bool own=book.Owns(item.Id);
         bool equipped=book.Wearing(item.Id);
-        bool canBuy=book.Balance>=item.Price;
-        price.text=own ? "永久拥有" : canBuy ? "售价  "+item.Price+"  风印" : "还差  "+(item.Price-book.Balance)+"  枚风印";
-        action.text=!own ? (canBuy ? "购买并装备" : "风印不足") :
+        bool canBuy=!prize && book.Balance>=item.Price;
+        price.text=own ? "永久拥有" : prize ? "还差  "+(WindCommission.Book.Length-book.Stamps)+"  枚不同的委托印章" : canBuy ? "售价  "+item.Price+"  风印" : "还差  "+(item.Price-book.Balance)+"  枚风印";
+        action.text=!own ? (prize ? "集章解锁" : canBuy ? "购买并装备" : "风印不足") :
             !equipped ? "装 备" : item.IsWing ? "已装备" : "卸下信物";
         confirm.interactable=own ? !item.IsWing || !equipped : canBuy;
-        footer.text="每 "+FestivalLedger.Rate+" 枚星币结算 1 枚风印     ·     已购商品可免费换用"+
+        footer.text=prize ? "在委托簿查看进度    ·    每项委托首次完成可获一枚印章    ·    练习不计入收集" :
+            "每 "+FestivalLedger.Rate+" 枚星币结算 1 枚风印     ·     已购商品可免费换用"+
             (touch ? "" : "     ·     方向键选择     回车确认     Esc 返回");
     }
 }

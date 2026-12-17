@@ -51,7 +51,7 @@ public sealed class WindTitle : MonoBehaviour
 
         ledger = FestivalLedger.Load();
         front = new WindFront(ui,root,wardrobe,settings,login,loader,StartRun,()=>guide.Open(),ledger,()=>shop.Open(),()=>journal.Open(),FootX);
-        journal = new CommissionJournal(ui,root,ledger,Begin);
+        journal = new CommissionJournal(ui,root,ledger,Begin,()=>shop.OpenReward(()=>journal.Open()));
         shop = new FestivalShop(ui,root,ledger);
         guide = new FieldGuide(ui,root,StartRun);
         WindDialogs.Style(ui, settings, login, loader);

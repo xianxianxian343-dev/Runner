@@ -17,6 +17,7 @@ public sealed class CommissionRun
     public int PerfectCount { get; private set; }
     public int Earned { get; private set; }
     public bool FirstStamp { get; private set; }
+    public bool UnlockedLaureate { get; private set; }
     public bool Done { get; private set; }
     public Commendation Result { get; private set; }
     public float Position { get; private set; }
@@ -177,6 +178,7 @@ public sealed class CommissionRun
         {
             FirstStamp=book.Stamp(Route.Kind)==Commendation.None;
             book.Mark(Route.Kind,Result);
+            if (FirstStamp && book.Owns(WindItem.Laureate)) UnlockedLaureate=true;
             Earned=Reward+(perfect ? PerfectBonus : 0)+(FirstStamp ? Discovery : 0);
             Bonus+=Earned;
         }

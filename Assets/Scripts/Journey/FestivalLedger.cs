@@ -17,7 +17,20 @@ public sealed class FestivalLedger
     public WindItem Wing => wing;
     public WindItem? Relic => relic==WindItem.Breeze ? (WindItem?)null : relic;
 
-    public bool Owns(WindItem item) => item == WindItem.Breeze || (owned & (1 << (int)item))!=0;
+    public int Stamps
+    {
+        get
+        {
+            int count=0;
+            foreach (var job in WindCommission.Book)
+                if (Stamp(job.Kind)!=Commendation.None) count++;
+            return count;
+        }
+    }
+
+    // 收集奖励直接由九个不同的印章决定，旧进度读入后也能立即获得。无需额外领取或扣费。
+    public bool Owns(WindItem item) => item==WindItem.Laureate ? Stamps==WindCommission.Book.Length :
+        item==WindItem.Breeze || (owned & (1 << (int)item))!=0;
     public bool Wearing(WindItem item) => WindGoods.IsFinish(item) ? wing==item : relic==item;
 
     /// <summary>购买与装备在同一次存档内完成。已拥有的装备只切换状态，扣款不受渲染状态影响。</summary>
@@ -27,7 +40,7 @@ public sealed class FestivalLedger
         WindGoods item = WindGoods.Shelf[slot];
         if (!Owns(item.Id))
         {
-            if (balance<item.Price) return false;
+            if (item.Id==WindItem.Laureate || balance<item.Price) return false;
             balance-=item.Price;
             owned|=1 << (int)item.Id;
         }
@@ -52,7 +65,7 @@ public sealed class FestivalLedger
             }
         }
         book.balance = Mathf.Max(0,book.balance);
-        if (!WindGoods.IsFinish(book.wing) || book.wing>WindItem.Frost || !book.Owns(book.wing))
+        if (!WindGoods.IsFinish(book.wing) || !book.Owns(book.wing))
             book.wing=WindItem.Breeze;
         if (book.relic<WindItem.Pin || book.relic>WindItem.Compass || !book.Owns(book.relic))
             book.relic=WindItem.Breeze;

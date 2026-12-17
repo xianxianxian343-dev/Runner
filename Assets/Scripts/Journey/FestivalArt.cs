@@ -25,5 +25,5 @@ public enum FestivalArt
     Grape,
     Perfect,
     Closed,
-    Token
+    Laureate
 }
