@@ -351,6 +351,7 @@ public sealed class PlayerControlScript : MonoBehaviour
         if (!Running) return;
         if (other.CompareTag("Obstacle"))
         {
+            GameManager.Instance.Journey?.ObstructedAt(other.bounds.center.z);
             if (Glider && Glider.Rushing) { Glider.BreakThrough(other); return; }
             if (Glider && Glider.Protected) return;
             if (!blessings || !blessings.Protect()) GameManager.Instance.GameOver();

@@ -39,7 +39,7 @@ public sealed class CommissionRun
     public int Combo { get; private set; }
     public float Draft => Route.Kind==Commission.Gates ? Combo*.25f*Mathf.SmoothStep(1,0,(Position-72)/13) : 0;
     public bool Tracking { get; private set; }
-    private int resolved, success, preparedTile=int.MinValue;
+    private int resolved, success, rung, preparedTile=int.MinValue;
 
     public CommissionRun(FestivalLedger ledger,PlayerControlScript pilot,Transform parent,Commission exercise,TimeTrialRun trial=null)
     {
@@ -69,7 +69,7 @@ public sealed class CommissionRun
         var route=Schedule.Nearby(z);
         if (route.Start==Route.Start && route.Kind==Route.Kind) return;
         Route=route;
-        resolved=success=Score=Earned=0;
+        resolved=success=rung=Score=Earned=0;
         Result=Commendation.None;
         FirstStamp=entered=Done=Tracking=false;
         tracked=0;
@@ -129,6 +129,17 @@ public sealed class CommissionRun
                 else if (offset>2.7f) resolved |= 1<<i;
                 continue;
             }
+            if (Route.Kind==Commission.Chimes)
+            {
+                // 到达钟心时记录姿势。等身体完全越过路障再响钟，期间撞上木栏会取消本次候选。
+                if (offset<0) break;
+                if (offset<.44f && Mathf.Abs(p.x-Route.Lane(i)*Width)<=.87f && PoseFits(i,p.y))
+                    rung|=1<<i;
+                if (offset<.82f) break;
+                if ((rung & (1<<i))!=0) Hit(i);
+                else resolved|=1<<i;
+                continue;
+            }
             if (offset < -1.2f) break;
             if (offset>1.4f)
             {
@@ -162,6 +173,14 @@ public sealed class CommissionRun
         }
     }
 
+    // 护盾与破风能让玩家继续前进，不能把撞开钟座算成完成跳跃或翻滚。
+    public void ObstructedAt(float depth)
+    {
+        if (Route.Kind!=Commission.Chimes || Done) return;
+        for (int i=0;i<4;i++)
+            if (Mathf.Abs(depth-Route.Start-Route.Depth(i))<.1f) resolved|=1<<i;
+    }
+
     private bool PoseFits(int i,float y)
     {
         bool flying=player.Glider && player.Glider.Flying;
@@ -170,7 +189,7 @@ public sealed class CommissionRun
             case Commission.Crystal: return player.Glider && player.Glider.Rushing && y<1.88f;
             case Commission.Updraft: return flying && y>=1.96f;
             case Commission.Chimes:
-                return Route.Upper(i) ? !flying && y>.65f : player.Rolling;
+                return Route.Upper(i) ? !flying && y>=.85f : player.Grounded && player.Rolling;
             default: return !flying && y<1.92f;
         }
     }
