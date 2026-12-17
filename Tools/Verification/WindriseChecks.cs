@@ -21,7 +21,7 @@ public static partial class WindriseChecks
     private const string Product = "WindriseVerification";
     private enum Stage
     {
-        Choose, FirstRun, Paused, WaitForCollision, Retry, NewRun, RushPause, Rush,
+        Choose, FirstRun, Paused, WaitForCollision, Retry, NewRun, RushStarted, RushPause, Rush,
         Home, Shop, PracticeLoad, PracticeRun, Journal, Official, Receipt, RaceLoad, Racing, RacePaused, CourseList
     }
     private static Stage stage;
@@ -272,11 +272,17 @@ public static partial class WindriseChecks
                 wings.ChargeAtLeast(wings.cost);
                 Check(wings.Ready && wings.RushReady,"满能量没有同时开放两种能力");
                 Press("Dash");
-                wings.Rush();
-                wings.Request();
-                Check(wings.Rushing && !wings.Flying && !wings.RushReady && !wings.Ready &&
-                      wings.Charge == wings.cost - RunnerGlide.RushCost,"破风重复扣能或未互斥");
-                pausedRush = wings.RushRemaining;
+                Next(Stage.RushStarted);
+                break;
+            case Stage.RushStarted:
+                // 帧末统一处理按钮和键盘，下一帧检查是否确实由点击启动。
+                var started=player.Glider;
+                Check(started.Rushing,"点击破风没有启动");
+                started.Rush();
+                started.Request();
+                Check(!started.Flying && !started.RushReady && !started.Ready &&
+                      started.Charge==started.cost-RunnerGlide.RushCost,"破风重复扣能或未互斥");
+                pausedRush=started.RushRemaining;
                 Press("Pause");
                 Next(Stage.RushPause);
                 break;
