@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123341">
+<title>风起蒙德 · 旅途手记</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header id="cover">
+  <div class="cover-inner wrap">
+    <div class="brand">
+      <span class="crest"></span>
+      <h1><span class="wordmark" aria-label="风起蒙德" role="img"></span></h1>
+      <div class="mini"><i></i>风 花 纪 行<i></i></div>
+      <p>从蒙德城出发，穿过林间的风，<br>在古塔下给下一圈挑一份祝福。</p>
+    </div>
+    <aside class="audio" aria-label="原声唱片">
+      <div class="now">
+        <button type="button" class="disc" id="play" aria-label="播放配乐"><span id="sign"></span></button>
+        <div class="album">
+          <small>风递来一封信　<i id="trackNo">01 / 04</i></small>
+          <b id="trackName"></b>
+          <label><input id="seek" type="range" min="0" max="96" step="0.1" value="0" aria-label="配乐进度"><time id="clock">0:00</time></label>
+        </div>
+        <button type="button" class="step" id="next" aria-label="下一曲">›</button>
+      </div>
+      <div class="tracks" id="tracks"></div>
+      <audio id="song" preload="metadata"></audio>
+    </aside>
+  </div>
+  <div class="filigree"></div>
+</header>
+<main class="wrap">
+ <nav id="tabs" aria-label="手记目录"></nav>
+ <div id="chapter"></div>
+</main>
+<footer class="wrap">
+ <span>风起蒙德　<span class="turq">✦</span>　旅途手记</span>
+ <span>图像与声音来自游戏　·　离线阅读</span>
+</footer>
+<dialog id="zoom">
+  <button id="leave" type="button" aria-label="退出大图">×</button>
+  <figure><img id="large" alt=""><figcaption><button type="button" class="step" id="lastShot" aria-label="上一张">‹</button><span id="photoName"></span><button type="button" class="step" id="nextShot" aria-label="下一张">›</button></figcaption></figure>
+</dialog>
+<dialog id="cinema" aria-label="操作示范">
+  <div class="demoTitle"><b id="filmTitle"></b><span>实机示范　·　此处可放慢回看</span></div>
+  <button id="closeFilm" type="button" aria-label="关闭示范">×</button>
+  <video id="screen" muted playsinline preload="none" aria-label="九项委托实跑"></video>
+  <div id="instruction"></div>
+  <div class="controls"><button id="toggle" aria-label="播放或暂停">暂停</button><input id="scrub" type="range" min="0" max="9" step="0.016667" value="0" aria-label="示范进度"><button id="slower" type="button" aria-pressed="false">半速</button><button id="replay" type="button">重播</button></div>
+  <small class="mirror">本次跑法仅供参考。遇到镜像路线，左右键对调。</small>
+</dialog>
+<script>
+const assets=/* ASSETS */{};
+/* GUIDE */
+</script>
+</body></html>

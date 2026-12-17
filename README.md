@@ -5,6 +5,7 @@
 ## 运行
 
 - **试玩包**　完整解压，运行 `Windrise.exe`。保留同目录的 `Windrise_Data`、`MonoBleedingEdge` 和随附文件。无需登录即可游玩。
+- **离线手记**　用浏览器打开交付目录的《旅途手记.html》。在「三地委托」点「看操作示范」，可以拖动进度条或半速回看九种跑法。编辑和重新打包见 [手记制作说明](Tools/TravelBook/README.md)。
 - **Unity 工程**　在 Unity Hub 中添加包含 `Assets`、`Packages` 和 `ProjectSettings` 的文件夹。打开 `Assets/Scenes/StartScene.unity` 进入主页，直接运行 `Assets/Scenes/Game1.unity` 可调试跑道。
 - **从 Git 获取**　仓库使用 Git LFS，首次检出后确认已执行 `git lfs pull`。交付的源码 ZIP 已包含实际 FBX 和纹理文件，无需 Git LFS。
 
