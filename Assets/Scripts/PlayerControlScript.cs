@@ -52,8 +52,10 @@ public sealed class PlayerControlScript : MonoBehaviour
     public int Lane { get; private set; }
     public bool Grounded { get; private set; } = true;
     // 破风加速与原里程加速共用空间尺度，跳跃、换道的落点不会被额外速度拉长。
-    public float Pace => Mathf.SmoothStep(1,topPace,Mathf.InverseLerp(80,fullSpeedMetres,Distance))
-                         * (1f+TrialWind+(Glider && Glider.Rushing ? .34f : .32f*Tailwind));
+    private float RoadPace => Mathf.SmoothStep(1,topPace,Mathf.InverseLerp(80,fullSpeedMetres,Distance));
+    public float Pace => RoadPace * (1f+TrialWind+(Glider && Glider.Rushing ? .34f : .32f*Tailwind));
+    // 即将消失的风门加成不参加预估。长串空中星币按整次飞行都能保持的速度铺设。
+    public float CruiseSpeed => speedMove*.5f*RoadPace*(1f+TrialWind);
     private float TrialWind => GameManager.Instance ? GameManager.Instance.Trial?.Wind ?? 0 : 0;
     public float Tailwind => GameManager.Instance ? GameManager.Instance.Journey?.Draft ?? 0 : 0;
     public float Speed => speedMove * .5f * Pace;

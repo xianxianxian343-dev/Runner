@@ -62,6 +62,7 @@ public sealed class CommissionRun
     public void Draw() => lights.Draw(this);
     public bool Taken(int i) => (success & (1<<i))!=0;
     public bool Passed(int i) => (resolved & (1<<i))!=0;
+    public bool WillLift(float depth) => !entered && Route.Kind==Commission.Updraft && depth>=Route.Start;
 
     private void Prepare(float z)
     {

@@ -134,12 +134,13 @@ public sealed class RunnerGlide : MonoBehaviour
         float x0 = from.x - lane * pilot.laneWidth;
         var game=GameManager.Instance;
         float endZ=game.Trial?.FinishZ ?? float.PositiveInfinity;
+        float speed=pilot.CruiseSpeed;
         // 风场自带空中星币，主动起飞的币线只铺到气流入口。提前收翼后已经离开入口则无此限制。
         var journey=game.Journey;
         if (journey!=null && journey.Available)
         {
             int first=Mathf.FloorToInt(from.z/CommissionRoute.Tile);
-            int last=Mathf.FloorToInt((from.z+pilot.Speed*seconds)/CommissionRoute.Tile);
+            int last=Mathf.FloorToInt((from.z+speed*seconds)/CommissionRoute.Tile);
             for (int k=first;k<=last;k++)
             {
                 var stop=journey.Schedule.OnSection(k,out _);
@@ -152,7 +153,7 @@ public sealed class RunnerGlide : MonoBehaviour
             float u = i/(float)(route.Length-1);
             float x = Mathf.SmoothStep(lane,second,Mathf.InverseLerp(.15f,.31f,u));
             x = Mathf.SmoothStep(x,third,Mathf.InverseLerp(.58f,.74f,u));
-            float ahead = pilot.Speed * Mathf.Lerp(.57f, seconds-.27f, u);
+            float ahead = speed * Mathf.Lerp(.57f, seconds-.27f, u);
             var coin = route[i];
             if (from.z+ahead>endZ-1.55f)
             {
@@ -174,6 +175,8 @@ public sealed class RunnerGlide : MonoBehaviour
             RushRemaining=Mathf.Max(0,RushRemaining-dt);
             if (!Rushing) grace=Mathf.Max(grace,.25f);
         }
+        // 同一物理步将由气流接管时，取消手动指令，避免扣能后又立即触发第二次起飞。
+        if (request>0 && GameManager.Instance.Journey?.WillLift(position.z)==true) request=0;
         if (request > 0)
         {
             request = Mathf.Max(0,request-dt);
