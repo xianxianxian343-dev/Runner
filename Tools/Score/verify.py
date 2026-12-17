@@ -1,6 +1,7 @@
 """从磁盘回读成品，检查同步、循环边界和混音余量。可另外生成一条转场试听带。"""
 
 import argparse
+import re
 from pathlib import Path
 
 import numpy as np
@@ -28,7 +29,27 @@ def segment(wave, center, before, after):
     return wave[np.arange(start, start+length) % len(wave)]
 
 
-def audition(tracks, destination):
+PAIRS = {('Town', 'Grove'): 'CityForest',
+         ('Grove', 'Belfry'): 'ForestRuins',
+         ('Belfry', 'Town'): 'RuinsCity'}
+
+
+def compensation():
+    # 直接读取游戏的三项补偿系数。换母带后，旧数字若已不适用会在验证时给出建议值。
+    source = Path(__file__).resolve().parents[2]/'Assets/Scripts/Journey/WindScore.cs'
+    entries = dict(re.findall(r'const\s+float\s+(\w+)\s*=\s*(\d*\.\d+)f\s*;',
+                              source.read_text(encoding='utf-8-sig')))
+    return {pair: float(entries[key]) for pair, key in PAIRS.items()}
+
+
+def crossfade(before, after, progress, shared):
+    # 和 WindScore.Mix 一样，先做平滑的距离插值，再补偿同步低音与独立旋律的能量。
+    b = smooth(progress)
+    a = 1.-b
+    return (a*before+b*after)/np.sqrt(a*a+b*b+2.*shared*a*b)
+
+
+def audition(tracks, destination, factors):
     # 依次四处首尾衔接、三处跨区，再接上一轮跑道的最后一拍回到第一拍。
     destination.parent.mkdir(parents=True, exist_ok=True)
     strips = []
@@ -47,8 +68,7 @@ def audition(tracks, destination):
         a = segment(tracks[i], center, 2.9, 2.9)
         b = segment(tracks[j], center, 2.9, 2.9)
         t = np.arange(len(a), dtype=np.float32) / RATE
-        amt = smooth((t-2.)/1.8)[:,None]
-        append(a*(1.-amt) + b*amt)
+        append(crossfade(a, b, ((t-2.)/1.8)[:,None], factors[i, j]))
     sf.write(destination, np.concatenate(strips), RATE, subtype='PCM_16')
 
 
@@ -71,19 +91,23 @@ def verify(directory, preview=None):
         if np.abs(x[[0,-1]]).max() > 2/32768 or abs(peak(x)-ceiling) > .05:
             raise ValueError(f'{name} 尾音或峰值有误')
         print(f'{name}  {len(x)} 帧  {peak(x):.2f} dBTP  {db(np.sqrt((x*x).mean())):.2f} dBFS RMS')
-    # 三对跑道都在同一时刻取样，在交接点各以一半幅度叠加。检查反相抵消和混合电平。
-    for first, second in (('Town','Grove'), ('Grove','Belfry'), ('Belfry','Town')):
+    factors = compensation()
+    for (first, second), shared in factors.items():
         x, y = tracks[first], tracks[second]
-        cross = (x+y)*.5
+        # 把整条循环都置于混合中点。任意时刻都可换区，不能只测前几小节。
+        raw = loudness((x+y)*.5)
+        cross = crossfade(x, y, np.float32(.5), shared).astype(np.float32)
         level, top = loudness(cross), peak(cross)
-        coeff = float((x*y).mean()/np.sqrt((x*x).mean()*(y*y).mean()))
-        if level < -20.5 or top > -1.5:
-            raise ValueError(f'{first} 和 {second} 叠加有异常')
-        print(f'{first} → {second}  线性混合中点 {level:.2f} LUFS  {top:.2f} dBTP  相关系数 {coeff:.3f}')
+        ideal = 2.*10.**((raw+17.)/10.)-1.
+        print(f'{first} → {second}  线性中点 {raw:.2f} LUFS  游戏中点 {level:.2f} LUFS  '
+              f'{top:.2f} dBTP  共享系数 {shared:.2f}')
+        if abs(level+17.) > .08 or top > -1.5 or not 0. <= shared <= 1.:
+            raise ValueError(f'{first} 和 {second} 叠加超限，请查母带与 '
+                             f'{PAIRS[first, second]}，建议值 {ideal:.2f}')
     if preview:
         if preview.resolve() in {(directory/(name+'.wav')).resolve() for name in (*TRACKS, *CUES)}:
             raise ValueError('试听带路径不能覆盖配乐或提示音')
-        audition(tracks, preview)
+        audition(tracks, preview, factors)
         print(f'已导出试听带 {preview}')
 
 

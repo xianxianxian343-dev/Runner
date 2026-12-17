@@ -6,6 +6,11 @@ using UnityEngine;
 /// </summary>
 public sealed class WindScore
 {
+    // 取自三组母带叠加的实测响度。Tools/Score/verify.py 会连同音轨一起核对。
+    private const float CityForest = .18f;
+    private const float ForestRuins = .13f;
+    private const float RuinsCity = .16f;
+
     private readonly AudioSource[] bands;
     private readonly TrackManager route;
     private readonly float gain;
@@ -45,6 +50,16 @@ public sealed class WindScore
         foreach (var band in bands) band.PlayScheduled(startTime);
     }
 
+    private static float SharedPower(TrackManager.District first, TrackManager.District second)
+    {
+        // 接缝两侧顺序不影响结果。单区播放保持原电平。
+        if (first == second) return 1f;
+        if (first != TrackManager.District.Ruins && second != TrackManager.District.Ruins)
+            return CityForest;
+        return first == TrackManager.District.City || second == TrackManager.District.City
+            ? RuinsCity : ForestRuins;
+    }
+
     public void Mix(float musicGain = 1f)
     {
         if (paused || !route) return;
@@ -52,9 +67,10 @@ public sealed class WindScore
         route.Surroundings(11, out var from, out var to, out float progress);
         float b = Mathf.SmoothStep(0,1,progress);
         float a = 1 - b;
-        // 实测三对曲目的相关系数约为 0.22，补偿两首乐曲交叠时的响度凹陷。
-        // 静音也保留三轨的播放时钟，下次听见音乐时仍与当前区域同拍。
-        float volume = gain * musicGain * envelope / Mathf.Sqrt(.22f + .78f * (a*a + b*b));
+        // 低音、部分竖琴和鼓点同相，其他声部独立。用每一对的共享能量补偿中点，
+        // 只调增益，保持静音分轨和星币取音所用的采样位置同步向前。
+        float power = a*a + b*b + 2f*a*b*SharedPower(from,to);
+        float volume = gain * musicGain * envelope / Mathf.Sqrt(power);
         for (int i=0; i<bands.Length; i++)
         {
             float weight = (i == (int)from ? a : 0) + (i == (int)to ? b : 0);
