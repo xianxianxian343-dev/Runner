@@ -195,12 +195,18 @@ public sealed class WindHud
             clock=new TrialClock(ui,scoreGroup,trial);
         }
         clock?.Tick(trial);
-        int current = Mathf.FloorToInt(trial?.Distance ?? player.Distance);
-        if (metres!=current)
+        float progress=trial?.Distance ?? player.Distance;
+        int current=Mathf.FloorToInt(progress);
+        bool changed=metres!=current;
+        if (changed)
         {
-            metres = current;
-            distance.text = metres + " m";
-            string line = OpeningTip();
+            metres=current;
+            distance.text=metres+" m";
+        }
+        // 首组教学多看一次小数里程及角色姿势，防止玩家已经来不及跳时还提示按键。
+        if (changed || (trial==null && !GameManager.Instance.Practicing && current<32))
+        {
+            string line=OpeningTip(progress);
             if (hint!=line)
             {
                 guidePlate.gameObject.SetActive(line!=null);
@@ -221,7 +227,7 @@ public sealed class WindHud
 
     // 出生点 z=1，矮栏与低门中心分别在 19、31 米。两个动作都随里程缩放，
     // 先预告，再在有效的按键窗口亮金，避免玩家一见提示就按、到障碍前已落地或站起。
-    private string OpeningTip()
+    private string OpeningTip(float progress)
     {
         guide.color = Cream;
         var game=GameManager.Instance;
@@ -242,8 +248,11 @@ public sealed class WindHud
         if (metres<31)
         {
             if (player.Lane!=0) return "从侧道绕行";
-            if (metres<13) return "前方矮栏    准备跳跃";
+            if (progress<13.2f) return "前方矮栏    准备跳跃";
+            // 收起最后一段来不及完成的指令。动作一旦开始也不催促重复输入。
+            if (metres<19 && (progress>=16.7f || !player.Grounded)) return null;
             if (metres>=19 && metres<25) return "前方低门    准备翻滚";
+            if (metres>=25 && (progress>=29.9f || player.Rolling)) return null;
             guide.color = Gold;
             if (metres<19) return touch ? "现在上滑    跳过矮栏" : "空格    跳过矮栏";
             return touch ? "现在下滑    翻滚穿过低门" : "S    翻滚穿过低门";
