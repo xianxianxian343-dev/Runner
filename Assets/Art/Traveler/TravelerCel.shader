@@ -9,6 +9,9 @@ Shader "Mondstadt/TravelerCel"
         _Rim ("边缘光", Range(0,1)) = 0.30
         [HideInInspector] _PalmLight ("星核位置",Vector) = (0,0,0,0)
         [HideInInspector] _PalmColor ("星光色",Color) = (0,0,0,1)
+        [HideInInspector] _PalmHeel ("掌根与强度",Vector) = (0,0,0,0)
+        [HideInInspector] _PalmAxis ("腕到指根",Vector) = (0,0,0,0)
+        [HideInInspector] _PalmSpan ("掌宽",Vector) = (0,0,0,0)
         _Fill ("面部补光", Range(0,1)) = 0
         _SkinWarmth ("肤色暖度", Range(0,1)) = 0
     }
@@ -21,6 +24,7 @@ Shader "Mondstadt/TravelerCel"
             float4 _BaseMap_ST;
             half4 _ShadeColor, _Ink;
             float4 _PalmLight;
+            float4 _PalmHeel, _PalmAxis, _PalmSpan;
             half4 _PalmColor;
             half _Width, _Rim, _Fill, _SkinWarmth;
         CBUFFER_END
@@ -89,6 +93,22 @@ Shader "Mondstadt/TravelerCel"
                 {
                     float3 fromHand=_PalmLight.xyz-i.positionWS;
                     half nearGlow=saturate(1-dot(fromHand,fromHand)*38.);
+                    if (_PalmHeel.w>0)
+                    {
+                        // 掌根轻压暖影，拇指球和小鱼际留出柔软的高光。四指节只压暗指缝和背光侧。
+                        float3 arm=i.positionWS-_PalmHeel.xyz;
+                        half h=dot(arm,_PalmAxis.xyz);
+                        half x=dot(arm,_PalmSpan.xyz);
+                        half peach=smoothstep(.61h,.846h,baseColor.r)*smoothstep(.035h,.128h,baseColor.r-baseColor.g)
+                                *smoothstep(.285h,.495h,baseColor.b)*(1-smoothstep(.175,.226,length(arm)));
+                        half pad=saturate(1.0h-length(half2((x-.35h)*2.32h,(h-.56h)*1.73h)));
+                        half pink=saturate(.31h+.57h*smoothstep(.5h,.91h,h)+.21h*abs(x)-.3h*pad);
+                        half socket=1.0h-smoothstep(.04h,.16h,abs(h-.96h+.23h*x*x));
+                        half edge=1-smoothstep(.19h,.89h,saturate(dot(n,view)));
+                        half3 shade=half3(.024h,.177h,.142h)*pink+
+                                    half3(.065h,.105h,.094h)*(.64h*socket+edge)-half3(.048h,.045h,.01h)*pad;
+                        lit*=1.0h-shade*peach*_PalmHeel.w;
+                    }
                     // 星核最亮时也保留手指明暗和血色，袖口、饰边仍完整接收青色反射。
                     lit += _PalmColor.rgb * (.32h * nearGlow * nearGlow * _PalmLight.w * (1.0h - .88h * skin));
                 }

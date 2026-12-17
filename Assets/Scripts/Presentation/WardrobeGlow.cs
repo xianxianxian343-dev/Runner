@@ -14,6 +14,11 @@ public sealed class WardrobeGlow
     private static readonly int Spark = Shader.PropertyToID("_PalmLight");
     private static readonly int Hue = Shader.PropertyToID("_PalmColor");
 
+    private static readonly int Heel = Shader.PropertyToID("_PalmHeel");
+    private static readonly int Axis = Shader.PropertyToID("_PalmAxis");
+    private static readonly int Across = Shader.PropertyToID("_PalmSpan");
+    private Transform indexRoot, middleRoot, littleRoot;
+
     private readonly MaterialPropertyBlock style = new MaterialPropertyBlock();
     private readonly MeshRenderer shadow, left, right, aura, jewel;
     private readonly Mesh crystal;
@@ -95,6 +100,12 @@ public sealed class WardrobeGlow
         var bones = body.bones;
         Transform Bone(string first,string second) => System.Array.Find(bones,b => b && b.name == (gold?second:first));
         hand = Bone("RightHand","Bip001 L Hand");
+        if (gold)
+        {
+            indexRoot=Bone(null,"Bip001 L Finger1");
+            middleRoot=Bone(null,"Bip001 L Finger2");
+            littleRoot=Bone(null,"Bip001 L Finger4");
+        }
         leftFoot = Bone("LeftFoot","Bip001 L Foot");
         leftToe = Bone("LeftToes","Bip001 L Toe0");
         rightFoot = Bone("RightFoot","Bip001 R Foot");
@@ -144,6 +155,17 @@ public sealed class WardrobeGlow
         style.Clear();
         style.SetVector(Spark,new Vector4(position.x,position.y,position.z,hand ? amount : 0));
         style.SetColor(Hue,tone);
+        // 复地重天掌心正对镜头。以腕骨与指根建立掌面局部坐标，转动时掌缘暖色跟着手走。
+        if (gold && hand && indexRoot && middleRoot && littleRoot)
+        {
+            var axis=middleRoot.position-hand.position;
+            var span=indexRoot.position-littleRoot.position;
+            span=Vector3.ProjectOnPlane(span,axis.normalized);
+            var wrist=hand.position;
+            style.SetVector(Heel,new Vector4(wrist.x,wrist.y,wrist.z,amount));
+            style.SetVector(Axis,axis/Mathf.Max(axis.sqrMagnitude,.0001f));
+            style.SetVector(Across,span/Mathf.Max(span.sqrMagnitude,.0001f));
+        }
         body.SetPropertyBlock(style);
     }
 
