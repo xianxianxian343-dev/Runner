@@ -24,6 +24,12 @@ public sealed class TrackManager : MonoBehaviour
     [Tooltip("离开上一段后保留一段距离，让跟拍镜头通过。")]
     [Min(0)] public float recycleBuffer = 12f;
 
+    // 清单只由 PlayerSceneryBuild 写入构建场景副本。编辑器与自定义跑道默认没有条目。
+    [SerializeField, HideInInspector] private Mesh[] playerScenery;
+#if UNITY_EDITOR
+    public void SetPlayerSceneryForBuild(Mesh[] meshes) => playerScenery = meshes;
+#endif
+
     private sealed class TrackUnit
     {
         public GameObject road;
@@ -74,6 +80,12 @@ public sealed class TrackManager : MonoBehaviour
             });
         }
         if (itinerary.Count == 0) return;
+        // 13 段会反复移动，景观风动完全由着色器完成。仅在整条路线装配完毕后
+        // 放弃静态网格的 CPU 副本，保留原有 GPU 数据、包围盒与共享引用。
+        if (!Application.isEditor && playerScenery != null && itinerary.Count == CommissionRoute.LapSections)
+            foreach (var mesh in playerScenery)
+                if (mesh && mesh.isReadable) mesh.UploadMeshData(true);
+
         capacity = Mathf.Clamp(activeTrackCount,1,itinerary.Count);
         if (contentGenerator && GameManager.Instance && forestStart==5 && ruinsStart==9 &&
             itinerary.Count==CommissionRoute.LapSections &&
