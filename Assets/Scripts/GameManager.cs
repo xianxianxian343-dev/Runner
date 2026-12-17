@@ -50,6 +50,8 @@ public sealed class GameManager : MonoBehaviour
 
     private void Start()
     {
+        // 首帧 HUD 尚无绘制深度，射线还无法区分技能按钮与道路。等首屏显示后再读取操作。
+        panelChanged=Time.frameCount;
         if (Trial!=null)
         {
             // 竞速起点统一装备，尊重玩家选择的翼色。信物和正式委托进度只在无尽旅程生效。
