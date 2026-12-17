@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 public class SettingsManager : MonoBehaviour
@@ -56,7 +56,9 @@ public class SettingsManager : MonoBehaviour
 
     public void OnVolumeChanged(float value)
     {
-        value = Mathf.Clamp01(value);
+        // 让滑轨、百分比和真正的静音状态一致。读取历史音量时仍保留原值。
+        value = Mathf.Round(Mathf.Clamp01(value)*100f)*.01f;
+        if (volumeSlider) volumeSlider.SetValueWithoutNotify(value);
         AudioListener.volume = value;
         if (volumeValueText) volumeValueText.text = Percent(value);
         PlayerPrefs.SetFloat(VOLUME_KEY, value);
@@ -65,7 +67,8 @@ public class SettingsManager : MonoBehaviour
 
     public void OnMusicChanged(float value)
     {
-        value = Mathf.Clamp01(value);
+        value = Mathf.Round(Mathf.Clamp01(value)*100f)*.01f;
+        if (musicSlider) musicSlider.SetValueWithoutNotify(value);
         if (AudioManager.Instance) AudioManager.Instance.SetMusicVolume(value);
         if (musicValueText) musicValueText.text = Percent(value);
         PlayerPrefs.SetFloat(MUSIC_KEY, value);
@@ -98,5 +101,5 @@ public class SettingsManager : MonoBehaviour
         else if (Input.GetKeyDown(KeyCode.Alpha4)) SelectTune(WindTune.Belfry);
     }
 
-    private static string Percent(float volume) => Mathf.RoundToInt(volume * 100f) + "%";
+    private static string Percent(float volume) => (volume>0 && volume<.005f ? "<1" : Mathf.RoundToInt(volume*100).ToString())+"%";
 }

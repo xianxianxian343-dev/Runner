@@ -31,7 +31,7 @@ public static class WindDialogs
         login.tipText = Fit(ui.Label(account,"",0,-63,696,48,26,Bronze),16);
         ui.Action(account,"Register","注 册",-151,-142,274,84,login.OnRegisterClicked,false,31);
         ui.Action(account,"LogIn","登 录",151,-142,274,84,login.OnLoginClicked,true,31);
-        ui.Label(account,"仅供本机试玩，请勿输入常用密码。",0,-242,660,54,25,Muted);
+        ui.Label(account,"本机账号共用进度。登录仅供演示，请勿使用真实密码。",0,-242,702,54,24,Muted);
 
         // 加载仍使用真实异步进度。星盘只随时间转动，不参与切场景与换装判断。
         var loading = Frame(loader.loadingPanel,255);
