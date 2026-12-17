@@ -21,6 +21,16 @@
 
 委托音效均为单次播放，时长分别为 **QuestStart** 1.00 秒、**QuestHit** 0.32 秒、**QuestDone** 1.30 秒、**QuestPerfect** 1.60 秒。开始用上行问句，命中用短木声与空五度，完成向下回主音，完美完成向上展开。命中声峰值略低，便于连续触发。
 
+## 由拾取奏出的和弦
+
+每枚星币敲响一片定在 D6 的琉璃，连续拾取会在本小节的和弦内先升后降。停顿超过 0.52 秒后重新起句。引风之羽吸来的密集星币每 76 毫秒最多响一次，星币与充能仍逐枚计算。五个短音通道独立保留余韵，同时随游戏暂停。三个地区的乐队共享采样时钟，所以切换配器不会让星币的声音走调。
+
+**pickups.py** 从总谱提取每两拍的四个音，低音、琉璃和提示音的音名采用同一套记法。修改 CHANGES、BPM 或配器后，运行下列命令校验。去掉最后的 **--check** 可更新分谱。星币轻击、道具与起落音的波形由 **Tools/WindTreasure/chimes.py** 合成。
+
+~~~powershell
+py -3.12 .\Tools\Score\pickups.py .\Assets\Scripts\Journey\CoinNotes.cs --check
+~~~
+
 ## 离线重建
 
 在项目根目录打开 PowerShell。此版本用 Python 3.12 和 requirements.txt 中的依赖渲染。以下命令先在 Temp 生成试听版，避免直接覆盖游戏中的 WAV。

@@ -25,7 +25,7 @@ public sealed class AudioManager : MonoBehaviour
     private float titleVolume, departure = 1;
     private float musicGain;
     public float MusicVolume { get; private set; }
-    private float lastCoin = -1;
+    private CoinChimes stars;
     private TravelerWardrobe wardrobe;
     private WindBlessings effects;
     private RunnerGlide glider;
@@ -59,6 +59,7 @@ public sealed class AudioManager : MonoBehaviour
             score = new WindScore(BGM, grove, belfry, ambience.route);
             if (paused) score.SetPaused(true);
         }
+        if (ad && coin && ambience && ambience.route) stars = new CoinChimes(ad,coin,BGM);
         wardrobe = FindObjectOfType<TravelerWardrobe>();
         if (wardrobe) wardrobe.Changed += Outfit;
         glider = FindObjectOfType<RunnerGlide>();
@@ -95,17 +96,15 @@ public sealed class AudioManager : MonoBehaviour
 
     public void PlayCoin()
     {
-        // 引风之羽可能一帧吸来数枚星币。只合并提示音，分数和粒子仍逐枚结算。
-        if (Time.time - lastCoin < .063f) return;
-        lastCoin = Time.time;
-        Play(coin,.32f);
+        if (paused) return;
+        stars?.Pick();
     }
 
-    public void Jump() => Play(leap,.30f);
-    public void Roll() => Play(tumble,.29f);
+    public void Jump() => Play(leap,.238f);
+    public void Roll() => Play(tumble,.228f);
     private void Outfit() => Play(silk,.36f);
-    private void Wings() => Play(soar,.56f);
-    private void Dash() => Play(soar,.37f);
+    private void Wings() => Play(soar,.453f);
+    private void Dash() => Play(soar,.32f);
     public void BeginCommission() => Play(questStart,.32f);
     public void Stamp() => Play(questHit,.23f);
     public void CompleteCommission(bool perfect) => Play(perfect ? questPerfect : questDone,perfect ? .35f : .33f);
@@ -116,9 +115,9 @@ public sealed class AudioManager : MonoBehaviour
     {
         switch (kind)
         {
-            case TreasureKind.WindFeather: Play(feather,.49f); break;
-            case TreasureKind.CrystalWard: Play(shield,.47f); break;
-            case TreasureKind.TwinStars: Play(twins,.46f); break;
+            case TreasureKind.WindFeather: Play(feather,.386f); break;
+            case TreasureKind.CrystalWard: Play(shield,.398f); break;
+            case TreasureKind.TwinStars: Play(twins,.382f); break;
         }
     }
 
@@ -173,6 +172,7 @@ public sealed class AudioManager : MonoBehaviour
             if (state) BGM.Pause();
             else BGM.UnPause();
         }
+        stars?.SetPaused(state);
         if (!ad) return;
         if (state) ad.Pause();
         else ad.UnPause();
