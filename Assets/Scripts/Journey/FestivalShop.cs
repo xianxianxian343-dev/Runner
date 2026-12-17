@@ -76,7 +76,7 @@ public sealed class FestivalShop
     private System.Action onReturn;
     private int RewardSlot => cards.Length-1;
     private float chosen, lastPress = -1;
-    private int closed = -1;
+    private int closed = -1, selectedFrame=-1;
     public bool Visible => screen.activeSelf;
 
     public FestivalShop(WindUI ui,Transform root,FestivalLedger ledger)
@@ -161,6 +161,7 @@ public sealed class FestivalShop
     public bool Tick()
     {
         if (!Visible) return closed==Time.frameCount;
+        if (selectedFrame==Time.frameCount) return true;
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.B)) { Close(); return true; }
         if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Select((slot+cards.Length-1)%cards.Length);
         else if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Select((slot+1)%cards.Length);
@@ -187,6 +188,7 @@ public sealed class FestivalShop
 
     private void Select(int index)
     {
+        selectedFrame=Time.frameCount;
         slot=index;
         chosen=Time.unscaledTime;
         for(int i=0;i<cards.Length;i++) cards[i].Refresh(book,i,i==slot);

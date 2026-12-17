@@ -30,7 +30,7 @@ public sealed class TrialMenu
     private readonly Text[] receipts = new Text[3];
     private readonly Text count, boost, swallow;
     private readonly RectTransform pointer;
-    private int selected, closed = -1, opened = -1, launched = -1;
+    private int selected, closed = -1, selectedFrame = -1, launched = -1;
     private float changed;
     private bool animating;
 
@@ -133,7 +133,6 @@ public sealed class TrialMenu
 
     public void Open(int index=0)
     {
-        opened = Time.frameCount;
         int total = 0;
         // 与同一页的商店共享账本，浏览赛程只读取成绩，不解析最快轨迹。
         for (int i=0; i<cards.Length; ++i)
@@ -154,6 +153,7 @@ public sealed class TrialMenu
 
     private void Select(int index)
     {
+        selectedFrame=Time.frameCount;
         selected = index;
         pointer.anchoredPosition = new Vector2(-718,cards[index].rectTransform.anchoredPosition.y);
         changed = Time.unscaledTime;
@@ -203,15 +203,10 @@ public sealed class TrialMenu
     {
         // 刚开启或关闭的同一帧也接管按键，避免触发主页换装和出发。
         if (!Visible) return closed==Time.frameCount;
-        if (opened==Time.frameCount) return true;
+        if (selectedFrame==Time.frameCount) return true;
         if (Input.GetKeyDown(KeyCode.T) || Input.GetKeyDown(KeyCode.Escape))
         {
             Close();
-            return true;
-        }
-        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
-        {
-            Launch();
             return true;
         }
         if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.LeftArrow) ||
@@ -220,6 +215,11 @@ public sealed class TrialMenu
         else if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.RightArrow) ||
                  Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.D))
             Select((selected+1)%cards.Length);
+        else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        {
+            Launch();
+            return true;
+        }
 
         // 委托图章沿着路线依次轻弹。停稳后不再触发界面重排。
         if (animating)

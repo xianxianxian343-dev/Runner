@@ -86,7 +86,7 @@ public sealed class WindPanels
         ui.Key(finishedTip,"R",-130,0,49,43,22);
         ui.Label(finishedTip,"重开",-65,2,88,46,24,Muted);
         ui.Key(finishedTip,"Esc",45,0,76,43,22);
-        homeKey = ui.Label(finishedTip,"返回主页",148,2,125,46,24,Muted);
+        homeKey = Fit(ui.Label(finishedTip,"返回主页",153,2,134,46,24,Muted),21);
         view.SetActive(false);
     }
 
@@ -138,9 +138,9 @@ public sealed class WindPanels
             message.text=run.Result==Commendation.Perfect ? "完美达成" :
                 run.Result==Commendation.Completed ? "练习达成" : "再试试吧";
         primaryText.text=result ? "再练一次" : "继续练习";
-        home.GetComponentInChildren<Text>().text="返回手册";
-        homeKey.text="返回手册";
-        pauseHome.text="手册";
+        home.GetComponentInChildren<Text>().text="返回委托簿";
+        homeKey.text="返回委托簿";
+        pauseHome.text="委托";
     }
 
     private void ShowTrial(TimeTrialRun trial,bool result)

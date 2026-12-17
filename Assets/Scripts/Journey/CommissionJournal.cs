@@ -16,7 +16,7 @@ public sealed class CommissionJournal
     private readonly System.Action<Commission> practice;
     private readonly bool touch=Input.touchSupported && Application.isMobilePlatform;
     private float appear;
-    private int selection, closed=-1;
+    private int selection, closed=-1, selectedFrame=-1;
     public bool Visible => screen.activeSelf;
 
     public CommissionJournal(WindUI ui,Transform root,FestivalLedger ledger,System.Action<Commission> launch,System.Action showReward)
@@ -114,6 +114,7 @@ public sealed class CommissionJournal
 
     private void Choose(int index)
     {
+        selectedFrame=Time.frameCount;
         selection=index;
         appear=Time.unscaledTime;
         for(int i=0;i<plates.Length;i++)
@@ -129,13 +130,14 @@ public sealed class CommissionJournal
     public bool Tick()
     {
         if (!Visible) return closed==Time.frameCount;
+        if (selectedFrame==Time.frameCount) return true;
         if (Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.Escape)) { Close(); return true; }
         int direction=Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A) ? -1 :
                       Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D) ? 1 :
                       Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) ? -3 :
                       Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S) ? 3 : 0;
-        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) { Launch(); return true; }
         if (direction!=0) Choose((selection+direction+plates.Length)%plates.Length);
+        else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) { Launch(); return true; }
         float t=Time.unscaledTime-appear;
         seal.rectTransform.localScale=Vector3.one*(1+.12f*Mathf.Sin(t*17)*Mathf.Exp(-6*t));
         seal.rectTransform.anchoredPosition=new Vector2(0,136+3*Mathf.Sin(t*2.2f));

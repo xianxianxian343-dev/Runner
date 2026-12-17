@@ -124,10 +124,20 @@ public sealed class WindTitle : MonoBehaviour
             p.localEulerAngles = new Vector3(0,0,24+Mathf.Cos(a)*31);
             p.localScale = Vector3.one*(.67f+.32f*Mathf.Cos(a*.8f));
         }
+    }
+
+    private bool PageVisible => shop.Visible || journal.Visible || races.Visible || guide.screen.activeSelf ||
+                                settings.settingsPanel.activeSelf || login.loginPanel.activeSelf;
+
+    private void Navigate()
+    {
         if (shop.Tick() || journal.Tick() || races.Tick()) return;
         if (guide.screen.activeSelf)
         {
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.H)) guide.Close();
+            else if (Input.GetKeyDown(KeyCode.J)) { guide.Close(); journal.Open(); }
+            else if (Input.GetKeyDown(KeyCode.B)) { guide.Close(); shop.Open(); }
+            else if (Input.GetKeyDown(KeyCode.T)) { guide.Close(); races.Open(); }
             else if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.RightArrow))
                 guide.Flip();
             else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
@@ -159,7 +169,11 @@ public sealed class WindTitle : MonoBehaviour
     {
         // 统一在键盘和鼠标响应后判断弹页状态，从指南直接出发时只响出发声。
         if (loader.loadingPanel.activeSelf) return;
-        bool shown = shop.Visible || journal.Visible || races.Visible || guide.screen.activeSelf || settings.settingsPanel.activeSelf || login.loginPanel.activeSelf;
+        // EventSystem 已处理完本帧点击。刚打开的商店不能吃到上一页的回车，
+        // 点关闭的一帧也不能把同帧空格传给主页的出发按钮。
+        if (pageOpen==PageVisible) Navigate();
+        if (loader.loadingPanel.activeSelf) return;
+        bool shown=PageVisible;
         if (pageOpen == shown) return;
         pageOpen = shown;
         if (AudioManager.Instance) AudioManager.Instance.TurnPage(shown);

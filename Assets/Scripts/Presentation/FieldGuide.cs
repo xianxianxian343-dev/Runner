@@ -43,10 +43,10 @@ public sealed class FieldGuide
         ui.Title(right,"风的祝福",21,198,436,62,37,Green);
         Treasure(right,109,WindPrint.Feather,Jade,"引风之羽","吸取星币 8 秒，带拾风铃延长至 10 秒");
         Treasure(right,17,WindPrint.Shield,new Color32(154,223,255,255),"晶风护盾","抵挡一次碰撞，破裂后短暂无敌");
-        Treasure(right,-75,WindPrint.Twins,new Color32(238,193,255,255),"双倍星辉","10 秒内获得双倍星币");
+        Treasure(right,-75,WindPrint.Twins,new Color32(238,193,255,255),"双倍星辉","10 秒内双倍星币，竞速时双倍充能");
         Treasure(right,-167,WindPrint.Glide,Gold,"晨风翼","飞行时按 S 或再次按 F 收翼");
 
-        ui.Label(moves,"也可用方向键或滑动操作。通常每枚星币充能 1 点，破风和飞行中只得分。",0,-268,1200,48,25,Muted);
+        ui.Label(moves,"方向键或滑动也可操作。每枚星币通常充能 1 点，破风和飞行中不充能。按 T 进入竞速。",0,-268,1200,48,25,Muted);
 
         journey=Box(card,"纪行收藏",0,0,1260,570);
         var work=Box(journey,"委托与商店",-311,0,547,484);
@@ -117,6 +117,6 @@ public sealed class FieldGuide
         var seal = Print(parent,WindPrint.Jewel,-196,y,77,77);
         Print(seal.transform,glyph,0,1,47,47,tint);
         ui.Label(parent,title,73,y+19,404,43,28,Ink,false,TextAnchor.MiddleLeft).fontStyle=FontStyle.Bold;
-        ui.Label(parent,effect,73,y-19,404,41,24,Muted,false,TextAnchor.MiddleLeft);
+        Fit(ui.Label(parent,effect,73,y-19,404,41,24,Muted,false,TextAnchor.MiddleLeft),20);
     }
 }

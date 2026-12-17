@@ -23,6 +23,7 @@ public sealed class GameManager : MonoBehaviour
     public bool Practicing => Exercise!=Commission.None;
     public int Seals => Trial!=null ? Trial.Award : Practicing ? 0 : Coins / FestivalLedger.Rate + (Journey?.Bonus ?? 0);
     private bool leaving, settled;
+    private int panelChanged=-1;
 
     private void Awake()
     {
@@ -59,7 +60,8 @@ public sealed class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (leaving) return;
+        // 物理碰撞可以先于本帧 Update 打开结算。只接受面板显示之后的快捷键。
+        if (leaving || panelChanged==Time.frameCount) return;
         if (Trial!=null && Trial.Finished && !isGameOver)
         {
             if (Trial.Coast>=1) GameOver();
@@ -90,6 +92,7 @@ public sealed class GameManager : MonoBehaviour
     public void PauseGame()
     {
         if (isPaused || isGameOver || leaving || Trial?.Finished==true) return;
+        panelChanged=Time.frameCount;
         isPaused = true;
         Time.timeScale = 0;
         if (AudioManager.Instance) AudioManager.Instance.SetPaused(true);
@@ -99,6 +102,7 @@ public sealed class GameManager : MonoBehaviour
     public void ResumeGame()
     {
         if (!isPaused || isGameOver || leaving) return;
+        panelChanged=Time.frameCount;
         isPaused = false;
         Time.timeScale = 1;
         if (AudioManager.Instance) AudioManager.Instance.SetPaused(false);
@@ -136,6 +140,7 @@ public sealed class GameManager : MonoBehaviour
     public void GameOver()
     {
         if (isGameOver || isPaused || leaving) return;
+        panelChanged=Time.frameCount;
         isGameOver = true;
         SaveRecords();
         if (AudioManager.Instance)
