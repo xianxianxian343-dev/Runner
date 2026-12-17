@@ -16,17 +16,34 @@ public sealed class TreasurePickup : MonoBehaviour
     private float duration;
     private double attractedAt;
 
+    // 发光片在 56 米外已由 Glow.shader 淡出。给斜视和相机跟随留出余量再停更远景。
+    private const float StillRange = 76, FullRange = 56;
+    private Renderer halo;
+    private float nextLook;
+
+    private void Awake()
+    {
+        if (!IsCoin || !art) return;
+        var glow = art.Find("Halo");
+        if (glow) halo = glow.GetComponent<Renderer>();
+    }
+
     private void OnEnable()
     {
         collector = null;
         body = null;
-        art.localPosition = Vector3.zero;
+        nextLook = 0;
+        art.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(10,0,0));
+        if (halo) halo.enabled = true;
     }
 
     public void Attract(Transform destination,Rigidbody driver=null)
     {
         if (collector || !IsCoin) return;
         collector = destination;
+        // 磁吸和复用不受上一次远景采样时刻影响。
+        nextLook = 0;
+        if (halo) halo.enabled = true;
         body = driver;
         start = art.position;
         attractedAt = Time.fixedTimeAsDouble;
@@ -61,10 +78,35 @@ public sealed class TreasurePickup : MonoBehaviour
         // 暂停指令可能在本帧早于吸币到达。先冻结飞行进度，防止物件已经隐藏、计分却被拒绝。
         var game = GameManager.Instance;
         if (game && (game.isPaused || game.isGameOver)) return;
-        float phase = Time.time * 3.5f + transform.position.z * .42f;
-        if (collector) Fly();
-        else art.localPosition = Vector3.up * ((IsCoin ? .054f : .11f) * Mathf.Sin(phase));
-        // 控制摆幅，避免硬币侧对玩家时完全看不见。
-        art.localRotation = Quaternion.Euler(10f, (IsCoin ? 32f : 18f)*Mathf.Sin(phase*.68f),0);
+        float now = Time.time;
+        if (now < nextLook) return;
+        float z = transform.position.z;
+        float swing = 1;
+        if (IsCoin && !collector && game && game.Player)
+        {
+            float ahead = z - game.Player.transform.position.z;
+            if (ahead > StillRange)
+            {
+                // 远处保持正面轮廓，触发器仍照常工作。按高于最大跑速的 30 米/秒预留唤醒时间。
+                if (halo && halo.enabled) halo.enabled = false;
+                nextLook = now + Mathf.Min(.8f,(ahead-StillRange)/30f);
+                return;
+            }
+            if (halo && !halo.enabled) halo.enabled = true;
+            swing = Mathf.SmoothStep(0,1,Mathf.InverseLerp(StillRange,FullRange,ahead));
+        }
+        // 全部近景由同一时钟定相，软启动摆幅，没有从对象池里带回的陈旧朝向。
+        float phase = now * 3.5f + z * .42f;
+        var spin = Quaternion.Euler(10f,(IsCoin ? 32f : 18f)*swing*Mathf.Sin(phase*.68f),0);
+        if (collector)
+        {
+            Fly();
+            art.localRotation = spin;
+        }
+        else
+        {
+            float lift = (IsCoin ? .054f : .11f)*swing*Mathf.Sin(phase);
+            art.SetLocalPositionAndRotation(Vector3.up*lift,spin);
+        }
     }
 }
