@@ -39,11 +39,12 @@ public static class WindRunnerBuild
             var air = Only<WindSoundscape>(scene);
             bool home = path == Home;
             // 三条跑道曲长度必须逐采样一致，否则每次循环都会错开一些拍子。
-            var score = home ? new[] {audio.BGM.clip} : new[] {audio.BGM.clip, audio.grove, audio.belfry};
+            var score = home ? new[] {audio.BGM.clip, audio.town, audio.grove, audio.belfry} :
+                new[] {audio.BGM.clip, audio.grove, audio.belfry};
             Check(audio.BGM.loop && audio.BGM.playOnAwake == home && score.All(c => c &&
                   c.loadType == AudioClipLoadType.CompressedInMemory && c.preloadAudioData &&
                   c.frequency == 44100 && c.channels == 2 && c.samples == 96*44100) &&
-                  score.Select(c => c.name).SequenceEqual(home ? new[] {"Morning"} :
+                  score.Select(c => c.name).SequenceEqual(home ? new[] {"Morning","Town","Grove","Belfry"} :
                   new[] {"Town","Grove","Belfry"}), scene.name + " 原创配乐、采样长度和启动方式");
             Check(home || (audio.questStart && audio.questHit && audio.questDone && audio.questPerfect),
                   "委托起始、命中、完成与完美提示音");
@@ -159,6 +160,32 @@ public static class WindRunnerBuild
               label + " 缺少材质或着色器编译失败");
     }
 
+    // 委托与祈愿路标由运行时代码创建，单看场景引用查不到丢失的图集、材质和目录编号。
+    private static void CheckFestival()
+    {
+        var plate = Resources.Load<Texture2D>("Festival");
+        Check(plate && plate.width == 2048 && plate.height == 2048, "风花纪行图集");
+        var icons = Enum.GetValues(typeof(FestivalArt)).Cast<FestivalArt>().Select(FestivalIcons.UV).ToArray();
+        Check(icons.Length == 25 && icons.Distinct().Count() == icons.Length &&
+              icons.All(r => r.width > 0 && r.height > 0 && r.xMin >= 0 && r.yMin >= 0 &&
+                             r.xMax <= 1 && r.yMax <= 1), "商店与路标图章采样范围");
+        foreach (var key in new[] {"Signet","GaleSilk"})
+        {
+            var paint = Resources.Load<Material>(key);
+            Check(paint && paint.shader && !ShaderUtil.ShaderHasError(paint.shader), key+" 材质和着色器");
+        }
+        var jobs = WindCommission.Book;
+        Check(jobs.Length == 3*CommissionRoute.RegionKinds && jobs.Select((j,i) =>
+              (int)j.Kind == i+1 && j.Goal > 0 && j.Goal <= j.Perfect && j.Perfect <= j.Full &&
+              (uint)j.Icon < icons.Length && !string.IsNullOrEmpty(j.Rules)).All(ok => ok),
+              "委托编号、图章和完成条件");
+        var shelf = WindGoods.Shelf;
+        Check(shelf.Length == Enum.GetValues(typeof(WindItem)).Length &&
+              shelf.Select(item => item.Id).Distinct().Count() == shelf.Length &&
+              shelf.All(item => (uint)item.Art < icons.Length && item.Price >= 0) &&
+              shelf[shelf.Length-1].Id == WindItem.Laureate, "商店条目、价格与集章奖励");
+    }
+
     private static void CheckRoad(Scene scene, TravelerModel[] outfits)
     {
         var pilot = Only<PlayerControlScript>(scene);
@@ -170,6 +197,11 @@ public static class WindRunnerBuild
         var glide = Only<RunnerGlide>(scene);
         var wings = glide.wingPrefab;
         Check(wings && wings.left && wings.right && wings.left != wings.right, "左右翼骨");
+        Check(glide.cost == RunnerGlide.RushCost*2 && new[] {wings.left, wings.right}.All(half =>
+              half.GetComponentsInChildren<MeshRenderer>(true).Any(part => part.sharedMaterial &&
+              part.sharedMaterial.HasProperty("_Dye") && !ShaderUtil.ShaderHasError(part.sharedMaterial.shader))),
+              "左右翼片染色与破风能量");
+        CheckFestival();
         var track = Only<TrackManager>(scene);
         var roads = track.trackPrefabs;
         Check(track.player == pilot.transform && roads.Length == 13 &&
