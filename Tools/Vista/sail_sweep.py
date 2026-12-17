@@ -75,6 +75,15 @@ def verify(models,sails,require=.15,debug=False):
         r1=radius.max()+pad
         back=xyz[chosen,1].min()-pad
         front=xyz[chosen,1].max()+pad
+        # 即使两者前后错开，从正面看也应留白。花廊是塔身轴承下方、半径超过 5.2 米的构件。
+        # 使用整圈最远端，计入花藤摆动与帆布最坏形变，不依赖某个好看的静态角度。
+        body,_,gust=meshes[name.replace('Sails_', 'Mill_')]
+        local=(body-pivot)@basis
+        outer=np.hypot(local[:,0],local[:,1]-6.94*scale)>5.2*scale
+        gallery=outer & (local[:,2]<-3*scale)
+        vertical=-float(np.max(local[gallery,2]+gust[gallery]))-r1
+        if not debug and vertical<.65*scale:
+            raise RuntimeError(f'{name} 的帆尖至花架仅高出 {vertical:.3f} 米。')
         clearances={}
         for other,(p,tri,wind) in meshes.items():
             if other.startswith('Sails_'):continue
@@ -87,7 +96,7 @@ def verify(models,sails,require=.15,debug=False):
                     print(' ',j,np.round(xyz[tri[j]].mean(axis=0),2),np.round(p[tri[j]].mean(axis=0),2))
         nearest=min(clearances,key=clearances.get)
         result[name]=dict(radius=round(float(r1),4),depth=[round(float(back),4),round(float(front),4)],
-                          closest=nearest,clearance=round(clearances[nearest],4))
+                          gallery_gap=round(float(vertical),4),closest=nearest,clearance=round(clearances[nearest],4))
         if debug:print(name,sorted(clearances.items(),key=lambda e:e[1])[:5],result[name])
         if not debug and clearances[nearest]+1e-7<require:
             raise RuntimeError(f'{name} 与 {nearest} 的帆叶扫掠净空不足 {require:.2f} 米。检查转轴、花架及邻近房顶。')

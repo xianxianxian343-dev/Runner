@@ -335,35 +335,37 @@ def rails(m,x1,x2,y,z,splits,paint=BROWN):
 
 
 def mill(loc,yaw=16,scale=1.0,name='Dawn',detail=True):
+    # 湖岸仰视时也要看清帆尖和花架之间的天空。三座磨坊共用新的塔身比例，
+    # 上移顶层和主轴、降低花廊，再收短帆骨。轴承尺寸与扇面的轴向净空不变。
     m=Form('Mill_'+name)
     with m.at(loc,yaw,scale):
-        m.lathe((0,0,0),[(-.9,5.1),(.58,5.12),(.72,4.93),(7.12,4.1),
-                         (8,4.01),(12,3.54),(16.18,3.25)],CREAM,BRICK,32)
-        for h,r,col in ((.72,5.06,TAN),(7.5,4.53,DARK),(8.2,4.26,BROWN),
-                         (11.49,3.83,BEAM),(14.9,3.62,BROWN),(16.05,3.82,DARK)):
+        m.lathe((0,0,0),[(-.9,5.1),(.58,5.12),(.72,4.93),(6.02,4.1),
+                         (6.90,4.01),(12.25,3.54),(18.18,3.25)],CREAM,BRICK,32)
+        for h,r,col in ((.72,5.06,TAN),(6.4,4.53,DARK),(7.1,4.26,BROWN),
+                         (11.86,3.83,BEAM),(16.42,3.62,BROWN),(18.05,3.82,DARK)):
             m.trim((0,0,h),r,.29,col,OAK,32)
-        m.lathe((0,0,16.12),[(0,4.44),(.31,4.02),(2.17,2.39),(4.73,.83),(6,.16)],CARMINE,TILE,32)
-        m.trim((0,0,16.19),4.48,.27,CLAY,TILE,32)
-        m.trim((0,0,20.81),.84,.19,BRASS,GOLD)
-        peak(m,0,0,21.83,2.1,1.3,True)
+        m.lathe((0,0,18.12),[(0,4.44),(.31,4.02),(2.17,2.39),(4.73,.83),(6,.16)],CARMINE,TILE,32)
+        m.trim((0,0,18.19),4.48,.27,CLAY,TILE,32)
+        m.trim((0,0,22.81),.84,.19,BRASS,GOLD)
+        peak(m,0,0,23.83,2.1,1.3,True)
         # 上层木骨架由相邻斜撑连成菱形。
         for i in range(12):
             with m.at((0,0,0),i*30):
-                m.beam((0,-4.00,8.1),(0,-3.37,16.03),.20,BEAM,OAK)
-                m.beam((0,-3.74,11.58),(.94,-3.34,14.86),.182,BROWN,OAK)
-                m.beam((0,-3.74,11.58),(-.94,-3.34,14.86),.182,BROWN,OAK)
+                m.beam((0,-4.05,7.0),(0,-3.32,18.03),.20,BEAM,OAK)
+                m.beam((0,-3.74,11.94),(.94,-3.34,16.4),.182,BROWN,OAK)
+                m.beam((0,-3.74,11.94),(-.94,-3.34,16.4),.182,BROWN,OAK)
             if i<5 or i>7:
                 with m.at((0,0,0),i*30+15):
-                    arch(m,(0,-3.98,9.01),1.04,1.89,.132,BROWN)
-                    arch(m,(0,-3.7,12.15),.81,1.76,.125,TAN)
+                    arch(m,(0,-3.98,8.32),1.04,2.38,.132,BROWN)
+                    arch(m,(0,-3.7,12.84),.89,2.41,.125,TAN)
         # 阳台上的护栏、支撑、吊兰及紫藤。
-        m.lathe((0,0,0),[(7.43,5.65),(7.67,5.79),(7.79,5.74)],TAN,OAK,32)
+        m.lathe((0,0,-1.1),[(7.43,5.65),(7.67,5.79),(7.79,5.74)],TAN,OAK,32)
         for i in range(20):
-            with m.at((0,0,0),i*18):
+            with m.at((0,0,-1.1),i*18):
                 rails(m,-.88,.88,-5.54,7.80,1)
                 m.beam((0,-4.35,5.53),(0,-5.47,7.53),.195,DARK,OAK)
                 if i%2==0:
-                    arch(m,(0,-4.71,2.59),1.05,1.68,.146,WOOD)
+                    arch(m,(0,-4.71,3.19),1.05,1.68,.146,WOOD)
                 if detail and (i<7 or i>13) and i%3!=1:
                     m.box((0,-5.7,7.98),(1.7,.42,.5),BEAM,OAK)
                     for j in range(7):
@@ -381,7 +383,7 @@ def mill(loc,yaw=16,scale=1.0,name='Dawn',detail=True):
         # 垂藤最远探到约 6.2 米。把整套翼面移到花架前方，而非仅缩短最下端的木条。
         # 轴套从塔身延伸到轮毂，附加三角承力臂，末端比旋转的铜盘略细。
         hub=6.94
-        h=15.14
+        h=17.14
         # 收细靠近轮毂的轴顶。保留各截面，精确界定梁与轴之间的扫掠净空。
         n=16
         sections=((.16,.36),(.93,.4),(2.12,.48),(hub-3.11,.59))
@@ -395,7 +397,7 @@ def mill(loc,yaw=16,scale=1.0,name='Dawn',detail=True):
         for s in (-1,1):
             m.beam((s*1.01,-3.18,h-.94),(s*.24,-5.28,h-.23),.255,BEAM,OAK)
             m.beam((s*1.38,-3.28,h+.21),(s*.35,-5.56,h+.09),.19,TAN,OAK)
-        m.trim((0,0,5.49),4.62,.19,WOOD,OAK,32)
+        m.trim((0,0,4.44),4.62,.19,WOOD,OAK,32)
         pivot=m.mx @ V((0,-hub,h))
 
     sails=Form('Sails_'+name,pivot=pivot,sun=False)
@@ -405,7 +407,8 @@ def mill(loc,yaw=16,scale=1.0,name='Dawn',detail=True):
             angle=radians(43+90*k)
             along,edge=ring(angle),ring(angle-pi/2)
             def pt(u,v,d=0):
-                return along*u+edge*v+Y*d
+                # 保持根部与铜轴咬合，沿展长压缩外框和横肋，帆尖仍保留醒目的宽边。
+                return along*(.68+(u-.68)*.85)+edge*(v*.94)+Y*d
             sails.beam(pt(.68,0),pt(9.52,0),.25,BROWN,OAK)
             sails.beam(pt(1.61,-.38),pt(9.33,-1.73),.13,TAN,OAK)
             sails.beam(pt(1.61,.28),pt(9.33,.77),.13,TAN,OAK)
