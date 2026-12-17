@@ -11,11 +11,19 @@ public sealed class WindPortrait : MonoBehaviour
     private RenderTexture image;
     private TravelerModel actor;
     private TravelerModel source;
+    private RawImage card;
+    private WindLeaf page;
+    private Renderer[] parts;
 
     public void Dress(TravelerModel outfit)
     {
         if (!lens) BuildCamera();
-        if (source == outfit) return;
+        if (source == outfit)
+        {
+            // 再次暂停沿用动画图和骨骼，只恢复肖像摄影棚的输出。
+            Show(true);
+            return;
+        }
         source = outfit;
         if (actor)
         {
@@ -25,12 +33,14 @@ public sealed class WindPortrait : MonoBehaviour
         actor = Instantiate(outfit,lens.transform,false);
         actor.transform.localPosition = new Vector3(.019f,-1.186f,3.4f);
         actor.transform.localRotation = Quaternion.Euler(0,159,0);
-        foreach (var renderer in actor.GetComponentsInChildren<Renderer>(true))
+        parts = actor.GetComponentsInChildren<Renderer>(true);
+        foreach (var renderer in parts)
         {
             renderer.gameObject.layer = PortraitLayer;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
         actor.Sample(TravelerMotion.Idle,0,0,0);
+        Show(true);
     }
 
     private void BuildCamera()
@@ -47,28 +57,59 @@ public sealed class WindPortrait : MonoBehaviour
         lens.farClipPlane = 6;
         lens.allowHDR = false;
         lens.depth = -10;
-        int h = Mathf.Clamp(Screen.height, 768, 1440) & ~7;
-        image = new RenderTexture(3*h/4,h,24,RenderTextureFormat.ARGB32)
-        {
-            antiAliasing = 4, name = "Traveler Portrait"
-        };
-        lens.targetTexture = image;
-        GetComponent<RawImage>().texture = image;
+        card = GetComponent<RawImage>();
+        page = GetComponentInParent<WindLeaf>();
     }
 
-    private void OnEnable()
+    private void FitTarget()
     {
-        if (lens) lens.gameObject.SetActive(true);
+        // 肖像框为 3:4。留 1/8 超采样给头发的细线，避免按整屏高度分配彩色与深度缓冲。
+        float pixels = card.rectTransform.rect.height * card.canvas.scaleFactor * (page ? page.PageScale : 1);
+        int h = Mathf.Clamp(Mathf.CeilToInt(pixels*1.125f/8)*8,384,1440);
+        if (image && image.height == h && image.IsCreated()) return;
+        if (!image)
+        {
+            image = new RenderTexture(3*h/4,h,24,RenderTextureFormat.ARGB32)
+            {
+                antiAliasing = 4, name = "Traveler Portrait"
+            };
+        }
+        else if (image.height != h)
+        {
+            lens.targetTexture = null;
+            image.Release();
+            image.width = 3*h/4;
+            image.height = h;
+        }
+        image.Create();
+        lens.targetTexture = image;
+        card.texture = image;
+    }
+
+    private void Show(bool visible)
+    {
+        // 隐藏后不采样动画、不绘制模型，也不把离屏贴图占用的显存带回跑道。
+        if (visible) FitTarget();
+        lens.enabled = visible;
+        if (parts != null)
+            foreach (var r in parts)
+                if (r) r.forceRenderingOff = !visible;
+        if (visible) return;
+        lens.targetTexture = null;
+        if (card) card.texture = null;
+        if (image && image.IsCreated()) image.Release();
     }
 
     private void LateUpdate()
     {
-        if (actor) actor.Sample(TravelerMotion.Idle,Time.unscaledTime / 3.2f,Time.unscaledDeltaTime);
+        if (!actor || !lens || !lens.enabled) return;
+        FitTarget();
+        actor.Sample(TravelerMotion.Idle,Time.unscaledTime / 3.2f,Time.unscaledDeltaTime);
     }
 
     private void OnDisable()
     {
-        if (lens) lens.gameObject.SetActive(false);
+        if (lens) Show(false);
     }
 
     private void OnDestroy()
@@ -80,7 +121,7 @@ public sealed class WindPortrait : MonoBehaviour
         }
         if (image)
         {
-            image.Release();
+            if (image.IsCreated()) image.Release();
             Destroy(image);
         }
     }
