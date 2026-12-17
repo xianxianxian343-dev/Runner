@@ -149,12 +149,16 @@ Shader "Mondstadt/Lakeside/Enamel"
                     float vapour=saturate(mass+.12*broad+.071*fine);
                     float opacity=smoothstep(.4,.936,vapour+.112*contour);
                     // 薄边的一点湍动勾亮轮廓，云腹只留成片投影和透气的堇青色。
-                    float w=saturate(dye.r+.13*broad+.038*fine);
-                    float3 shade=lerp(float3(.194,.365,.848),float3(.548,.677,1),smoothstep(.11,.49,w));
-                    float3 sunlit=lerp(float3(.728,.756,.96),float3(1,.97,.936),smoothstep(.62,.96,w));
-                    float3 cloud=lerp(shade,sunlit,smoothstep(.48,.563,w));
-                    cloud=lerp(cloud,dye,.21);
-                    float rim=(1.-smoothstep(.025,.42,contour))*smoothstep(.31,.79,w);
+                    // 云层内弧略偏冷，受光的外缘留暖白。细小的缺口沿两级亮部边缘散开。
+                    float curl=Wash(uv*1.34+float2(1.4*fine,.81*broad)-float2(.05,.02)*clock)-.5;
+                    float w=saturate(dye.r*(.93+.061*abs(n.y))+.172*broad+.079*fine+.022*curl);
+                    float3 shade=lerp(float3(.17,.318,.754),float3(.494,.637,.982),smoothstep(.10,.5,w));
+                    float3 fade=lerp(float3(.648,.75,1),float3(.803,.856,.991),smoothstep(.57,.867,w));
+                    float3 cloud=lerp(shade,fade,smoothstep(.47,.532,w));
+                    float lit=smoothstep(.898,.986,w);
+                    cloud=lerp(cloud,float3(.998,.965,.938),lit);
+                    cloud=lerp(cloud,dye,.123);
+                    float rim=(1.-smoothstep(.03,.46,contour+.126*curl))*smoothstep(.35,.82,w);
                     cloud=lerp(cloud,float3(1,.997,.979),rim*.86);
                     float lower=1.-smoothstep(25.,61.,p.y+3.1*broad);
                     cloud=lerp(cloud,float3(.54,.764,1),lower*.68);

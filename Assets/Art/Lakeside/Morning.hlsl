@@ -26,13 +26,21 @@ float3 SkyPigment(float3 dir,float clock)
     float3 sky=lerp(low,high,smoothstep(.04,.43,y));
     // 越接近地平线，空气中的白色与青色越多。高空的纤细卷云从西向东掠过。
     sky=lerp(float3(.805,.946,1),sky,smoothstep(-.018,.18,y));
-    float2 cloud=float2(dir.x+.0019*clock,dir.y-.125*dir.x+.045*sin(dir.x*5.45));
-    float2 p=cloud*float2(5.4,91);
-    float stroke=Paper(p*.34+.36*Wash(p*.38));
-    float silky=.224*smoothstep(.53,.816,stroke)+.435*smoothstep(.685,.90,Paper(p+stroke));
-    sky=lerp(sky,float3(.867,.943,1),silky*smoothstep(.128,.334,y));
+    // 高空卷云顺着同一股弯风抽丝。先定零散的云区，再让每束细丝在尾部渐薄，
+    // 空白处留出蓝色，不让均匀的白条横穿画面。
+    float x=dir.x+.0018*clock;
+    float2 uv=float2(x,dir.y-.112*x+.038*sin(6.73*x+1.5)+.007*sin(13.8*x-.8));
+    float2 p=uv*float2(7.5,61);
+    float span=Wash(p*float2(.79,.292)+8.36);
+    float plume=Paper(p*float2(1.,.74)+float2(.7,.49*span));
+    float2 fibres=float2(p.x*2.65,3.8*p.y+1.78*plume+4.6*span);
+    float thread=Paper(fibres);
+    float haze=smoothstep(.56,.88,span*.46+plume*.54);
+    float silky=haze*(.074+.266*smoothstep(.50,.875,thread+.115*plume))+
+                .175*smoothstep(.709,.91,plume*.44+thread*.56);
+    sky=lerp(sky,float3(.847,.943,1),silky*smoothstep(.146,.30,y));
     float sun=saturate(dot(dir,normalize(float3(.37,.6,1))));
-    sky+=float3(.49,.38,.17)*pow(sun,28);
+    sky+=float3(.342,.302,.19)*pow(sun,29);
     return sky;
 }
 #endif
