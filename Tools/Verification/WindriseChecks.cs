@@ -29,6 +29,7 @@ public static partial class WindriseChecks
     private static double start;
     private static float pausedZ, pausedWind, pausedRush;
     private static int balance;
+    private static RenderTexture portrait;
     private static bool dive, roll, loading;
     private static string fault;
 
@@ -225,8 +226,11 @@ public static partial class WindriseChecks
                 Check(FestivalLedger.Load().Balance == 0,"暂停时提前入账");
                 Check(!Object.FindObjectsOfType<Text>().Any(t => t.text.Contains("返回主页可更换衣装")),
                       "暂停页仍有多余的衣装提示");
+                portrait=Object.FindObjectOfType<WindPortrait>().GetComponent<RawImage>().texture as RenderTexture;
+                Check(portrait && portrait.IsCreated() && portrait.width*4==portrait.height*3,"暂停肖像未正确绘制");
                 Press("Primary");
                 Check(!game.isPaused && Time.timeScale == 1,"未恢复游戏");
+                Check(!portrait.IsCreated(),"继续后仍保留肖像缓冲");
                 Next(Stage.WaitForCollision);
                 break;
             case Stage.WaitForCollision:
@@ -234,6 +238,9 @@ public static partial class WindriseChecks
                 Check(game.Metres < 21,"矮栏碰撞未生效");
                 if (!game.isGameOver) return;
                 Check(game.Metres >= 17 && game.BestMetres >= game.Metres,"过早结算或未保存纪录");
+                Check(portrait && portrait.IsCreated() &&
+                    Object.FindObjectOfType<WindPortrait>().GetComponent<RawImage>().texture==portrait,
+                    "碰撞结算未能重新绘制暂停时的肖像");
                 balance = game.Coins / FestivalLedger.Rate;
                 Check(balance > 0 && game.Seals == balance && FestivalLedger.Load().Balance == balance,
                       "碰撞结算风印错误");
