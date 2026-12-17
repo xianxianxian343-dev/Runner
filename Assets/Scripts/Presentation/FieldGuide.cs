@@ -31,12 +31,26 @@ public sealed class FieldGuide
         var left = Box(moves,"Controls",-308,0,536,484);
         Print(left,WindPrint.Compass,-126,198,44,44,Green);
         ui.Title(left,"奔跑与闪避",18,198,436,62,37,Green);
-        Control(left,116,"A","D","向左或向右换道");
-        Control(left,55,"空格","W","跳起，越过矮栏");
-        Control(left,-6,"S",null,"翻滚，空中按下速降");
-        Control(left,-67,"Shift",null,"消耗 12 点破风冲刺");
-        Control(left,-128,"F",null,"消耗 24 点展翼飞行");
-        Control(left,-189,"Esc","R","暂停，暂停后可重开");
+        // 在触控设备上直接标出滑动方向与屏幕按钮，避免让玩家去找键盘快捷键。
+        bool touch=Input.touchSupported && Application.isMobilePlatform;
+        if (touch)
+        {
+            Control(left,116,"左右滑动",null,"向左或向右换道");
+            Control(left,55,"上滑",null,"跳起，越过矮栏");
+            Control(left,-6,"下滑",null,"地面翻滚，空中速降");
+            Control(left,-67,"点破风",null,"消耗 12 点冲刺");
+            Control(left,-128,"点展翼",null,"消耗 24 点飞行");
+            Control(left,-189,"点暂停",null,"在右上角，暂停后可重开");
+        }
+        else
+        {
+            Control(left,116,"A","D","向左或向右换道");
+            Control(left,55,"空格","W","跳起，越过矮栏");
+            Control(left,-6,"S",null,"翻滚，空中按下速降");
+            Control(left,-67,"Shift",null,"消耗 12 点破风冲刺");
+            Control(left,-128,"F",null,"消耗 24 点展翼飞行");
+            Control(left,-189,"Esc","R","暂停，暂停后可重开");
+        }
 
         var right = Box(moves,"Blessings",310,0,574,484);
         Print(right,WindPrint.Glide,-114,198,52,52,Green);
@@ -44,23 +58,25 @@ public sealed class FieldGuide
         Treasure(right,109,WindPrint.Feather,Jade,"引风之羽","吸取星币 8 秒，带拾风铃延长至 10 秒");
         Treasure(right,17,WindPrint.Shield,new Color32(154,223,255,255),"晶风护盾","抵挡一次碰撞，破裂后短暂无敌");
         Treasure(right,-75,WindPrint.Twins,new Color32(238,193,255,255),"双倍星辉","10 秒内双倍星币，竞速时双倍充能");
-        Treasure(right,-167,WindPrint.Glide,Gold,"晨风翼","飞行时按 S 或再次按 F 收翼");
+        Treasure(right,-167,WindPrint.Glide,Gold,"晨风翼",touch ? "下滑或再点右下角的羽翼收翼" : "飞行时按 S 或再次按 F 收翼");
 
-        ui.Label(moves,"方向键或滑动也可操作。每枚星币通常充能 1 点，破风和飞行中不充能。按 T 进入竞速。",0,-268,1200,48,25,Muted);
+        string tip=touch ? "右下角点按技能。每枚星币通常充能 1 点，破风和飞行中不充能。主页右上角可选竞速。" :
+                           "方向键或滑动也可操作。每枚星币通常充能 1 点，破风和飞行中不充能。按 T 进入竞速。";
+        ui.Label(moves,tip,0,-268,1200,48,25,Muted);
 
         journey=Box(card,"纪行收藏",0,0,1260,570);
         var work=Box(journey,"委托与商店",-311,0,547,484);
         var gifts=Box(journey,"换道祈愿",315,0,547,484);
         ui.Title(work,"三地委托",0,196,423,63,38,Green);
         ui.Title(gifts,"换道祈愿",0,196,423,63,38,Green);
-        Entry(work,97,FestivalArt.Diary,"委托簿    J","每区轮换三项委托。\n可单项练习，练习不计奖励。");
-        Entry(work,-34,FestivalArt.Market,"风花商店    B","每 "+FestivalLedger.Rate+" 枚星币结算 1 枚风印。\n可装备一件信物和一种翼色。");
+        Entry(work,97,FestivalArt.Diary,touch ? "委托簿" : "委托簿    J","每区轮换三项委托。\n可单项练习，练习不计奖励。");
+        Entry(work,-34,FestivalArt.Market,touch ? "风花商店" : "风花商店    B","每 "+FestivalLedger.Rate+" 枚星币结算 1 枚风印。\n可装备一件信物和一种翼色。");
         Entry(work,-165,FestivalArt.Laureate,"九章花冠","完成九项不同的正式委托，\n即可免费装备限定翼色。");
         Entry(gifts,97,FestivalArt.Plume,"左路    ·    逐风","每枚星币充能 2 点。\n适合连续破风或频繁展翼。");
         Entry(gifts,-34,FestivalArt.Pin,"中路    ·    守护","进入每个区域时补一面护盾。\n已有护盾时不叠加。");
         Entry(gifts,-165,FestivalArt.Mark,"右路    ·    丰收","每完成一项正式委托，\n额外获得 "+CircuitGifts.ExtraSeals+" 枚风印。");
         ui.Label(journey,"每圈 "+CircuitGifts.Lap+" 米。离开废墟前，穿过任意祈愿台为下一圈选择祝福，飞行时也能选。",0,-268,1240,48,25,Muted);
-        if (!Input.touchSupported || !Application.isMobilePlatform)
+        if (!touch)
         {
             ui.Key(card,"Tab",-526,-343,89,46,24);
             ui.Label(card,"翻页",-432,-343,90,50,25,Muted);
