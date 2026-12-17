@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
+using System;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -27,7 +29,47 @@ public static partial class WindriseChecks
                   $"{district} 配乐分轨或混音错误 {clips[i].name}");
         }
         if (stage == Stage.FirstRun)
-            Debug.Log("WINDRISE AUDIO 主页与跑道分轨已绑定，练习期间核对三地混音");
+        {
+            CheckChimes(audio);
+            Debug.Log("WINDRISE AUDIO 四曲、五路琉璃音及两个采样率下全部 96 组和弦的首尾与回绕通过");
+        }
+    }
+
+    private static void CheckChimes(AudioManager audio)
+    {
+        // 隔离工程里检查实际音源和运行时取音函数。无需打开系统音量，也不依赖硬件帧长。
+        const BindingFlags instance = BindingFlags.NonPublic | BindingFlags.Instance;
+        var player = typeof(AudioManager).GetField("stars",instance)?.GetValue(audio);
+        Check(player != null && audio.coin && audio.coin.name == "Wish","没有绑定星币琉璃音");
+        var type = player.GetType();
+        Check(type.GetField("clock",instance)?.GetValue(player) as AudioSource == audio.BGM,
+              "星币未沿用动态配乐时钟");
+        var voices = audio.ad.GetComponents<AudioSource>().Where(v => v.clip == audio.coin).ToArray();
+        Check(voices.Length == 5 && voices.All(v => !v.loop && !v.playOnAwake && v.spatialBlend == 0),
+              "拾币声部数量、循环或空间设置异常");
+
+        // 与 pickups.py 的总谱校验互补。这里查采样位置转和弦时的取整以及跨循环的上下行。
+        var sheet = type.Assembly.GetType("CoinNotes",true);
+        var notes = (sbyte[])sheet.GetField("Notes").GetValue(null);
+        int count = (int)sheet.GetField("ChordCount").GetRawConstantValue();
+        int bpm = (int)sheet.GetField("BeatsPerMinute").GetRawConstantValue();
+        Check(count == 96 && bpm == 120 && notes.Length == count*4,"星币分谱长度或拍速有误");
+        var method = type.GetMethod("Interval",BindingFlags.NonPublic | BindingFlags.Static);
+        var interval = (Func<int,int,int,int>)method.CreateDelegate(typeof(Func<int,int,int,int>));
+        int[] phrase = { 0, 1, 2, 3, 2, 1 };
+        foreach (int rate in new[] { 44100, 48000 })
+        {
+            int span = 120*rate/bpm;
+            for (int chord=0; chord<count; chord++)
+            for (int k=0; k<phrase.Length; k++)
+            {
+                int pitch = notes[chord*4+phrase[k]];
+                Check(interval(chord*span,rate,k) == pitch &&
+                      interval((chord+1)*span-1,rate,k) == pitch &&
+                      interval((chord+count)*span,rate,k+phrase.Length) == pitch,
+                      $"星币变调错位 {rate} Hz，第 {chord+1} 组，第 {k+1} 音");
+            }
+        }
     }
 
     private static void CheckSchedule()
