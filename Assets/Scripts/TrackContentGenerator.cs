@@ -134,10 +134,19 @@ public partial class TrackContentGenerator : MonoBehaviour
         if (isFirstTrack)
         {
             segmentNumber=0;
+            var trial=GameManager.Instance ? GameManager.Instance.Trial : null;
+            if (trial!=null)
+            {
+                // 所有 Awake 结束后才读取参赛参数，避免初始化顺序影响首轮布置。
+                variation=new System.Random(trial.Course.Seed);
+                score=new RoadScore(trial.Course.Seed ^ 0x4397);
+            }
             score.Rejoin(0);
         }
         int part=segmentNumber;
         var game=GameManager.Instance;
+        // 竞速终点仍能看见远处城镇，终点后不再生成看似可拾取的道具。
+        if (game && game.Trial!=null && part>=CommissionRoute.LapSections) return;
         if (game && game.Practicing)
         {
             segmentNumber++;

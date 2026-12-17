@@ -150,13 +150,14 @@ public sealed class AudioManager : MonoBehaviour
         if (album == null && BGM) BGM.volume = titleVolume * departure;
     }
 
-    public void Finish()
+    public void Finish(bool crossedLine=false)
     {
         if (ambience) ambience.Finish();
         if (score != null) score.Finish();
         else if (album != null) departure = .42f;
         else if (BGM) BGM.volume *= .42f;
-        Play(arrive,.45f);
+        if (crossedLine) Play(questPerfect,.4f);
+        else Play(arrive,.45f);
     }
 
     public void SetPaused(bool state)

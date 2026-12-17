@@ -86,7 +86,8 @@ public sealed class CommissionRibbon
                 title.color=Gold;
                 icon.sprite=FestivalIcons.Get(FestivalArt.Perfect);
                 string reward=run.UnlockedLaureate && run.FirstStamp ? "解锁九章花冠" : run.FirstStamp ? "初次完成" : "";
-                hint.text=run.Practice ? "练习完成" : (reward=="" ? "" : reward+"   ·   ")+"风印  +"+run.Earned;
+                hint.text=run.Trial!=null ? "赛程提速   +"+run.Trial.Hits*TimeTrialRun.BoostPercent+"%" :
+                    run.Practice ? "练习完成" : (reward=="" ? "" : reward+"   ·   ")+"风印  +"+run.Earned;
             }
             else
             {

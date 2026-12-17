@@ -179,6 +179,15 @@ public static class WindRunnerBuild
               (int)j.Kind == i+1 && j.Goal > 0 && j.Goal <= j.Perfect && j.Perfect <= j.Full &&
               (uint)j.Icon < icons.Length && !string.IsNullOrEmpty(j.Rules)).All(ok => ok),
               "委托编号、图章和完成条件");
+        // 固定赛程不依赖轮换种子。每区一项，三次比赛能覆盖全册，奖章线按百分秒结算。
+        var trials=TimeTrialCourse.All;
+        Check(trials.Length==3 && trials.Select(c=>c.Seed).Distinct().Count()==trials.Length &&
+              trials.All(c=>!string.IsNullOrEmpty(c.Name) && (uint)c.Icon<icons.Length &&
+                  c.SilverMs>c.GoldMs && c.GoldMs>0 && c.GoldMs%10==0 && c.SilverMs%10==0 &&
+                  c.Stops.Length==3 && c.Stops.Select((job,index)=>job!=Commission.None &&
+                      ((int)job-1)/CommissionRoute.RegionKinds==index).All(ok=>ok)) &&
+              trials.SelectMany(c=>c.Stops).Distinct().Count()==jobs.Length,
+              "追风竞速的赛程、奖章时间与地区委托");
         var shelf = WindGoods.Shelf;
         Check(shelf.Length == Enum.GetValues(typeof(WindItem)).Length &&
               shelf.Select(item => item.Id).Distinct().Count() == shelf.Length &&

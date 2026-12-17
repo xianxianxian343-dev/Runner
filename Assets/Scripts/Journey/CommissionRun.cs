@@ -10,6 +10,8 @@ public sealed class CommissionRun
     public readonly CommissionSchedule Schedule;
     public CommissionRoute Route { get; private set; }
     public bool Practice { get; }
+    public TimeTrialRun Trial { get; }
+    private bool Adventure => !Practice && Trial==null;
     public CircuitGifts Gifts { get; private set; }
     public bool Available { get; private set; }
     public bool Announced => Route.Kind!=Commission.None && Position>=-18;
@@ -39,12 +41,13 @@ public sealed class CommissionRun
     public bool Tracking { get; private set; }
     private int resolved, success, preparedTile=int.MinValue;
 
-    public CommissionRun(FestivalLedger ledger,PlayerControlScript pilot,Transform parent,Commission exercise)
+    public CommissionRun(FestivalLedger ledger,PlayerControlScript pilot,Transform parent,Commission exercise,TimeTrialRun trial=null)
     {
         book=ledger;
         player=pilot;
         Practice=exercise!=Commission.None;
-        Schedule=new CommissionSchedule(book,exercise);
+        Trial=trial;
+        Schedule=new CommissionSchedule(book,exercise,trial?.Course);
         lights=new CommissionLights(parent);
     }
 
@@ -53,7 +56,7 @@ public sealed class CommissionRun
     {
         if (Available) return;
         Available=true;
-        if (!Practice) Gifts=new CircuitGifts();
+        if (Adventure) Gifts=new CircuitGifts();
     }
     public void Release() => lights.Release();
     public void Draw() => lights.Draw(this);
@@ -95,7 +98,7 @@ public sealed class CommissionRun
         if (!entered)
         {
             entered=true;
-            if (!Practice) book.Visit(Route.Region);
+            if (Adventure) book.Visit(Route.Region);
             if (Route.Kind==Commission.Updraft) player.RideCurrent(p,Route.Start+76);
             if (Route.Kind==Commission.Crystal) player.Glider.ChargeAtLeast(RunnerGlide.RushCost);
             if (AudioManager.Instance) AudioManager.Instance.BeginCommission();
@@ -152,6 +155,7 @@ public sealed class CommissionRun
             if (Score<threshold || Taken(i)) continue;
             resolved|=1<<i;
             success|=1<<i;
+            Trial?.Tag();
             FeedbackAt=Time.time;
             if (AudioManager.Instance) AudioManager.Instance.Stamp();
         }
@@ -176,6 +180,7 @@ public sealed class CommissionRun
         success |= flag;
         resolved |= flag;
         ++Score;
+        Trial?.Tag();
         if (Route.Kind==Commission.Gates) ++Combo;
         FeedbackAt=Time.time;
         lights.Burst(Route,index,Width);
@@ -188,7 +193,7 @@ public sealed class CommissionRun
         if (Score<Route.Info.Goal || Route.Kind==Commission.Post && !Taken(3)) return;
         bool perfect=Score>=Route.Info.Perfect;
         Result=perfect ? Commendation.Perfect : Commendation.Completed;
-        if (!Practice)
+        if (Adventure)
         {
             FirstStamp=book.Stamp(Route.Kind)==Commendation.None;
             book.Mark(Route.Kind,Result);

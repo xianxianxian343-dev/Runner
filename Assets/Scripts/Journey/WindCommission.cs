@@ -112,9 +112,11 @@ public sealed class CommissionSchedule
 {
     private readonly int[] visits = new int[3];
     private readonly Commission exercise;
-    public CommissionSchedule(FestivalLedger book,Commission practice=Commission.None)
+    private readonly TimeTrialCourse race;
+    public CommissionSchedule(FestivalLedger book,Commission practice=Commission.None,TimeTrialCourse course=null)
     {
         exercise=practice;
+        race=course;
         for (int d=0;d<visits.Length;d++) visits[d]=book.Turn(d);
     }
 
@@ -132,6 +134,13 @@ public sealed class CommissionSchedule
         // 0、1 段留给起步。城内第 3、4 段；森林和废墟各自的中段留给委托。
         int region=n/4;
         if (region>=visits.Length || (n&3)<2 || n>=12) return default;
+        if (race!=null)
+        {
+            // 竞速是单圈。关卡不从收藏读取轮换，重复参赛可以比较同一套动作。
+            if (section>=CommissionRoute.LapSections) return default;
+            half=n&1;
+            return new CommissionRoute(race.Stops[region],(section-half)*CommissionRoute.Tile,1);
+        }
         int turn=visits[region]+section/CommissionRoute.LapSections;
         int index=region*CommissionRoute.RegionKinds+turn%CommissionRoute.RegionKinds;
         if (index>=WindCommission.Book.Length) return default;

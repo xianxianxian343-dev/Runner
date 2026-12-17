@@ -53,12 +53,14 @@ public sealed class PlayerControlScript : MonoBehaviour
     public bool Grounded { get; private set; } = true;
     // 破风加速与原里程加速共用空间尺度，跳跃、换道的落点不会被额外速度拉长。
     public float Pace => Mathf.SmoothStep(1,topPace,Mathf.InverseLerp(80,fullSpeedMetres,Distance))
-                         * (Glider && Glider.Rushing ? 1.34f : 1f+.32f*Tailwind);
+                         * (1f+TrialWind+(Glider && Glider.Rushing ? .34f : .32f*Tailwind));
+    private float TrialWind => GameManager.Instance ? GameManager.Instance.Trial?.Wind ?? 0 : 0;
     public float Tailwind => GameManager.Instance ? GameManager.Instance.Journey?.Draft ?? 0 : 0;
     public float Speed => speedMove * .5f * Pace;
     public float Distance => driver ? Mathf.Max(0, driver.position.z - startZ) : 0;
     public float VerticalSpeed => verticalSpeed;
-    private bool Running => GameManager.Instance && !GameManager.Instance.isGameOver && !GameManager.Instance.isPaused;
+    private bool Running => GameManager.Instance && !GameManager.Instance.isGameOver &&
+                            !GameManager.Instance.isPaused && GameManager.Instance.Trial?.Finished!=true;
     private float LaneProgress => Mathf.Clamp01(laneElapsed / laneChangeDuration);
 
     private void Awake()
@@ -174,7 +176,19 @@ public sealed class PlayerControlScript : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!Running) return;
+        if (!Running)
+        {
+            // 终点后仍跟随收步，位置只作用于演出，不再采样或拾取。
+            var game=GameManager.Instance;
+            if (game && !game.isGameOver && game.Trial?.Finished==true && !game.isPaused)
+            {
+                var end=driver.position;
+                end.z+=Time.fixedDeltaTime*Speed*(1-game.Trial.Coast);
+                if (!Grounded && !(Glider && Glider.Flying)) MoveVertically(ref end,Time.fixedDeltaTime*Pace);
+                driver.MovePosition(end);
+            }
+            return;
+        }
         // 加速后以行进距离推进跨步、抛物线和翻滚，避免跳跃窗口漂离引导星币。
         // 道具、滑翔与保护持续时间则始终采用真实的游戏秒。
         float seconds = Time.fixedDeltaTime;
@@ -212,6 +226,7 @@ public sealed class PlayerControlScript : MonoBehaviour
     {
         driver.MovePosition(p);
         GameManager.Instance.Journey?.Step(p);
+        GameManager.Instance.Trial?.Step(p,Time.fixedDeltaTime);
     }
 
     /// <summary>被上升气流托起时恢复站立碰撞盒，避免地面翻滚带进空中。</summary>
@@ -290,10 +305,12 @@ public sealed class PlayerControlScript : MonoBehaviour
         traveler.transform.localRotation = Quaternion.Euler(0, 14 * bank, -12 * bank);
         if (Glider) Glider.Pose(traveler.transform.localRotation,dt);
         runPhase = Mathf.Repeat(runPhase + dt * Speed / 4.9f, 1);
-        if (game.isGameOver)
+        if (game.isGameOver || game.Trial?.Coast>.48f)
         {
             endTime += dt;
-            if (game.Practicing && game.Journey.Done)
+            if (game.Trial!=null && game.Trial.Finished && Glider && Glider.Flying)
+                traveler.Sample(TravelerMotion.Glide,endTime/1.6f,dt,.16f);
+            else if (game.Practicing && game.Journey.Done || game.Trial!=null && game.Trial.Finished)
                 traveler.Sample(TravelerMotion.Idle,endTime/3.2f,dt,.18f);
             else traveler.Sample(TravelerMotion.Stumble,endTime / .867f,dt,.1f);
         }

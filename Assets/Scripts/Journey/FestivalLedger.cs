@@ -101,6 +101,15 @@ public sealed class FestivalLedger
         Save();
     }
 
+    // 每赛程只留一份个人最佳轨迹。老存档第一次打开竞速页时才补齐空槽位。
+    [SerializeField] private TimeTrialRecord[] trials;
+    public TimeTrialRecord TrialRecord(int index)
+    {
+        if ((uint)index>=TimeTrialCourse.All.Length) throw new ArgumentOutOfRangeException(nameof(index));
+        if (trials==null || trials.Length!=TimeTrialCourse.All.Length) Array.Resize(ref trials,TimeTrialCourse.All.Length);
+        return trials[index] ?? (trials[index]=new TimeTrialRecord());
+    }
+
     private void Save()
     {
         PlayerPrefs.SetString(Key,JsonUtility.ToJson(this));

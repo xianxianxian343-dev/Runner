@@ -97,6 +97,8 @@ public sealed class TrackManager : MonoBehaviour
         // 任意一个路段在两轮间最少间隔 N-(分组长度-1) 段。自定义短路线空间
         // 不足时保持该组顺序，避免将玩家脚下的路段提前调往远端。
         next = 0;
+        var trial=GameManager.Instance ? GameManager.Instance.Trial : null;
+        var courseOrder=trial==null ? null : new System.Random(trial.Course.Seed ^ 0x591B);
         int begin = 0;
         while (begin < itinerary.Count)
         {
@@ -110,7 +112,7 @@ public sealed class TrackManager : MonoBehaviour
             {
                 for (int i=right-1; i>left; --i)
                 {
-                    int j = Random.Range(left,i+1);
+                    int j = courseOrder!=null ? courseOrder.Next(left,i+1) : Random.Range(left,i+1);
                     var swap = itinerary[j];
                     itinerary[j] = itinerary[i];
                     itinerary[i] = swap;
@@ -141,6 +143,8 @@ public sealed class TrackManager : MonoBehaviour
         float span = Mathf.Min(radius,recycleBuffer);
         if (span <= 0) return;
         float z = player.position.z;
+        // 单圈计时结束后保留远景，但终点前不交叉淡入下一圈的音乐与环境声。
+        if (GameManager.Instance && GameManager.Instance.Trial!=null && z+span>=TimeTrialCourse.Length) return;
         float boundary = 0;
         bool found = false;
         foreach (var unit in live)
@@ -165,7 +169,7 @@ public sealed class TrackManager : MonoBehaviour
     {
         // 通知按角色脚下的分界点触发，与提前铺路和相机的回收缓冲均无关。
         float z = player.position.z;
-        if (z < nextCrossing) return;
+        if (z < nextCrossing || GameManager.Instance && GameManager.Instance.Trial!=null && z>=TimeTrialCourse.Length) return;
         foreach (var unit in live)
         {
             float end = unit.endPoint.position.z;

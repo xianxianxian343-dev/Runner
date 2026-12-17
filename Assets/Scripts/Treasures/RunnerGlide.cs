@@ -71,7 +71,7 @@ public sealed class RunnerGlide : MonoBehaviour
 
     public void Collect(int energy=1)
     {
-        // 双倍只加分。滑翔中自动收取的星币不能循环触发下一次飞行。
+        // 展翼、落地和破风中不回充，无法用本次飞行捡到的星币循环触发下一次飞行。
         if (Flying || landing || Rushing || Charge >= cost) return;
         // 逐风祝福可一次越过 23 点，封顶并且只派发一次就绪事件。
         ChargeAtLeast(Charge+energy);
@@ -81,7 +81,7 @@ public sealed class RunnerGlide : MonoBehaviour
     public void Rush()
     {
         var game=GameManager.Instance;
-        if (!game || game.isGameOver || game.isPaused || !RushReady) return;
+        if (!game || game.isGameOver || game.isPaused || game.Trial?.Finished==true || !RushReady) return;
         Charge-=RushCost;
         RushRemaining=RushDuration;
         Rushed?.Invoke();
@@ -101,7 +101,7 @@ public sealed class RunnerGlide : MonoBehaviour
     public void Request()
     {
         var game = GameManager.Instance;
-        if (!game || game.isGameOver || game.isPaused) return;
+        if (!game || game.isGameOver || game.isPaused || game.Trial?.Finished==true) return;
         if (Flying) { pilot.Down(); return; }
         if (Ready) request = 1.2f;
     }
@@ -132,6 +132,21 @@ public sealed class RunnerGlide : MonoBehaviour
         int second = lane == 0 ? (GameManager.Instance.Metres/10 % 2 == 0 ? 1 : -1) : 0;
         int third = lane == 0 ? 0 : -lane;
         float x0 = from.x - lane * pilot.laneWidth;
+        var game=GameManager.Instance;
+        float endZ=game.Trial?.FinishZ ?? float.PositiveInfinity;
+        // 风场自带空中星币，主动起飞的币线只铺到气流入口。提前收翼后已经离开入口则无此限制。
+        var journey=game.Journey;
+        if (journey!=null && journey.Available)
+        {
+            int first=Mathf.FloorToInt(from.z/CommissionRoute.Tile);
+            int last=Mathf.FloorToInt((from.z+pilot.Speed*seconds)/CommissionRoute.Tile);
+            for (int k=first;k<=last;k++)
+            {
+                var stop=journey.Schedule.OnSection(k,out _);
+                if (stop.Kind==Commission.Updraft && stop.Start>=from.z)
+                    endZ=Mathf.Min(endZ,stop.Start);
+            }
+        }
         for (int i=0; i<route.Length; i++)
         {
             float u = i/(float)(route.Length-1);
@@ -139,6 +154,11 @@ public sealed class RunnerGlide : MonoBehaviour
             x = Mathf.SmoothStep(x,third,Mathf.InverseLerp(.58f,.74f,u));
             float ahead = pilot.Speed * Mathf.Lerp(.57f, seconds-.27f, u);
             var coin = route[i];
+            if (from.z+ahead>endZ-1.55f)
+            {
+                coin.gameObject.SetActive(false);
+                continue;
+            }
             coin.transform.position = new Vector3(x0+x*pilot.laneWidth,height+.75f,from.z+ahead);
             coin.gameObject.SetActive(true);
         }

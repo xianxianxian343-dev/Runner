@@ -68,6 +68,8 @@ public sealed class WindHud
     private readonly Text distance, guide, notification, region;
     private readonly Image guidePlate, coinMark;
     private readonly Status feather, shield, twins;
+    private readonly WindUI ui;
+    private TrialClock clock;
     private readonly RunnerGlide glider;
     private readonly FlightGauge flightGauge;
     private readonly CommissionRibbon assignment;
@@ -83,6 +85,7 @@ public sealed class WindHud
 
     public WindHud(Transform parent,WindUI ui,PlayerControlScript traveler)
     {
+        this.ui=ui;
         player = traveler;
         effects = player.GetComponent<WindBlessings>();
         touch = Input.touchSupported && Application.isMobilePlatform;
@@ -183,7 +186,16 @@ public sealed class WindHud
     {
         if (!root.gameObject.activeSelf) return;
         flightGauge?.Tick();
-        int current = Mathf.FloorToInt(player.Distance);
+        var trial=GameManager.Instance.Trial;
+        // Awake 执行顺序不定，首次显示 HUD 时才读取本局门票。
+        if (trial!=null && clock==null)
+        {
+            coinMark.gameObject.SetActive(false);
+            coins.gameObject.SetActive(false);
+            clock=new TrialClock(ui,scoreGroup,trial);
+        }
+        clock?.Tick(trial);
+        int current = Mathf.FloorToInt(trial?.Distance ?? player.Distance);
         if (metres!=current)
         {
             metres = current;
@@ -195,7 +207,7 @@ public sealed class WindHud
                 guide.text = hint = line;
             }
         }
-        int row=0;
+        int row=clock==null ? 0 : 1;
         if (effects)
         {
             shield.Show(ref row,effects.Shielded?1:0,0);
@@ -212,8 +224,18 @@ public sealed class WindHud
     private string OpeningTip()
     {
         guide.color = Cream;
-        if (metres>=58 || glider && (glider.Flying || glider.Rushing)) return null;
         var game=GameManager.Instance;
+        if (game && game.Trial!=null)
+        {
+            var trial=game.Trial;
+            if (metres<17) return "追风竞速    ·    "+trial.Course.Name;
+            if (metres<41 && trial.HasGhost) return "追上风燕    超越最佳纪录";
+            if (metres<62) return "每命中一个目标    提速 "+TimeTrialRun.BoostPercent+"%";
+            if (metres<TimeTrialCourse.Length-32) return null;
+            guide.color=Gold;
+            return trial.Finished ? "抵达终点" : "冲向终点";
+        }
+        if (metres>=58 || glider && (glider.Flying || glider.Rushing)) return null;
         if (game && game.Practicing)
             return metres<20 ? "练习    ·    "+WindCommission.Info(game.Exercise).Name : null;
         if (metres<8) return touch ? "左右滑动    切换车道" : "A / D    左右换道";
@@ -271,12 +293,12 @@ public sealed class WindHud
         {
             case TreasureKind.WindFeather: Announce("风羽  ·  自动吸取星币",Jade); break;
             case TreasureKind.CrystalWard: Announce("晶盾  ·  抵挡一次碰撞",Blue); break;
-            case TreasureKind.TwinStars: Announce("星辉  ·  星币收益翻倍",Lilac); break;
+            case TreasureKind.TwinStars: Announce(GameManager.Instance.Trial!=null ? "星辉  ·  翼能充能翻倍" : "星辉  ·  星币收益翻倍",Lilac); break;
         }
     }
 
     private void OnReady() => Announce(touch ? "晨风翼就绪  ·  点击展翼" : "晨风翼就绪  ·  按 F 起飞",Gold);
-    private void OnRush() => Announce("破风冲刺  ·  破障额外得 2 星币",Jade);
+    private void OnRush() => Announce(GameManager.Instance.Trial!=null ? "破风冲刺  ·  撞开障碍" : "破风冲刺  ·  破障额外得 2 星币",Jade);
     private void OnLaunch() => Announce(touch ? "乘风滑翔  ·  下滑速降" : "乘风滑翔  ·  S 提前速降",Jade);
     private void OnBreak() => Announce("护盾破裂  ·  短暂保护",Blue);
 

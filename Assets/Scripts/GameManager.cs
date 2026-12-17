@@ -19,8 +19,9 @@ public sealed class GameManager : MonoBehaviour
     public FestivalLedger Ledger { get; private set; }
     public CommissionRun Journey { get; private set; }
     public Commission Exercise { get; private set; }
+    public TimeTrialRun Trial { get; private set; }
     public bool Practicing => Exercise!=Commission.None;
-    public int Seals => Practicing ? 0 : Coins / FestivalLedger.Rate + (Journey?.Bonus ?? 0);
+    public int Seals => Trial!=null ? Trial.Award : Practicing ? 0 : Coins / FestivalLedger.Rate + (Journey?.Bonus ?? 0);
     private bool leaving, settled;
 
     private void Awake()
@@ -28,6 +29,7 @@ public sealed class GameManager : MonoBehaviour
         Instance = this;
         Ledger = FestivalLedger.Load();
         Exercise = PracticeTicket.Enter();
+        int course=PracticeTicket.EnterTrial();
         Time.timeScale = 1;
         Application.targetFrameRate = 120;
         AudioListener.volume = PlayerPrefs.GetFloat(SettingsManager.VOLUME_KEY,1);
@@ -35,7 +37,8 @@ public sealed class GameManager : MonoBehaviour
         if (Player)
         {
             Blessings = Player.GetComponent<WindBlessings>();
-            Journey = new CommissionRun(Ledger,Player,transform,Exercise);
+            if (course>=0) Trial=new TimeTrialRun(course,Ledger.TrialRecord(course),Player.transform.position);
+            Journey = new CommissionRun(Ledger,Player,transform,Exercise,Trial);
         }
         BestCoins = PlayerPrefs.GetInt(SettingsManager.HIGH_SCORE_KEY);
         BestMetres = PlayerPrefs.GetInt(BestDistanceKey);
@@ -43,13 +46,25 @@ public sealed class GameManager : MonoBehaviour
 
     private void Start()
     {
-        if (Player) WindGoods.Prepare(Ledger,Blessings,Player.Glider);
+        if (Trial!=null)
+        {
+            // 竞速起点统一装备，尊重玩家选择的翼色。信物和正式委托进度只在无尽旅程生效。
+            Blessings.GrantWard();
+            Player.Glider.Dye(Ledger.Wing);
+            Player.Glider.ChargeAtLeast(RunnerGlide.RushCost);
+        }
+        else if (Player) WindGoods.Prepare(Ledger,Blessings,Player.Glider);
         UIManager.Instance.UpdateCoinText(Coins);
     }
 
     private void Update()
     {
         if (leaving) return;
+        if (Trial!=null && Trial.Finished && !isGameOver)
+        {
+            if (Trial.Coast>=1) GameOver();
+            return;
+        }
         if (Practicing && !isPaused && !isGameOver && Journey.Done && Journey.Position>=90)
         {
             GameOver();
@@ -74,7 +89,7 @@ public sealed class GameManager : MonoBehaviour
 
     public void PauseGame()
     {
-        if (isPaused || isGameOver || leaving) return;
+        if (isPaused || isGameOver || leaving || Trial?.Finished==true) return;
         isPaused = true;
         Time.timeScale = 0;
         if (AudioManager.Instance) AudioManager.Instance.SetPaused(true);
@@ -92,11 +107,15 @@ public sealed class GameManager : MonoBehaviour
 
     public void AddCoin(Vector3 position)
     {
-        if (isGameOver || isPaused || leaving) return;
-        // 直接拾取与风羽吸取走同一条结算路径，双倍只算一次。
-        Coins += Blessings ? Blessings.Multiplier : 1;
-        if (Player && Player.Glider) Player.Glider.Collect(Journey?.Gifts?.Charge ?? 1);
-        UIManager.Instance.UpdateCoinText(Coins);
+        if (isGameOver || isPaused || leaving || Trial?.Finished==true) return;
+        // 竞速不计星币分数，星辉改为加倍充能。无尽模式的双倍得分与逐风充能互不影响。
+        int value=Blessings ? Blessings.Multiplier : 1;
+        if (Trial==null)
+        {
+            Coins+=value;
+            UIManager.Instance.UpdateCoinText(Coins);
+        }
+        if (Player && Player.Glider) Player.Glider.Collect(Trial!=null ? value : Journey?.Gifts?.Charge ?? 1);
         if (AudioManager.Instance) AudioManager.Instance.PlayCoin();
         if (EffectManager.Instance) EffectManager.Instance.PlayCoinEffect(position);
     }
@@ -105,8 +124,11 @@ public sealed class GameManager : MonoBehaviour
     public void AddImpact(Vector3 position)
     {
         if (isGameOver || isPaused || leaving) return;
-        Coins+=2;
-        UIManager.Instance.UpdateCoinText(Coins);
+        if (Trial==null)
+        {
+            Coins+=2;
+            UIManager.Instance.UpdateCoinText(Coins);
+        }
         if (EffectManager.Instance) EffectManager.Instance.PlayCoinEffect(position);
         if (AudioManager.Instance) AudioManager.Instance.Impact();
     }
@@ -116,7 +138,10 @@ public sealed class GameManager : MonoBehaviour
         if (isGameOver || isPaused || leaving) return;
         isGameOver = true;
         SaveRecords();
-        if (AudioManager.Instance) AudioManager.Instance.Finish();
+        if (AudioManager.Instance)
+        {
+            AudioManager.Instance.Finish(Trial!=null && Trial.Finished);
+        }
         UIManager.Instance.ShowGameOverUI();
     }
 
@@ -128,7 +153,12 @@ public sealed class GameManager : MonoBehaviour
         if (leaving) return;
         leaving = true;
         SaveRecords();
-        if (Practicing)
+        if (Trial!=null)
+        {
+            if (scene=="Game1") PracticeTicket.Launch(Commission.None,Trial.Index);
+            else PracticeTicket.BookmarkTrial(Trial.Index);
+        }
+        else if (Practicing)
         {
             if (scene=="Game1") PracticeTicket.Launch(Exercise);
             else PracticeTicket.Bookmark(Exercise);
@@ -147,6 +177,11 @@ public sealed class GameManager : MonoBehaviour
         // 失败、重开、返回主页或退出程序均结束本局。即使未破纪录也结算，且只入账一次。
         if (settled || Practicing) return;
         settled = true;
+        if (Trial!=null)
+        {
+            Trial.Settle(Ledger);
+            return;
+        }
         Ledger.Deposit(Seals);
         if (Coins <= BestCoins && Metres <= BestMetres) return;
         NewRecord = true;

@@ -12,7 +12,9 @@ public sealed class WindPanels
     private readonly Text title,outfit,score,length,seals,record,message,primaryText,sealLabel,homeKey,pauseHome;
     private readonly Button again,home;
     private readonly RectTransform pausedTip,finishedTip;
-    private readonly Image recordSeal;
+    private readonly Image recordSeal,scoreSymbol;
+    private readonly Text scoreLabel;
+    private RectTransform watch;
     private bool finished;
 
     public WindPanels(Transform canvas,WindUI ui,PlayerControlScript runner)
@@ -52,8 +54,8 @@ public sealed class WindPanels
 
         // 分数与距离各有独立宽度；屏幕变窄时先整体缩放，再适配超长纪录。
         for (int s=-1;s<=1;s+=2) Mark(info,Shape.Panel,s*96,121,1.5f,94,Rim,0);
-        Print(info,WindPrint.Coin,-228,156,43,43);
-        ui.Label(info,"星币",-169,158,93,51,27,Bronze);
+        scoreSymbol = Print(info,WindPrint.Coin,-228,156,43,43);
+        scoreLabel = ui.Label(info,"星币",-169,158,93,51,27,Bronze);
         Print(info,WindPrint.Compass,-36,156,42,42,Green);
         ui.Label(info,"距离",23,158,93,51,27,Green);
         FestivalIcons.Draw(info,FestivalArt.Mark,156,156,52);
@@ -111,6 +113,7 @@ public sealed class WindPanels
         }
         primaryText.text = result ? "再跑一局" : "继续跑酷";
         if (game.Practicing) ShowExercise(game,result);
+        else if (game.Trial!=null) ShowTrial(game.Trial,result);
         again.gameObject.SetActive(!result);
         home.targetGraphic.rectTransform.anchoredPosition = new Vector2(result ? 0 : 131,-222);
         home.targetGraphic.rectTransform.sizeDelta = new Vector2(result ? 312 : 238,79);
@@ -138,6 +141,32 @@ public sealed class WindPanels
         home.GetComponentInChildren<Text>().text="返回手册";
         homeKey.text="返回手册";
         pauseHome.text="手册";
+    }
+
+    private void ShowTrial(TimeTrialRun trial,bool result)
+    {
+        // 撞停或中途离场保留计时作参考，不会领取奖章、登记纪录。
+        title.text=!result ? "竞速暂歇" : trial.Finished ? "抵达终点" : "未能完赛";
+        scoreSymbol.gameObject.SetActive(false);
+        if (!watch) watch=TrialClock.Watch(scoreSymbol.transform.parent,-228,156,44,Bronze);
+        scoreLabel.text="用时";
+        score.text=TimeTrialRecord.Clock(trial.ElapsedMs)+" s";
+        length.text=Mathf.FloorToInt(trial.Distance)+" m";
+        int best=trial.NewBest ? trial.ElapsedMs : trial.PreviousMs;
+        record.text=trial.Course.Name+"    ·    "+(best>0 ? "最佳 "+TimeTrialRecord.Format(best) : "尚未完赛")+
+                    "    ·    命中 "+trial.Hits+" / 12";
+        if (result)
+        {
+            string medal=trial.Medal==3 ? "金章" : trial.Medal==2 ? "银章" : "铜章";
+            string note=trial.PreviousMs==0 ? "初次完赛" : trial.NewBest ? "刷新纪录" :
+                trial.ElapsedMs==best ? "追平纪录" : "落后 "+TimeTrialRecord.Format(trial.ElapsedMs-best);
+            message.text=trial.Finished ? medal+"    ·    "+note : "再出发，试试破风冲刺";
+            message.color=trial.NewBest ? Bronze : Green;
+        }
+        primaryText.text=result ? "再赛一场" : "继续竞速";
+        home.GetComponentInChildren<Text>().text="返回赛程";
+        homeKey.text="返回赛程";
+        pauseHome.text="赛程";
     }
 
     private void MainAction()

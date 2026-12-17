@@ -21,7 +21,7 @@ public sealed class WindFront
 
     public WindFront(WindUI style,RectTransform root,TravelerWardrobe actor,SettingsManager settings,
                      LoginManager login,SceneLoadManager loader,UnityAction start,UnityAction help,
-                     FestivalLedger book,UnityAction shop,UnityAction journal,float actorX=.734f)
+                     FestivalLedger book,UnityAction shop,UnityAction journal,UnityAction race,float actorX=.734f)
     {
         ui = style;
         wardrobe = actor;
@@ -69,6 +69,7 @@ public sealed class WindFront
 
         // 菜单贴右上角呈书签形。窄屏等比收拢，避让右侧近景的头发和手势。
         top = Box(root,"Options",0,0,0,0,1,1);
+        Tab("Time Trial","竞速",-415,WindPrint.Compass,race);
         Tab("Help","指南",-326,WindPrint.Guide,help);
         Tab("LocalLogin","登录",-237,WindPrint.Profile,login.OpenLoginPanel);
         Tab("Settings","设置",-148,WindPrint.Gear,settings.OpenSettingsPanel);
