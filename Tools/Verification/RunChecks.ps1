@@ -1,4 +1,4 @@
-﻿# 在独立工程中从零导入资源并运行回归检查。保留日志和临时工程供排错。
+# 在独立工程中从零导入资源并运行回归检查。保留日志和临时工程供排错。
 [CmdletBinding()]
 param(
     [string]$Editor = 'C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe',
@@ -30,7 +30,7 @@ foreach ($name in 'Assets','Packages','ProjectSettings') {
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination (Join-Path $stage $name) -Recurse -Force
 }
 # 只注入本检查使用的源码，避免把同目录下临时调试脚本带进工程。
-foreach ($name in 'WindriseChecks.cs','WindriseJourney.cs','WindriseRoutes.cs') {
+foreach ($name in 'WindriseChecks.cs','WindriseJourney.cs','WindriseRoutes.cs','WindriseTrial.cs') {
     $probe = Join-Path $stage "Assets\Editor\$name"
     if (Test-Path -LiteralPath $probe) { throw "副本中已有 $name，请先核对。" }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $probe
@@ -47,7 +47,7 @@ $job = Start-Process -FilePath $Editor -ArgumentList $arguments -WindowStyle Hid
 $job.WaitForExit()
 # Unity 可在依赖就绪后重试某些导入。即使最终通过，也要发现此前的首次导入错误。
 $bad = Select-String -LiteralPath $log -Encoding UTF8 -Pattern '^Asset import failed,|^WINDRISE FAIL|error CS[0-9]+:'
-$report = Select-String -LiteralPath $log -Encoding UTF8 -Pattern '^WINDRISE (PASS|ROUTES|SCORE|SCHEDULE|MARKET|PRACTICE|REWARD|AUDIO|RUSH|FAIL) '
+$report = Select-String -LiteralPath $log -Encoding UTF8 -Pattern '^WINDRISE (PASS|ROUTES|SCORE|SCHEDULE|MARKET|PRACTICE|REWARD|AUDIO|RUSH|RACE|FAIL) '
 $report | ForEach-Object { Write-Output $_.Line }
 if ($job.ExitCode -ne 0 -or $bad -or !($report | Where-Object { $_.Line -like 'WINDRISE PASS *' })) {
     throw "回归检查失败。详情见 $log"

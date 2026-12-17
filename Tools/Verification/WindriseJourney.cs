@@ -208,7 +208,11 @@ public static partial class WindriseChecks
         Press("Open Journal");
         Check(FindButton("Stamp_" + Commission.Chimes).transform.Find("Next"),"手册未指向下次委托");
         Debug.Log($"WINDRISE REWARD 正式送信完美，奖励与装备已保存，余 {book.Balance} 枚风印");
-        Finish(true,$"展示、锁定、暂停、碰撞、重开、速降翻滚、破风、铺路、配乐、商店、{page} 项练习与正式结算");
+        bestScore=PlayerPrefs.GetInt(SettingsManager.HIGH_SCORE_KEY);
+        bestDistance=PlayerPrefs.GetInt(GameManager.BestDistanceKey);
+        Press("Close Journal");
+        Press("Time Trial");
+        LaunchCourse();
     }
 }
 #endif

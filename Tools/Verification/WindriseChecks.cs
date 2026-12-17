@@ -22,7 +22,7 @@ public static partial class WindriseChecks
     private enum Stage
     {
         Choose, FirstRun, Paused, WaitForCollision, Retry, NewRun, RushPause, Rush,
-        Home, Shop, PracticeLoad, PracticeRun, Journal, Official, Receipt
+        Home, Shop, PracticeLoad, PracticeRun, Journal, Official, Receipt, RaceLoad, Racing, RacePaused, CourseList
     }
     private static Stage stage;
     private static int frame = -1, ticks, instance;
@@ -99,13 +99,14 @@ public static partial class WindriseChecks
             frame = Time.frameCount;
             // 保留旧动作测试的 60 帧节奏。后续按里程操控，30 帧采样可缩短九次练习的开销。
             Time.captureDeltaTime = stage >= Stage.Home ? 1f/30 : 1f/60;
-            Check(++ticks < 1200,"流程未进入下一阶段");
+            Check(++ticks < (stage==Stage.Racing ? 1850 : 1200),"流程未进入下一阶段");
             switch (stage)
             {
                 case Stage.Choose:
                 case Stage.Home:
                 case Stage.Journal:
                 case Stage.Receipt:
+                case Stage.CourseList:
                     CheckMenu();
                     break;
                 case Stage.Shop:
@@ -152,6 +153,7 @@ public static partial class WindriseChecks
         var rack = title.wardrobe;
         Check(!rack.Locked && title.lookout && !title.stage.orthographic &&
               rack.Current.Motion == TravelerMotion.Showcase,"主页透视、展示动作或衣装状态错误");
+        if (stage == Stage.CourseList) { CheckCourseList(); return; }
         if (stage == Stage.Journal) { ReturnToJournal(); return; }
         if (stage == Stage.Receipt) { VerifyReceipt(); return; }
         if (stage == Stage.Home)
@@ -307,6 +309,11 @@ public static partial class WindriseChecks
             case Stage.PracticeLoad:
             case Stage.PracticeRun:
                 Practice(game);
+                break;
+            case Stage.RaceLoad:
+            case Stage.Racing:
+            case Stage.RacePaused:
+                RideCourse(game);
                 break;
             case Stage.Official:
                 Official(game);
