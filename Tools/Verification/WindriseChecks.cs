@@ -12,18 +12,23 @@ using Object = UnityEngine.Object;
 
 /// <summary>
 /// 由 RunChecks.ps1 注入临时工程，使用隔离产品名保护玩家的衣装和分数。
-/// 先跑真实的主页、碰撞、结算与重开流程，最后在单帧内单独验证远端铺路。
+/// 跑道回收使用独立里程标记。其余流程均由实际按钮、跑道碰撞和角色动作驱动。
 /// </summary>
 [InitializeOnLoad]
-public static class WindriseChecks
+public static partial class WindriseChecks
 {
     private const string Running = "WindriseChecks.Active";
     private const string Product = "WindriseVerification";
-    private enum Stage { Choose, FirstRun, Paused, WaitForCollision, Retry, NewRun, Home }
+    private enum Stage
+    {
+        Choose, FirstRun, Paused, WaitForCollision, Retry, NewRun, RushPause, Rush,
+        Home, Shop, PracticeLoad, PracticeRun, Journal, Official, Receipt
+    }
     private static Stage stage;
     private static int frame = -1, ticks, instance;
     private static double start;
-    private static float pausedZ, pausedWind;
+    private static float pausedZ, pausedWind, pausedRush;
+    private static int balance;
     private static bool dive, roll, loading;
     private static string fault;
 
@@ -38,8 +43,13 @@ public static class WindriseChecks
               "使用 Tools/Verification/RunChecks.ps1 创建隔离工程");
         WindRunnerBuild.Validate();
         EditorSceneManager.OpenScene("Assets/Scenes/StartScene.unity");
+        // 独立产品也可能有上次检查留下的记录。只重置本套用例会用到的键。
+        PlayerPrefs.DeleteKey(FestivalLedger.Key);
+        PlayerPrefs.DeleteKey(SettingsManager.HIGH_SCORE_KEY);
+        PlayerPrefs.DeleteKey(GameManager.BestDistanceKey);
         PlayerPrefs.SetInt(TravelerWardrobe.Preference,0);
         PlayerPrefs.SetFloat(SettingsManager.VOLUME_KEY,0);
+        PlayerPrefs.SetFloat(SettingsManager.MUSIC_KEY,1);
         PlayerPrefs.Save();
         SessionState.SetBool(Running,true);
         Subscribe();
@@ -84,25 +94,45 @@ public static class WindriseChecks
         try
         {
             Check(fault == null,fault);
-            Check(EditorApplication.timeSinceStartup - start < 135,"进入游戏或等待场景超时");
+            Check(EditorApplication.timeSinceStartup - start < 480,"进入游戏或等待场景超时");
             if (!EditorApplication.isPlaying || !Application.isPlaying || frame == Time.frameCount) return;
             frame = Time.frameCount;
-            Time.captureDeltaTime = 1f/60;
-            ++ticks;
-            Check(ticks < 600,"流程未进入下一阶段");
-            if (stage == Stage.Choose || stage == Stage.Home) CheckMenu();
-            else CheckGame();
+            // 保留旧动作测试的 60 帧节奏。后续按里程操控，30 帧采样可缩短九次练习的开销。
+            Time.captureDeltaTime = stage >= Stage.Home ? 1f/30 : 1f/60;
+            Check(++ticks < 1200,"流程未进入下一阶段");
+            switch (stage)
+            {
+                case Stage.Choose:
+                case Stage.Home:
+                case Stage.Journal:
+                case Stage.Receipt:
+                    CheckMenu();
+                    break;
+                case Stage.Shop:
+                    Trade();
+                    break;
+                default:
+                    CheckGame();
+                    break;
+            }
         }
         catch (Exception e) { Finish(false,e.ToString()); }
     }
 
     private static void Next(Stage value) { stage = value; ticks = 0; }
 
+    private static Button FindButton(string name)
+    {
+        // Pause 等按钮与其图标同名。按组件筛选，避免场景对象增减后命中装饰子节点。
+        var button = Object.FindObjectsOfType<Button>().SingleOrDefault(b => b.name == name && b.isActiveAndEnabled);
+        Check(button,"未找到按钮 " + name);
+        return button;
+    }
+
     private static void Press(string name)
     {
-        var item = GameObject.Find(name);
-        var button = item ? item.GetComponent<Button>() : null;
-        Check(button && button.isActiveAndEnabled && button.IsInteractable(),"按钮不可用 " + name);
+        var button = FindButton(name);
+        Check(button.IsInteractable(),"按钮不可用 " + name);
         button.onClick.Invoke();
     }
 
@@ -122,16 +152,27 @@ public static class WindriseChecks
         var rack = title.wardrobe;
         Check(!rack.Locked && title.lookout && !title.stage.orthographic &&
               rack.Current.Motion == TravelerMotion.Showcase,"主页透视、展示动作或衣装状态错误");
+        if (stage == Stage.Journal) { ReturnToJournal(); return; }
+        if (stage == Stage.Receipt) { VerifyReceipt(); return; }
         if (stage == Stage.Home)
         {
             Check(rack.Index == 1 && !GameManager.Instance && !Object.FindObjectOfType<WindPortrait>(),
                   "返回主页后衣装或暂停面板未还原");
             Press("Previous");
             Check(rack.Index == 0 && rack.Current.Motion == TravelerMotion.Showcase,"返回主页后不能换装");
-            Finish(true,"展示、锁定、暂停、碰撞、重开、速降翻滚、铺路与返回主页");
+            Press("Next");
+            Check(FestivalLedger.Load().Balance == balance,"主动回主页未按本局所得结算");
+            Press("Market");
+            Next(Stage.Shop);
             return;
         }
         Check(rack.Index == 0,"初始衣装有误");
+        CheckMusic();
+        CheckSchedule();
+        CheckCollection();
+        CheckGifts();
+        CheckRoadScore();
+        CheckEmptyPurse();
         Press("Next");
         Check(rack.Index == 1 && rack.Current.Motion == TravelerMotion.Showcase,"第二套衣装未展示");
         UnityEngine.Random.InitState(701);
@@ -165,6 +206,10 @@ public static class WindriseChecks
             case Stage.FirstRun:
                 if (game.Metres < 9) return;
                 Check(loading && game.Coins > 0 && game.Blessings.WindRemaining > 0,"加载、拾取或风羽异常");
+                CheckMusic(TrackManager.District.City);
+                Check(player.Glider.Charge < RunnerGlide.RushCost,"初始能量异常");
+                player.Glider.Rush();
+                Check(!player.Glider.Rushing,"能量不足时启动了破风");
                 Press("Pause");
                 pausedZ = player.transform.position.z;
                 pausedWind = game.Blessings.WindRemaining;
@@ -175,6 +220,9 @@ public static class WindriseChecks
                       player.transform.position.z == pausedZ && game.Blessings.WindRemaining == pausedWind,
                       "暂停没有冻结动作、里程或道具");
                 if (ticks < 12) return;
+                Check(FestivalLedger.Load().Balance == 0,"暂停时提前入账");
+                Check(!Object.FindObjectsOfType<Text>().Any(t => t.text.Contains("返回主页可更换衣装")),
+                      "暂停页仍有多余的衣装提示");
                 Press("Primary");
                 Check(!game.isPaused && Time.timeScale == 1,"未恢复游戏");
                 Next(Stage.WaitForCollision);
@@ -184,6 +232,10 @@ public static class WindriseChecks
                 Check(game.Metres < 21,"矮栏碰撞未生效");
                 if (!game.isGameOver) return;
                 Check(game.Metres >= 17 && game.BestMetres >= game.Metres,"过早结算或未保存纪录");
+                balance = game.Coins / FestivalLedger.Rate;
+                Check(balance > 0 && game.Seals == balance && FestivalLedger.Load().Balance == balance,
+                      "碰撞结算风印错误");
+                // 结算后按钮重开会再次调用 SaveRecords。下一局须仍然只到账一次。
                 instance = game.GetInstanceID();
                 Press("Primary");
                 Next(Stage.Retry);
@@ -192,6 +244,7 @@ public static class WindriseChecks
                 if (game.GetInstanceID() == instance || ticks < 4) return;
                 Check(!game.isGameOver && game.Metres < 3 && game.Coins == 0 && game.BestMetres >= 17,
                       "重开未正确保留纪录或重置状态");
+                Check(game.Ledger.Balance == balance,"重开时重复入账");
                 player.ChangeLane(-1);
                 Next(Stage.NewRun);
                 break;
@@ -212,10 +265,51 @@ public static class WindriseChecks
                 roll |= player.Rolling;
                 if (ticks < 90) return;
                 Check(dive && roll && player.Grounded && !game.isGameOver,"空中速降没有接翻滚");
-                AuditRoute(Object.FindObjectOfType<TrackManager>());
+                // 补到满能量，使连续两次按破风在余额上都足够，验证互斥和去重。
+                var wings = player.Glider;
+                wings.ChargeAtLeast(wings.cost);
+                Check(wings.Ready && wings.RushReady,"满能量没有同时开放两种能力");
+                Press("Dash");
+                wings.Rush();
+                wings.Request();
+                Check(wings.Rushing && !wings.Flying && !wings.RushReady && !wings.Ready &&
+                      wings.Charge == wings.cost - RunnerGlide.RushCost,"破风重复扣能或未互斥");
+                pausedRush = wings.RushRemaining;
                 Press("Pause");
+                Next(Stage.RushPause);
+                break;
+            case Stage.RushPause:
+                Check(game.isPaused && player.Glider.RushRemaining == pausedRush,"暂停消耗了破风时长");
+                if (ticks < 12) return;
+                Press("Primary");
+                Next(Stage.Rush);
+                break;
+            case Stage.Rush:
+                var glide = player.Glider;
+                Check(!game.isGameOver && !glide.Flying,"破风保护或展翼互斥失效");
+                if (glide.Rushing)
+                {
+                    Check(glide.Charge == glide.cost - RunnerGlide.RushCost,"破风中回充");
+                    return;
+                }
+                Check(glide.ObstaclesCleared >= 1 && glide.RushReady,"未撞开路障或未恢复破风");
+                Debug.Log($"WINDRISE RUSH 破风、暂停、互斥，撞开 {glide.ObstaclesCleared} 处路障");
+                AuditRoute(Object.FindObjectOfType<TrackManager>());
+                Check(game.Ledger.Turn(0) == 0 && game.Ledger.Balance == balance,"预铺提前推进委托或结算");
+                Press("Pause");
+                // 仅隔离账本收到这笔测试预算。主动离开时仍须额外结算自然跑出的收益。
+                int funds = Price(WindItem.Plume) + Price(WindItem.Frost);
+                game.Ledger.Deposit(funds);
+                balance += funds + game.Coins / FestivalLedger.Rate;
                 Press("Home");
                 Next(Stage.Home);
+                break;
+            case Stage.PracticeLoad:
+            case Stage.PracticeRun:
+                Practice(game);
+                break;
+            case Stage.Official:
+                Official(game);
                 break;
         }
     }
@@ -254,7 +348,16 @@ public static class WindriseChecks
                     int slot = next%count;
                     Check(number >= 0 && (number<5)==(slot<5) && (number<9)==(slot<9) &&
                           lap.Add(tile.name),"地区错序或一轮重复 " + tile.name);
-                    if (slot == count-1) lap.Clear();
+                    if (slot == count-1)
+                    {
+                        // 圈末选择允许两次横移。三条路都不能被车或静态障碍堵住。
+                        Check(tile.Find("Obstacles").childCount==0,"祈愿台前有障碍");
+                        var coins=tile.Find("Coins").Cast<Transform>().Where(c=>c.CompareTag("Coin"))
+                            .GroupBy(c=>Mathf.Sign(c.localPosition.x)*Mathf.RoundToInt(Mathf.Abs(c.localPosition.x)))
+                            .Select(g=>g.Count()).ToArray();
+                        Check(coins.Length==3 && coins.Distinct().Count()==1,"圈末三条路线的星币不等量");
+                        lap.Clear();
+                    }
                     ++next;
                 }
                 if (next == count*laps) break;
