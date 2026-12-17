@@ -26,7 +26,8 @@ public sealed class FlightGauge
         var corner = Box(root,"Glide",-198,106,333,149,1,0);
         var frame = Mark(corner,Shape.Panel,0,0,314,141,Color.clear,0);
         frame.name = "Launch";
-        Click(frame,glider.Request);
+        var controls=ability.GetComponent<PlayerControlScript>();
+        Click(frame,controls.TapGlide);
         Print(frame.transform,WindPrint.FlightTag,-48,1,241,94);
         dialRoot = Box(frame.transform,"Dawn compass",90,0,150,150);
         radiance = Print(dialRoot,WindPrint.Sunbeam,0,0,198,198);
@@ -42,7 +43,7 @@ public sealed class FlightGauge
         dash=Box(root,"Rush",-198,248,330,118,1,0);
         var hit=Mark(dash,Shape.Panel,0,0,330,110,Color.clear,0);
         hit.name="Dash";
-        Click(hit,glider.Rush);
+        Click(hit,controls.TapRush);
         Print(hit.transform,WindPrint.FlightTag,-42,0,243,83);
         dashLight=Print(hit.transform,WindPrint.Sunbeam,90,0,149,149);
         Print(hit.transform,WindPrint.Jewel,90,0,114,114);

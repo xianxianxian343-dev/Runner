@@ -81,11 +81,26 @@ public sealed class PlayerControlScript : MonoBehaviour
         driver.interpolation = RigidbodyInterpolation.Interpolate;
     }
 
-    private void Update()
+    private bool launchTap, dashTap;
+
+    // 按钮点击只登记意图。帧末与按键合并，触屏和键盘同时按同一能力也只触发一次。
+    public void TapGlide()
     {
-        if (!Running) { swipe.Reset(); return; }
-        if (Input.GetKeyDown(KeyCode.F) && Glider) Glider.Request();
-        if (Glider && (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))) Glider.Rush();
+        if (GameManager.Instance && GameManager.Instance.AcceptsControls) launchTap=true;
+    }
+
+    public void TapRush()
+    {
+        if (GameManager.Instance && GameManager.Instance.AcceptsControls) dashTap=true;
+    }
+
+    private void ReadControls(GameManager game)
+    {
+        bool launch=launchTap, dash=dashTap;
+        launchTap=dashTap=false;
+        if (!game || !game.AcceptsControls) { swipe.Reset(); return; }
+        if (Glider && (launch || Input.GetKeyDown(KeyCode.F))) Glider.Request();
+        if (Glider && (dash || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))) Glider.Rush();
         var gesture = swipe.Poll();
         bool left = gesture.x < 0 || Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow);
         bool right = gesture.x > 0 || Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow);
@@ -300,6 +315,7 @@ public sealed class PlayerControlScript : MonoBehaviour
     private void LateUpdate()
     {
         var game = GameManager.Instance;
+        ReadControls(game);
         if (!game || game.isPaused || !traveler) return;
         float dt = Time.deltaTime;
         float step = LaneProgress;

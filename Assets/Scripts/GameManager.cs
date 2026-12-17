@@ -24,6 +24,9 @@ public sealed class GameManager : MonoBehaviour
     public int Seals => Trial!=null ? Trial.Award : Practicing ? 0 : Coins / FestivalLedger.Rate + (Journey?.SecuredBonus ?? 0);
     private bool leaving, settled;
     private int panelChanged=-1;
+    // 键盘、滑动和屏幕按钮统一在 UI 处理完后读取。暂停或继续的这一帧不扣能、不移动。
+    public bool AcceptsControls => !leaving && !isGameOver && !isPaused &&
+        panelChanged!=Time.frameCount && Trial?.Finished!=true;
 
     private void Awake()
     {
