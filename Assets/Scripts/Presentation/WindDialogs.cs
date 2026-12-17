@@ -19,19 +19,7 @@ public static class WindDialogs
 
     public static void Style(WindUI ui,SettingsManager settings,LoginManager login,SceneLoadManager loader)
     {
-        var options = Paper(Frame(settings.settingsPanel),"WindCard",812,594);
-        Badge(options,"Close",308,193,62,WindPrint.Close,settings.CloseSettingsPanel);
-        ui.Title(options,"设 置",0,194,427,78,53,Ink);
-        Rule(options,128,508,Rim);
-        Print(options,WindPrint.Crown,-158,64,45,45,Bronze);
-        settings.highScoreText = ui.Label(options,"",58,65,373,54,32,Bronze,false,TextAnchor.MiddleLeft);
-        Print(options,WindPrint.Music,-158,-6,44,44,Green);
-        settings.volumeValueText = ui.Label(options,"",58,-5,373,54,32,Green,false,TextAnchor.MiddleLeft);
-        settings.volumeSlider = Track(options,-85,503,true);
-        settings.volumeSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(SettingsManager.VOLUME_KEY,1f));
-        settings.volumeSlider.onValueChanged.AddListener(settings.OnVolumeChanged);
-        ui.Key(options,"Esc",-39,-191,76,46);
-        ui.Label(options,"返回",42,-188,99,46,25,Muted);
+        Settings(ui,settings);
 
         var account = Paper(Frame(login.loginPanel),"WindCard",848,704);
         ui.Title(account,"本地登录",0,245,489,79,52,Ink);
@@ -63,6 +51,92 @@ public static class WindDialogs
         Print(loading,WindPrint.City,0,33,318,32);
         loader.progressBar = Track(loading,-68,608,false);
         loader.progressText = ui.Label(loading,"",0,-142,547,63,31,Cream,true);
+    }
+
+    private static void Settings(WindUI ui, SettingsManager settings)
+    {
+        var sheet = Paper(Frame(settings.settingsPanel),"WindCard",1260,832);
+        var seal = Print(sheet,WindPrint.Jewel,-503,306,77,77);
+        Print(seal.transform,WindPrint.Music,0,0,39,39,Cream);
+        ui.Title(sheet,"设 置",-367,306,165,69,52,Ink);
+        Print(sheet,WindPrint.Crown,119,306,45,45,Bronze);
+        settings.highScoreText = Fit(ui.Label(sheet,"",305,306,302,55,28,Bronze,false,TextAnchor.MiddleLeft),20);
+        Badge(sheet,"Close",513,306,69,WindPrint.Close,settings.CloseSettingsPanel);
+        Rule(sheet,246,1080,Rim);
+
+        // 两个设置复用加载页的宝石滑轨，扩大抓取区，百分比靠右对齐。
+        Slider Row(string id,string caption,float y,out Text percent)
+        {
+            ui.Label(sheet,caption,-443,y,160,53,31,Ink,false,TextAnchor.MiddleLeft);
+            percent = ui.Label(sheet,"",481,y,96,53,30,Green,false,TextAnchor.MiddleRight);
+            var rail = Box(sheet,id+" Row",32,y,730,64);
+            var slider = Track(rail,0,720,true);
+            slider.name = id;
+            return slider;
+        }
+        settings.volumeSlider = Row("MasterVolume","总音量",179,out settings.volumeValueText);
+        settings.musicSlider = Row("MusicVolume","配乐音量",100,out settings.musicValueText);
+        settings.volumeSlider.onValueChanged.AddListener(settings.OnVolumeChanged);
+        settings.musicSlider.onValueChanged.AddListener(settings.OnMusicChanged);
+        settings.SyncControls();
+
+        ui.Title(sheet,"乐曲试听",-453,17,169,54,35,Green);
+        Print(sheet,WindPrint.Rule,95,17,866,24,Rim);
+        Print(sheet,WindPrint.Gem,95,17,25,25);
+        SongCards(ui,sheet,settings);
+        if (Input.touchSupported && Application.isMobilePlatform)
+        {
+            ui.Action(sheet,"Back","返 回",0,-317,236,66,settings.CloseSettingsPanel,false,26);
+            return;
+        }
+        ui.Key(sheet,"1 - 4",-164,-315,91,46);
+        ui.Label(sheet,"切换曲目",-48,-313,129,46,24,Muted);
+        Mark(sheet,Shape.Diamond,38,-315,9,13,Rim);
+        ui.Key(sheet,"Esc",113,-315,77,46);
+        ui.Label(sheet,"返回",197,-313,73,46,24,Muted);
+    }
+
+    private static void SongCards(WindUI ui, Transform sheet, SettingsManager settings)
+    {
+        // 地名与图章呼应委托簿。整张卡片都能点，播放状态也用图形和文字标出。
+        var songs = new[]
+        {
+            (tune: WindTune.Morning, title: "湖边的晨信", place: "湖畔 · 主页", icon: FestivalArt.Letter),
+            (tune: WindTune.Town, title: "街角乐队", place: "蒙德城", icon: FestivalArt.Parade),
+            (tune: WindTune.Grove, title: "树荫下的泉水", place: "低语森林", icon: FestivalArt.Firefly),
+            (tune: WindTune.Belfry, title: "风蚀的钟楼", place: "风龙废墟", icon: FestivalArt.Peal)
+        };
+        var cards = new Image[songs.Length];
+        var play = new GameObject[songs.Length];
+        var note = new GameObject[songs.Length];
+        var status = new Text[songs.Length];
+        for (int i=0; i<songs.Length; i++)
+        {
+            var song = songs[i];
+            var plate = cards[i] = Print(sheet,WindPrint.Action,i%2 == 0 ? -271 : 271,-77-i/2*132,522,129);
+            plate.name = "Listen_" + song.tune;
+            var face = plate.transform;
+            FestivalIcons.Draw(face,song.icon,-182,3,85);
+            var name = ui.Title(face,song.title,-12,20,230,50,32,Cream,true);
+            name.alignment = TextAnchor.MiddleLeft;
+            ui.Label(face,song.place,-12,-18,230,38,23,Gold,true,TextAnchor.MiddleLeft);
+            play[i] = Mark(face,Shape.Play,116,2,26,26,Cream).gameObject;
+            note[i] = Print(face,WindPrint.Music,116,2,33,33,Jade).gameObject;
+            status[i] = ui.Label(face,"",174,2,89,40,22,Cream,true);
+            Click(plate,()=>settings.SelectTune(song.tune)).GetComponent<WindButton>().Gild();
+        }
+        settings.TuneChanged += (tune, muted) =>
+        {
+            for (int i=0; i<songs.Length; i++)
+            {
+                bool active = songs[i].tune == tune;
+                WindAtlas.Apply(cards[i],active ? WindPrint.Confirm : WindPrint.Action);
+                play[i].SetActive(!active);
+                note[i].SetActive(active);
+                status[i].text = active ? muted ? "已静音" : "播放中" : "试听";
+                status[i].color = active ? Jade : Cream;
+            }
+        };
     }
 
     private static void PlaceField(WindUI ui,Transform parent,InputField field,float y,WindPrint mark,string hint)

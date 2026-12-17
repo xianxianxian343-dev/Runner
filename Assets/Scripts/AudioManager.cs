@@ -9,6 +9,8 @@ public sealed class AudioManager : MonoBehaviour
     public AudioSource BGM;
     public AudioSource ad;
     [Header("跑道配乐与委托")]
+    [Tooltip("主页用于试听。跑道直接使用 BGM 已绑定的蒙德城曲目。")]
+    public AudioClip town;
     public AudioClip grove, belfry;
     public AudioClip questStart, questHit, questDone, questPerfect;
     [Header("星币与动作")]
@@ -19,7 +21,10 @@ public sealed class AudioManager : MonoBehaviour
     [Header("手记与出发")]
     public AudioClip pageOpen, pageClose, depart;
     private AudioSource paper;
-    private float titleVolume;
+    private WindAlbum album;
+    private float titleVolume, departure = 1;
+    private float musicGain;
+    public float MusicVolume { get; private set; }
     private float lastCoin = -1;
     private TravelerWardrobe wardrobe;
     private WindBlessings effects;
@@ -37,6 +42,14 @@ public sealed class AudioManager : MonoBehaviour
         paper.playOnAwake = false;
         paper.spatialBlend = 0;
         AudioListener.volume = PlayerPrefs.GetFloat(SettingsManager.VOLUME_KEY,1);
+        musicGain = MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SettingsManager.MUSIC_KEY,1));
+        if (BGM && BGM.clip && (!ambience || !ambience.route))
+        {
+            // 开场前应用上次的配乐音量，避免静音玩家重返主页听见一小段前奏。
+            titleVolume = BGM.volume;
+            BGM.volume = titleVolume * musicGain;
+            album = new WindAlbum(BGM, town, grove, belfry);
+        }
     }
 
     private void Start()
@@ -62,7 +75,18 @@ public sealed class AudioManager : MonoBehaviour
         }
     }
 
-    private void LateUpdate() => score?.Mix();
+    public void SetMusicVolume(float value) => MusicVolume = Mathf.Clamp01(value);
+
+    public bool Listen(WindTune tune) => album != null && album.Select(tune);
+
+    private void LateUpdate()
+    {
+        if (paused) return;
+        // 独立的配乐增益不改变翻页、动作和环境声。滑块大幅跳动时也留一道短渐变。
+        musicGain = Mathf.MoveTowards(musicGain, MusicVolume, Time.unscaledDeltaTime * 14);
+        album?.Mix(titleVolume * musicGain * departure);
+        score?.Mix(musicGain);
+    }
 
     private void Play(AudioClip sample,float volume)
     {
@@ -112,7 +136,8 @@ public sealed class AudioManager : MonoBehaviour
 
     public void BeginDeparture()
     {
-        titleVolume = BGM ? BGM.volume : 0;
+        // 试听刚关闭就出发时，切曲和加载的淡出可以同时工作。
+        if (album == null && BGM) titleVolume = BGM.volume;
         if (ambience) ambience.FadeAway();
         InterfaceCue(depart,.29f);
     }
@@ -121,13 +146,15 @@ public sealed class AudioManager : MonoBehaviour
     {
         // 让乐声跟着进度条淡出。读盘慢或等待激活时，音乐也能保持到行程接近就绪。
         float t = Mathf.InverseLerp(.04f,.94f,progress);
-        if (BGM) BGM.volume = titleVolume * (1-Mathf.SmoothStep(0,1,t));
+        departure = 1 - Mathf.SmoothStep(0,1,t);
+        if (album == null && BGM) BGM.volume = titleVolume * departure;
     }
 
     public void Finish()
     {
         if (ambience) ambience.Finish();
         if (score != null) score.Finish();
+        else if (album != null) departure = .42f;
         else if (BGM) BGM.volume *= .42f;
         Play(arrive,.45f);
     }
@@ -139,6 +166,7 @@ public sealed class AudioManager : MonoBehaviour
         paused = state;
         if (ambience) ambience.SetPaused(state);
         if (score != null) score.SetPaused(state);
+        else if (album != null) album.SetPaused(state);
         else if (BGM)
         {
             if (state) BGM.Pause();

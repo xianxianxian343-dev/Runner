@@ -45,7 +45,7 @@ public sealed class WindScore
         foreach (var band in bands) band.PlayScheduled(startTime);
     }
 
-    public void Mix()
+    public void Mix(float musicGain = 1f)
     {
         if (paused || !route) return;
         envelope = Mathf.MoveTowards(envelope,target,Time.unscaledDeltaTime * 2.4f);
@@ -53,7 +53,8 @@ public sealed class WindScore
         float b = Mathf.SmoothStep(0,1,progress);
         float a = 1 - b;
         // 实测三对曲目的相关系数约为 0.22，补偿两首乐曲交叠时的响度凹陷。
-        float volume = gain * envelope / Mathf.Sqrt(.22f + .78f * (a*a + b*b));
+        // 静音也保留三轨的播放时钟，下次听见音乐时仍与当前区域同拍。
+        float volume = gain * musicGain * envelope / Mathf.Sqrt(.22f + .78f * (a*a + b*b));
         for (int i=0; i<bands.Length; i++)
         {
             float weight = (i == (int)from ? a : 0) + (i == (int)to ? b : 0);
