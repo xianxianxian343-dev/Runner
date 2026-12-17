@@ -147,8 +147,8 @@ public static partial class WindriseChecks
     private static void CheckCourseList()
     {
         var ledger=FestivalLedger.Load();
-        Check(GameObject.Find("Time Trials") && ledger.Balance==balance && ledger.Stamps==1 &&
-              ledger.Turn(0)==1 && ledger.Turn(1)==0 && ledger.Turn(2)==0 &&
+        Check(GameObject.Find("Time Trials") && ledger.Balance==balance && ledger.Stamps==3 &&
+              ledger.Turn(0)==Jobs.Length && ledger.Turn(1)==0 && ledger.Turn(2)==0 &&
               ledger.Relic==WindItem.Plume && ledger.Wing==WindItem.Frost &&
               bestScore==PlayerPrefs.GetInt(SettingsManager.HIGH_SCORE_KEY) &&
               bestDistance==PlayerPrefs.GetInt(GameManager.BestDistanceKey),"竞速改变了无尽纪录、委托或装备");

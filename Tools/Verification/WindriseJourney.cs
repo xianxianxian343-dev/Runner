@@ -13,7 +13,10 @@ public static partial class WindriseChecks
         WindItem.Plume, WindItem.Plume, WindItem.Plume,
         WindItem.Frost, WindItem.Breeze, WindItem.Frost
     };
-    private static int trade, page, bestScore, bestDistance;
+    private static int trade, page, bestScore, bestDistance, stop;
+    // 跑完一项，再分别从三个容易漏结算或误结算的时点离场。
+    private static readonly Commission[] Jobs =
+        { Commission.Post, Commission.Chimes, Commission.Caravan, Commission.Post };
     private static float lastTrade = -1;
     private static string snapshot;
     private static int acted, dives, bursts;
@@ -169,7 +172,8 @@ public static partial class WindriseChecks
         if (game.Metres < 2) return;
         var run = game.Journey;
         var pilot = game.Player;
-        Check(!game.Practicing && !run.Practice && !game.isGameOver,"正式出发沿用了练习或提前碰撞");
+        Check(!game.Practicing && !run.Practice && (!game.isGameOver || stop==2),
+              "正式出发沿用了练习或提前碰撞");
         // 用启程双羽和教学段星币蓄满晨风翼，从首个矮栏跳起，再飞过第二段。
         float z = pilot.transform.position.z;
         if (z < 16) return;
@@ -187,14 +191,44 @@ public static partial class WindriseChecks
             if (z > 30) Check(pilot.Glider.Flying,"正式局展翼失败");
             return;
         }
-        Check(run.Route.Kind == Commission.Post,"练习推进了正式委托轮换");
-        Drive(pilot,run);
-        if (!run.Done) return;
-        const int reward = CommissionRun.Reward + CommissionRun.PerfectBonus + CommissionRun.Discovery;
-        Check(run.Result == Commendation.Perfect && run.FirstStamp && run.Bonus == reward &&
-              game.Seals == game.Coins / FestivalLedger.Rate + reward,"首次正式完美没有正确奖励");
-        balance += game.Seals;
-        Press("Pause");
+        Check(run.Route.Kind == Jobs[stop],"练习或重开改变了正式委托轮换");
+        if (stop==2 && run.Position>56)
+        {
+            // 只拿三串葡萄。第四排主动迎向篷车，确认自然撞停也能结算已经拿到的印章。
+            int target=run.Route.CartLane(3);
+            if (!game.isGameOver && pilot.Lane!=target) pilot.ChangeLane(Math.Sign(target-pilot.Lane));
+        }
+        else Drive(pilot,run);
+
+        const int first=CommissionRun.Reward+CommissionRun.Discovery;
+        int reward=stop==0 ? first+CommissionRun.PerfectBonus : stop==3 ? 0 : first;
+        if (stop==0)
+        {
+            if (!run.Done) return;
+            Check(run.Result==Commendation.Perfect && run.FirstStamp && run.Bonus==reward,
+                  "首次正式完美没有正确奖励");
+        }
+        else if (stop==2)
+        {
+            Check(run.Position<76,"没有在委托结算线前迎面撞车");
+            if (!game.isGameOver) return;
+            Check(run.Score==3 && run.Result==Commendation.Completed && run.Bonus==reward &&
+                  run.Completions==1,"集齐三串后撞停未结清委托");
+        }
+        else
+        {
+            if (run.Position<53) return;
+            Check(run.Score==3 && !run.Done && !run.Taken(3) && run.Bonus==0,
+                  "还未到第四个目标，提前结束委托");
+        }
+        Check(game.Seals==game.Coins/FestivalLedger.Rate+reward,"保底奖励预估有误");
+        balance+=game.Seals;
+        if (!game.isGameOver)
+        {
+            Press("Pause");
+            Check(game.isPaused && FestivalLedger.Load().Balance==balance-game.Seals,
+                  "暂停提前入账");
+        }
         Press("Home");
         Next(Stage.Receipt);
     }
@@ -202,12 +236,23 @@ public static partial class WindriseChecks
     private static void VerifyReceipt()
     {
         var book = FestivalLedger.Load();
-        Check(book.Balance == balance && book.Stamp(Commission.Post) == Commendation.Perfect &&
-              book.Turn(0) == 1 && book.Turn(1) == 0 && book.Turn(2) == 0 &&
-              book.Relic == WindItem.Plume && book.Wing == WindItem.Frost,"正式委托结算、轮换或装备存档异常");
+        Check(book.Balance==balance && book.Stamp(Commission.Post)==Commendation.Perfect &&
+              book.Turn(0)==stop+1 && book.Turn(1)==0 && book.Turn(2)==0 &&
+              book.Stamps==Math.Min(stop+1,3) && book.Relic==WindItem.Plume && book.Wing==WindItem.Frost,
+              "正式委托结算、轮换或装备存档异常");
         Press("Open Journal");
-        Check(FindButton("Stamp_" + Commission.Chimes).transform.Find("Next"),"手册未指向下次委托");
-        Debug.Log($"WINDRISE REWARD 正式送信完美，奖励与装备已保存，余 {book.Balance} 枚风印");
+        var next=WindCommission.Book[(stop+1)%3].Kind;
+        Check(FindButton("Stamp_" + next).transform.Find("Next"),"手册未指向下次委托");
+        Debug.Log($"WINDRISE REWARD 第{stop+1}次 {Jobs[stop]}，{book.Stamps} 枚章，余 {book.Balance} 枚风印");
+        if (++stop<Jobs.Length)
+        {
+            jumped=launched=false;
+            acted=0;
+            Press("Close Journal");
+            Press("StartRun");
+            Next(Stage.Official);
+            return;
+        }
         bestScore=PlayerPrefs.GetInt(SettingsManager.HIGH_SCORE_KEY);
         bestDistance=PlayerPrefs.GetInt(GameManager.BestDistanceKey);
         Press("Close Journal");
